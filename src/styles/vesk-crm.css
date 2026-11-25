@@ -2926,6 +2926,22 @@ body.vesk-app {
   border-radius: 8px;
 }
 
+.wa-media-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.85;
+  text-decoration: none;
+}
+
+.wa-media-download:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
 .wa-audio-player {
   display: flex;
   align-items: center;

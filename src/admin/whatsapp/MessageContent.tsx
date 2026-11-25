@@ -1,6 +1,12 @@
 import WaAudioPlayer from './WaAudioPlayer';
 import type { WaMessage } from './types';
 
+/** Vercel Blob é de outro domínio: o atributo `download` é ignorado, então força via ?download=1. */
+function downloadHref(url: string): string {
+  if (!url.includes('blob.vercel-storage.com')) return url;
+  return url + (url.includes('?') ? '&' : '?') + 'download=1';
+}
+
 const MessageContent = ({ message, avatarLabel }: { message: WaMessage; avatarLabel: string }) => {
   const media = message.media;
   if (!media) return <p>{message.text}</p>;
@@ -20,6 +26,16 @@ const MessageContent = ({ message, avatarLabel }: { message: WaMessage; avatarLa
     return (
       <div className="wa-media-block">
         <video controls src={media.url} className="wa-media-video" preload="metadata" />
+        <a
+          href={downloadHref(media.url)}
+          download={media.name || 'video.mp4'}
+          className="wa-media-download"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <i className="ti ti-download" aria-hidden="true" />
+          <span>Baixar vídeo</span>
+        </a>
         {media.caption ? <p>{media.caption}</p> : null}
       </div>
     );
