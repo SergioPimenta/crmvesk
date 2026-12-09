@@ -1866,6 +1866,16 @@ body.vesk-app {
   margin-bottom: 8px;
 }
 
+.wa-stage-filter {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.wa-stage-filter .crm-tab {
+  flex: 0 0 auto;
+}
+
 .wa-list-tabs .crm-tab {
   display: inline-flex;
   align-items: center;

@@ -36,7 +36,8 @@ import { usePendingAttachments } from './whatsapp/usePendingAttachments';
 import { useWaitingAlert } from './whatsapp/useWaitingAlert';
 
 const WhatsApp = () => {
-  const { contacts, companies, getCompanyName, updateContact, setWhatsappUnread } = useCrmData();
+  const { contacts, companies, deals, stages, activePipelineId, getCompanyName, updateContact, setWhatsappUnread } =
+    useCrmData();
   const { user: authUser } = useAuth();
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [quickReplies, setQuickReplies] = useState<QuickReply[]>([]);
@@ -187,7 +188,21 @@ const WhatsApp = () => {
     }
   }, [messages, activeId, scrollMessagesToBottom]);
 
-  const filtered = useMemo(() => {
+  // Etapa do funil de cada contato: pega o negócio do funil ativo; na falta dele, qualquer outro negócio do contato.
+  const stageKeyByContact = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const d of deals) {
+      if (!d.contatoId) continue;
+      if (!map.has(d.contatoId) || d.pipelineId === activePipelineId) map.set(d.contatoId, d.stageKey);
+    }
+    return map;
+  }, [deals, activePipelineId]);
+
+  const sortedStages = useMemo(() => [...stages].sort((a, b) => a.pos - b.pos), [stages]);
+
+  const [stageFilter, setStageFilter] = useState<string | null>(null);
+
+  const searchFiltered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return conversations;
     return conversations.filter(
@@ -197,6 +212,20 @@ const WhatsApp = () => {
         c.lastMessage.toLowerCase().includes(q)
     );
   }, [conversations, query]);
+
+  const filtered = useMemo(() => {
+    if (!stageFilter) return searchFiltered;
+    return searchFiltered.filter((c) => c.contatoId && stageKeyByContact.get(c.contatoId) === stageFilter);
+  }, [searchFiltered, stageFilter, stageKeyByContact]);
+
+  const stageCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of searchFiltered) {
+      const key = c.contatoId && stageKeyByContact.get(c.contatoId);
+      if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  }, [searchFiltered, stageKeyByContact]);
 
   const openConversations = useMemo(() => filtered.filter((c) => c.attendanceStatus !== 'closed'), [filtered]);
   const closedChats = useMemo(() => filtered.filter((c) => c.attendanceStatus === 'closed'), [filtered]);
@@ -571,6 +600,10 @@ const WhatsApp = () => {
             ongoingChats={ongoingChats}
             closedChats={closedChats}
             tabChats={tabChats}
+            stages={sortedStages}
+            stageFilter={stageFilter}
+            onStageFilterChange={setStageFilter}
+            stageCounts={stageCounts}
             loading={loading}
             activeId={active?.id}
             authUserId={authUser?.id}
