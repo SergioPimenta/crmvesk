@@ -10,6 +10,8 @@ import { api } from '../services/api';
 import { buildChatTimeline } from '../utils/waChatFormat';
 import { computeMessagingWindow } from '../utils/whatsappWindow';
 import { nationalDigitsFromContactPhone } from '../utils/countryDialCodes';
+import { EditContactModal } from './contatos/ContactModals';
+import { useContactForm } from './contatos/useContactForm';
 import ChatHeader from './whatsapp/ChatHeader';
 import Composer from './whatsapp/Composer';
 import ContactPickerModal from './whatsapp/ContactPickerModal';
@@ -34,7 +36,7 @@ import { usePendingAttachments } from './whatsapp/usePendingAttachments';
 import { useWaitingAlert } from './whatsapp/useWaitingAlert';
 
 const WhatsApp = () => {
-  const { contacts, getCompanyName, setWhatsappUnread } = useCrmData();
+  const { contacts, companies, getCompanyName, updateContact, setWhatsappUnread } = useCrmData();
   const { user: authUser } = useAuth();
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [quickReplies, setQuickReplies] = useState<QuickReply[]>([]);
@@ -424,6 +426,48 @@ const WhatsApp = () => {
     ? getCompanyName(contacts.find((c) => c.id === active.contatoId)?.empresaId)
     : null;
 
+  // Painel de contato embutido no WhatsApp: ver/editar o contato sem sair da conversa.
+  const [contactPanelOpen, setContactPanelOpen] = useState(false);
+  const { form: contactForm, setForm: setContactForm, loadForEdit: loadContactForEdit } = useContactForm({
+    isCreateOpen: false,
+    pipelines: [],
+    activePipelineId: null,
+  });
+
+  const openContactPanel = () => {
+    if (!active?.contatoId) return;
+    const contact = contacts.find((c) => c.id === active.contatoId);
+    if (!contact) return;
+    loadContactForEdit(contact);
+    setContactPanelOpen(true);
+  };
+
+  const saveContactPanel = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!active?.contatoId) return;
+    const current = contacts.find((c) => c.id === active.contatoId);
+    if (!current) return;
+    updateContact(active.contatoId, {
+      ...current,
+      nome: contactForm.nome.trim(),
+      email: contactForm.email.trim(),
+      telefone: contactForm.telefone.trim(),
+      site: contactForm.site.trim(),
+      empresaId: contactForm.empresaId || undefined,
+      tipo: contactForm.tipo,
+      etapa: contactForm.etapa,
+      ultimaInteracao: current.ultimaInteracao || 'Atualizado',
+      precisaFollowUp: current.precisaFollowUp,
+    });
+    setContactPanelOpen(false);
+  };
+
+  // Fecha o painel de contato e abre a Agenda já preenchida pra este contato.
+  const scheduleFromContactPanel = () => {
+    setContactPanelOpen(false);
+    openSchedule();
+  };
+
   const [newAttendancePrefill, setNewAttendancePrefill] = useState<NewAttendancePrefill | null>(null);
 
   const openNewAttendance = () => {
@@ -585,6 +629,7 @@ const WhatsApp = () => {
                   onTransfer={() => setTransferOpen(true)}
                   onFinish={() => void finishAttendance()}
                   onSchedule={openSchedule}
+                  onViewContact={openContactPanel}
                 />
 
                 <MessageList
@@ -672,6 +717,17 @@ const WhatsApp = () => {
         open={bulkMessagingOpen}
         onClose={() => setBulkMessagingOpen(false)}
         onComplete={() => loadChats()}
+      />
+
+      <EditContactModal
+        open={contactPanelOpen}
+        form={contactForm}
+        setForm={setContactForm}
+        companies={companies}
+        contactId={active?.contatoId ?? null}
+        onSchedule={scheduleFromContactPanel}
+        onClose={() => setContactPanelOpen(false)}
+        onSubmit={saveContactPanel}
       />
     </CrmLayout>
   );

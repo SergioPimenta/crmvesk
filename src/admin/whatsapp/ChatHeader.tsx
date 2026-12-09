@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import ChatStageSelect from './ChatStageSelect';
 import { initials, type WaConversation } from './types';
 
@@ -14,6 +13,8 @@ type Props = {
   onFinish: () => void;
   /** Agendar um retorno com este contato (abre o formulário da Agenda já preenchido). */
   onSchedule: () => void;
+  /** Abre o painel de contato/empresa dentro do próprio WhatsApp (sem sair da conversa). */
+  onViewContact: () => void;
 };
 
 /** Cabeçalho da conversa: contato, responsável e ações (transferir, finalizar, ver contato). */
@@ -28,6 +29,7 @@ const ChatHeader = ({
   onTransfer,
   onFinish,
   onSchedule,
+  onViewContact,
 }: Props) => (
   <div className="wa-chat-head">
     <button
@@ -85,9 +87,14 @@ const ChatHeader = ({
         {finishing ? 'Salvando…' : 'Finalizar atendimento'}
       </button>
       {active.contatoId ? (
-        <Link to="/admin/contatos" className="crm-btn-secondary" style={{ padding: '6px 10px', fontSize: 11 }}>
+        <button
+          type="button"
+          className="crm-btn-secondary"
+          style={{ padding: '6px 10px', fontSize: 11 }}
+          onClick={onViewContact}
+        >
           Ver contato
-        </Link>
+        </button>
       ) : null}
     </div>
   </div>

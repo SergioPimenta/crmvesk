@@ -28,10 +28,34 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
   const contatosPendentes = contacts.filter((c) => c.precisaFollowUp).length;
   const emailsPendentes = emails.filter((e) => isEmailUnread(e.status)).length;
 
+  // Páginas secundárias (fora do foco principal em WhatsApp) ficam dobradas em "Mais".
+  const paginasSecundarias = [
+    '/admin/dashboard',
+    '/admin/contatos',
+    '/admin/empresas',
+    '/admin/pipeline',
+    '/admin/agenda',
+    '/admin/emails',
+    '/admin/relatorios',
+    '/admin/propostas',
+    '/admin/scraping',
+    '/admin/fluxos',
+    '/admin/usuarios',
+    '/admin/integracoes',
+    '/admin/instalar-app',
+  ];
+  const estaEmPaginaSecundaria = paginasSecundarias.some((p) => location.pathname.startsWith(p));
+  const [maisAberto, setMaisAberto] = useState(estaEmPaginaSecundaria);
+
   // Fecha o menu mobile ao trocar de rota.
   useEffect(() => {
     setMobileNavOpen(false);
   }, [location.pathname]);
+
+  // Se a navegação cair numa página secundária (ex: link direto), abre o "Mais" pra não sumir o item ativo.
+  useEffect(() => {
+    if (estaEmPaginaSecundaria) setMaisAberto(true);
+  }, [estaEmPaginaSecundaria]);
 
   const handleLogout = () => {
     logout();
@@ -84,92 +108,90 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
         />
         <nav className={`crm-sidebar${mobileNavOpen ? ' open' : ''}`} aria-label="Menu principal">
           <div className="crm-nav-section">
-            <div className="crm-nav-label">Principal</div>
-            <NavLink to="/admin" end className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Dashboard">
-              <i className="ti ti-layout-dashboard" aria-hidden="true" />
-              <span className="crm-nav-text">Dashboard</span>
-            </NavLink>
-            <NavLink to="/admin/contatos" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Contatos">
-              <i className="ti ti-users" aria-hidden="true" />
-              <span className="crm-nav-text">Contatos</span>
-              {contatosPendentes > 0 ? <span className="nav-count">{contatosPendentes}</span> : null}
-            </NavLink>
-            <NavLink to="/admin/empresas" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Empresas">
-              <i className="ti ti-building" aria-hidden="true" />
-              <span className="crm-nav-text">Empresas</span>
-            </NavLink>
-            <NavLink to="/admin/pipeline" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Pipeline">
-              <i className="ti ti-trending-up" aria-hidden="true" />
-              <span className="crm-nav-text">Pipeline</span>
-            </NavLink>
-          </div>
-          <div className="crm-nav-section">
-            <div className="crm-nav-label">Gestão</div>
-            <NavLink to="/admin/agenda" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Agenda">
-              <i className="ti ti-calendar" aria-hidden="true" />
-              <span className="crm-nav-text">Agenda</span>
-            </NavLink>
-            <NavLink to="/admin/emails" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="E-mails">
-              <i className="ti ti-mail" aria-hidden="true" />
-              <span className="crm-nav-text">E-mails</span>
-              {emailsPendentes > 0 ? <span className="nav-count">{emailsPendentes}</span> : null}
-            </NavLink>
             <NavLink to="/admin/whatsapp" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="WhatsApp">
               <i className="ti ti-brand-whatsapp" aria-hidden="true" />
               <span className="crm-nav-text">WhatsApp</span>
               {whatsappUnread > 0 ? <span className="nav-count">{whatsappUnread}</span> : null}
             </NavLink>
-            <NavLink to="/admin/relatorios" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Relatórios">
-              <i className="ti ti-chart-bar" aria-hidden="true" />
-              <span className="crm-nav-text">Relatórios</span>
-            </NavLink>
-            <NavLink to="/admin/propostas" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Propostas">
-              <i className="ti ti-file-text" aria-hidden="true" />
-              <span className="crm-nav-text">Propostas</span>
-            </NavLink>
-            <NavLink to="/admin/scraping" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Scraping">
-              <i className="ti ti-map-pin" aria-hidden="true" />
-              <span className="crm-nav-text">Scraping</span>
-            </NavLink>
           </div>
-          {user?.role === 'admin' ? (
-            <>
-              <div className="crm-nav-section">
-                <div className="crm-nav-label">Integrações</div>
-                <NavLink to="/admin/integracoes" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Integrações">
-                  <i className="ti ti-plug-connected" aria-hidden="true" />
-                  <span className="crm-nav-text">Integrações</span>
+
+          <div className="crm-nav-section">
+            <button
+              type="button"
+              className={`crm-nav-item${estaEmPaginaSecundaria && !maisAberto ? ' active' : ''}`}
+              aria-expanded={maisAberto}
+              onClick={() => setMaisAberto((v) => !v)}
+              title="Mais"
+            >
+              <i className={`ti ${maisAberto ? 'ti-chevron-down' : 'ti-dots'}`} aria-hidden="true" />
+              <span className="crm-nav-text">Mais</span>
+            </button>
+
+            {maisAberto ? (
+              <>
+                <NavLink to="/admin/dashboard" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Dashboard">
+                  <i className="ti ti-layout-dashboard" aria-hidden="true" />
+                  <span className="crm-nav-text">Dashboard</span>
                 </NavLink>
-                <NavLink to="/admin/sites" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Sites">
-                  <i className="ti ti-world" aria-hidden="true" />
-                  <span className="crm-nav-text">Sites</span>
+                <NavLink to="/admin/contatos" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Contatos">
+                  <i className="ti ti-users" aria-hidden="true" />
+                  <span className="crm-nav-text">Contatos</span>
+                  {contatosPendentes > 0 ? <span className="nav-count">{contatosPendentes}</span> : null}
                 </NavLink>
-              </div>
-              <div className="crm-nav-section">
-                <div className="crm-nav-label">Administração</div>
-                <NavLink to="/admin/usuarios" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Usuários">
-                  <i className="ti ti-user-cog" aria-hidden="true" />
-                  <span className="crm-nav-text">Usuários</span>
+                <NavLink to="/admin/empresas" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Empresas">
+                  <i className="ti ti-building" aria-hidden="true" />
+                  <span className="crm-nav-text">Empresas</span>
                 </NavLink>
-              </div>
-              <div className="crm-nav-section">
-                <div className="crm-nav-label">Automação</div>
-                <NavLink to="/admin/fluxos" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Fluxos">
-                  <i className="ti ti-robot" aria-hidden="true" />
-                  <span className="crm-nav-text">Fluxos</span>
+                <NavLink to="/admin/pipeline" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Pipeline">
+                  <i className="ti ti-trending-up" aria-hidden="true" />
+                  <span className="crm-nav-text">Pipeline</span>
                 </NavLink>
-                <button type="button" className="crm-nav-item" title="Campanhas (em breve)" disabled>
-                  <i className="ti ti-target" aria-hidden="true" />
-                  <span className="crm-nav-text">Campanhas</span>
-                </button>
-              </div>
-            </>
-          ) : null}
+                <NavLink to="/admin/agenda" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Agenda">
+                  <i className="ti ti-calendar" aria-hidden="true" />
+                  <span className="crm-nav-text">Agenda</span>
+                </NavLink>
+                <NavLink to="/admin/emails" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="E-mails">
+                  <i className="ti ti-mail" aria-hidden="true" />
+                  <span className="crm-nav-text">E-mails</span>
+                  {emailsPendentes > 0 ? <span className="nav-count">{emailsPendentes}</span> : null}
+                </NavLink>
+                <NavLink to="/admin/relatorios" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Relatórios">
+                  <i className="ti ti-chart-bar" aria-hidden="true" />
+                  <span className="crm-nav-text">Relatórios</span>
+                </NavLink>
+                <NavLink to="/admin/propostas" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Propostas">
+                  <i className="ti ti-file-text" aria-hidden="true" />
+                  <span className="crm-nav-text">Propostas</span>
+                </NavLink>
+                <NavLink to="/admin/scraping" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Scraping">
+                  <i className="ti ti-map-pin" aria-hidden="true" />
+                  <span className="crm-nav-text">Scraping</span>
+                </NavLink>
+                {user?.role === 'admin' ? (
+                  <>
+                    <NavLink to="/admin/fluxos" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Fluxos">
+                      <i className="ti ti-robot" aria-hidden="true" />
+                      <span className="crm-nav-text">Fluxos</span>
+                    </NavLink>
+                    <NavLink to="/admin/integracoes" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Integrações">
+                      <i className="ti ti-plug-connected" aria-hidden="true" />
+                      <span className="crm-nav-text">Integrações</span>
+                    </NavLink>
+                    <NavLink to="/admin/usuarios" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Usuários">
+                      <i className="ti ti-user-cog" aria-hidden="true" />
+                      <span className="crm-nav-text">Usuários</span>
+                    </NavLink>
+                  </>
+                ) : null}
+                <NavLink to="/admin/instalar-app" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Baixar app">
+                  <i className="ti ti-device-mobile-down" aria-hidden="true" />
+                  <span className="crm-nav-text">Baixar app</span>
+                </NavLink>
+              </>
+            ) : null}
+          </div>
+
           <div className="crm-sidebar-bottom">
-            <NavLink to="/admin/instalar-app" className={({ isActive }) => `crm-nav-item${isActive ? ' active' : ''}`} title="Baixar app">
-              <i className="ti ti-device-mobile-down" aria-hidden="true" />
-              <span className="crm-nav-text">Baixar app</span>
-            </NavLink>
             <button type="button" className="crm-nav-item" title="Suporte">
               <i className="ti ti-help-circle" aria-hidden="true" />
               <span className="crm-nav-text">Suporte</span>

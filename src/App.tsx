@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import AceitarConvite from './pages/AceitarConvite';
 import Dashboard from './admin/Dashboard';
@@ -30,7 +30,8 @@ function App() {
       <Route path="/convite/:token" element={<AceitarConvite />} />
 
       <Route path="/admin" element={<PrivateRoute />}>
-        <Route index element={<Dashboard />} />
+        <Route index element={<Navigate to="/admin/whatsapp" replace />} />
+        <Route path="dashboard" element={<Dashboard />} />
         <Route path="contatos" element={<Contatos />} />
         <Route path="empresas" element={<Empresas />} />
         <Route path="pipeline" element={<Pipeline />} />
