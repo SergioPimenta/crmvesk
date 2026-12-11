@@ -1,5 +1,6 @@
 import express from 'express';
 import pool from '../db.js';
+import { can } from '../middleware/auth.js';
 import { archiveRows } from '../utils/archive.js';
 import { normalizeRows } from '../utils/rows.js';
 import { isWorkspaceMember } from '../services/leadOwnerService.js';
@@ -30,7 +31,8 @@ class HttpError extends Error {
   }
 }
 
-const isAdmin = (req) => req.userRole === 'admin';
+// "Ver os dados de toda a equipe" no perfil de acesso; sem isso, só o que a pessoa criou ou recebeu.
+const isAdmin = (req) => can(req, 'crm.view_all');
 
 const visible = (req, alias = '') =>
   isAdmin(req)

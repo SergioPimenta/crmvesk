@@ -1,10 +1,17 @@
 import express from 'express';
-import pool from '../db.js';
-import { registerUser, loginUser } from '../services/authService.js';
-import { verifyToken } from '../middleware/auth.js';
-import { normalizeRow } from '../utils/rows.js';
+import {
+  changeOwnPassword,
+  getPasswordResetInfo,
+  loginUser,
+  normalizeEmail,
+  registerAccount,
+  requestPasswordReset,
+  resetPassword,
+  updateOwnProfile,
+} from '../services/authService.js';
+import { buildSessionUser } from '../services/accountService.js';
+import { invalidateAuthCache, verifyToken } from '../middleware/auth.js';
 import { clientIp, rateLimit } from '../middleware/rateLimit.js';
-import { passwordPolicyError } from '../utils/passwordPolicy.js';
 
 const router = express.Router();
 
@@ -13,64 +20,108 @@ const loginPerAccount = rateLimit({
   name: 'login',
   limit: 8,
   windowSec: 900,
-  key: (req) => `${clientIp(req)}:${String(req.body?.email || '').trim().toLowerCase()}`,
+  key: (req) => `${clientIp(req)}:${normalizeEmail(req.body?.email)}`,
+});
+const forgotPerIp = rateLimit({ name: 'forgot-ip', limit: 10, windowSec: 3600 });
+const forgotPerEmail = rateLimit({
+  name: 'forgot',
+  limit: 3,
+  windowSec: 3600,
+  key: (req) => normalizeEmail(req.body?.email),
 });
 
-// Novos usuários entram por convite (/api/invites) ou são criados por um administrador (/api/users).
-// O cadastro público só existe se ALLOW_PUBLIC_REGISTER=true (ex.: instalação nova/ambiente de testes).
+/** Erros esperados (AccountError) viram 4xx com a mensagem; o resto segue para o handler global. */
+const send = (res, err) => {
+  if (err?.statusCode && err.statusCode < 500) return res.status(err.statusCode).json({ message: err.message });
+  throw err;
+};
+
+// Cadastro público de empresas (SaaS). Para fechar novos cadastros numa instalação: ALLOW_PUBLIC_REGISTER=false.
 router.post('/register', rateLimit({ name: 'register', limit: 5, windowSec: 3600 }), async (req, res) => {
-  if (process.env.ALLOW_PUBLIC_REGISTER !== 'true') {
-    return res.status(403).json({ message: 'Cadastro desativado. Peça um convite ao administrador.' });
+  if (process.env.ALLOW_PUBLIC_REGISTER === 'false') {
+    return res.status(403).json({ message: 'Novos cadastros estão fechados no momento.' });
   }
-  const { name, email, password } = req.body;
-  const policyError = passwordPolicyError(password);
-  if (policyError) return res.status(400).json({ message: policyError });
-  
-  if (!name || !email || !password) {
-    return res.status(400).json({ message: 'Missing required fields' });
-  }
-
-  const result = await registerUser(name, email, password);
-
-  if (result.success) {
-    res.status(201).json({ message: 'User registered successfully', id: result.id });
-  } else {
-    res.status(400).json({ message: result.error });
+  const { name, company, email, password, website } = req.body ?? {};
+  // Campo invisível: só robôs preenchem.
+  if (website) return res.status(400).json({ message: 'Não foi possível criar a conta' });
+  try {
+    const session = await registerAccount({ name, company, email, password });
+    return res.status(201).json(session);
+  } catch (err) {
+    return send(res, err);
   }
 });
 
 router.post('/login', loginPerIp, loginPerAccount, async (req, res) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    return res.status(400).json({ message: 'Missing required fields' });
-  }
-
-  const result = await loginUser(email, password);
-
-  if (result.success) {
-    res.status(200).json({ token: result.token, user: normalizeRow(result.user) });
-  } else {
-    res.status(401).json({ message: result.error });
+  const { email, password } = req.body ?? {};
+  if (!email || !password) return res.status(400).json({ message: 'Informe e-mail e senha' });
+  try {
+    return res.json(await loginUser(email, password));
+  } catch (err) {
+    return send(res, err);
   }
 });
+
+router.post('/forgot-password', forgotPerIp, forgotPerEmail, async (req, res) => {
+  const email = normalizeEmail(req.body?.email);
+  if (!email) return res.status(400).json({ message: 'Informe seu e-mail' });
+  await requestPasswordReset(email);
+  return res.json({ ok: true });
+});
+
+router.get('/reset-password/:token', async (req, res) => {
+  try {
+    return res.json(await getPasswordResetInfo(req.params.token));
+  } catch (err) {
+    return send(res, err);
+  }
+});
+
+router.post(
+  '/reset-password/:token',
+  rateLimit({ name: 'reset-password', limit: 10, windowSec: 3600 }),
+  async (req, res) => {
+    try {
+      const session = await resetPassword(req.params.token, req.body?.password);
+      invalidateAuthCache(session.user.id);
+      return res.json(session);
+    } catch (err) {
+      return send(res, err);
+    }
+  }
+);
 
 router.get('/me', verifyToken, async (req, res) => {
+  const user = await buildSessionUser(req.authUserId);
+  if (!user) return res.status(404).json({ message: 'Usuário não encontrado' });
+  if (!user.active) return res.status(403).json({ message: 'Conta desativada' });
+  return res.json(user);
+});
+
+router.put('/me', verifyToken, async (req, res) => {
   try {
-    const [rows] = await pool.query(
-      'SELECT id, name, email, role, active FROM users WHERE id = ?',
-      [req.authUserId]
-    );
-    if (rows.length === 0) {
-      return res.status(404).json({ message: 'Usuário não encontrado' });
-    }
-    if (rows[0].active === false) {
-      return res.status(403).json({ message: 'Conta desativada' });
-    }
-    res.status(200).json(normalizeRow(rows[0]));
-  } catch (error) {
-    res.status(500).json({ message: error.message || 'Erro ao carregar perfil' });
+    const user = await updateOwnProfile(req.authUserId, req.body ?? {});
+    invalidateAuthCache(req.authUserId);
+    return res.json(user);
+  } catch (err) {
+    return send(res, err);
   }
 });
+
+router.put(
+  '/me/password',
+  verifyToken,
+  rateLimit({ name: 'change-password', limit: 10, windowSec: 900 }),
+  async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body ?? {};
+      const session = await changeOwnPassword(req.authUserId, currentPassword, newPassword);
+      invalidateAuthCache(req.authUserId);
+      return res.json(session);
+    } catch (err) {
+      return send(res, err);
+    }
+  }
+);
 
 export default router;

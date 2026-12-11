@@ -12,7 +12,7 @@
   font-weight: 400;
   font-display: block;
   src: url("../assets/icons/tabler-subset.woff") format("woff");
-  unicode-range: U+ea05, U+ea06, U+ea15, U+ea19, U+ea24, U+ea35, U+ea38, U+ea4f, U+ea51, U+ea53, U+ea59, U+ea5c, U+ea5d, U+ea5e, U+ea5f, U+ea60, U+ea61, U+ea67, U+ea6a, U+ea70, U+ea75, U+ea76, U+ea77, U+ea7a, U+ea89, U+ea8a, U+ea8c, U+ea96, U+ea99, U+ea9a, U+eaa0, U+eaa2, U+eaa4, U+eaa5, U+eaba, U+eabd, U+eac5, U+eade, U+eae2, U+eae4, U+eae5, U+eae8, U+eaea, U+eaed, U+eaef, U+eaf0, U+eaf8, U+eb02, U+eb04, U+eb09, U+eb0a, U+eb0b, U+eb13, U+eb17, U+eb1c, U+eb1e, U+eb20, U+eb2e, U+eb30, U+eb39, U+eb41, U+eb43, U+eb45, U+eb47, U+eb49, U+eb4b, U+eb4d, U+eb54, U+eb55, U+eb62, U+eb6a, U+eb6b, U+eb6e, U+eb77, U+eb78, U+eb87, U+eba6, U+eba7, U+eba8, U+ebba, U+ebbc, U+ebf2, U+ebf6, U+ec1a, U+ec1f, U+ec20, U+ec2c, U+ec38, U+ec3f, U+ec42, U+ec73, U+ec74, U+ec8c, U+ec90, U+ec9a, U+ec9c, U+ecc6, U+ece9, U+ecf4, U+ed07, U+ed15, U+ed22, U+ed23, U+ed60, U+ed61, U+edc6, U+ee21, U+ee8f, U+ef11, U+ef4c, U+ef68, U+ef89, U+f00a, U+f00b, U+f017, U+f01e, U+f021, U+f03e, U+f1b0, U+f1e9, U+f1f4, U+f226, U+f2de, U+f38f, U+f6d6, U+f78e, U+f7cf, U+f847, U+f8b3, U+f91d, U+f939, U+f9d4, U+fa21, U+fb0a, U+fb10, U+fb13, U+fb1b, U+fc0f;
+  unicode-range: U+ea05, U+ea06, U+ea15, U+ea19, U+ea24, U+ea35, U+ea38, U+ea4e, U+ea4f, U+ea51, U+ea53, U+ea59, U+ea5c, U+ea5d, U+ea5e, U+ea5f, U+ea60, U+ea61, U+ea67, U+ea6a, U+ea70, U+ea75, U+ea76, U+ea77, U+ea7a, U+ea89, U+ea8a, U+ea8c, U+ea96, U+ea99, U+ea9a, U+eaa0, U+eaa2, U+eaa4, U+eaa5, U+eaba, U+eabd, U+eac5, U+eac7, U+eade, U+eae1, U+eae2, U+eae4, U+eae5, U+eae8, U+eaea, U+eaed, U+eaef, U+eaf0, U+eaf2, U+eaf8, U+eb02, U+eb04, U+eb09, U+eb0a, U+eb0b, U+eb13, U+eb17, U+eb1c, U+eb1e, U+eb20, U+eb22, U+eb2e, U+eb30, U+eb39, U+eb41, U+eb43, U+eb45, U+eb47, U+eb49, U+eb4a, U+eb4b, U+eb4d, U+eb54, U+eb55, U+eb62, U+eb6a, U+eb6b, U+eb6e, U+eb77, U+eb78, U+eb87, U+eba6, U+eba7, U+eba8, U+ebba, U+ebbc, U+ebf2, U+ebf6, U+ec1a, U+ec1f, U+ec20, U+ec2c, U+ec38, U+ec3f, U+ec42, U+ec73, U+ec74, U+ec8c, U+ec90, U+ec9a, U+ec9c, U+ecc6, U+ece9, U+ecf0, U+ecf4, U+ed07, U+ed15, U+ed22, U+ed23, U+ed60, U+ed61, U+edc6, U+ee21, U+ee8f, U+ef11, U+ef4c, U+ef68, U+ef89, U+f00a, U+f00b, U+f017, U+f01e, U+f021, U+f03e, U+f15a, U+f1b0, U+f1e9, U+f1f4, U+f226, U+f2de, U+f38f, U+f6d6, U+f78e, U+f7cf, U+f847, U+f8b3, U+f91d, U+f939, U+f9cb, U+f9d4, U+fa0f, U+fa21, U+fb0a, U+fb10, U+fb13, U+fb1b, U+fc0f;
 }
 .ti {
   font-family: "tabler-icons" !important;
@@ -54,6 +54,7 @@
 .ti-broadcast:before { content: "\f1e9"; }
 .ti-building:before { content: "\ea4f"; }
 .ti-building-community:before { content: "\ebf6"; }
+.ti-building-store:before { content: "\ea4e"; }
 .ti-bulb:before { content: "\ea51"; }
 .ti-calendar:before { content: "\ea53"; }
 .ti-calendar-plus:before { content: "\ebba"; }
@@ -86,6 +87,7 @@
 .ti-download:before { content: "\ea96"; }
 .ti-external-link:before { content: "\ea99"; }
 .ti-eye:before { content: "\ea9a"; }
+.ti-eye-off:before { content: "\ecf0"; }
 .ti-file:before { content: "\eaa4"; }
 .ti-file-plus:before { content: "\eaa0"; }
 .ti-file-spreadsheet:before { content: "\f03e"; }
@@ -102,6 +104,7 @@
 .ti-headphones:before { content: "\eabd"; }
 .ti-help-circle:before { content: "\f91d"; }
 .ti-info-circle:before { content: "\eac5"; }
+.ti-key:before { content: "\eac7"; }
 .ti-layout-kanban:before { content: "\ec3f"; }
 .ti-link:before { content: "\eade"; }
 .ti-list:before { content: "\eb6b"; }
@@ -109,10 +112,12 @@
 .ti-list-numbers:before { content: "\ef11"; }
 .ti-loader-2:before { content: "\f226"; }
 .ti-lock:before { content: "\eae2"; }
+.ti-lock-open:before { content: "\eae1"; }
 .ti-login:before { content: "\eba7"; }
 .ti-logout:before { content: "\eba8"; }
 .ti-mail:before { content: "\eae5"; }
 .ti-mail-check:before { content: "\f939"; }
+.ti-mail-off:before { content: "\f15a"; }
 .ti-mail-opened:before { content: "\eae4"; }
 .ti-map-pin:before { content: "\eae8"; }
 .ti-maximize:before { content: "\eaea"; }
@@ -121,6 +126,7 @@
 .ti-message-circle:before { content: "\eaed"; }
 .ti-message-plus:before { content: "\ec9a"; }
 .ti-microphone:before { content: "\eaf0"; }
+.ti-minus:before { content: "\eaf2"; }
 .ti-mood-angry:before { content: "\f2de"; }
 .ti-moon:before { content: "\eaf8"; }
 .ti-notes:before { content: "\eb6e"; }
@@ -140,6 +146,8 @@
 .ti-search:before { content: "\eb1c"; }
 .ti-send:before { content: "\eb1e"; }
 .ti-settings:before { content: "\eb20"; }
+.ti-shield-check:before { content: "\eb22"; }
+.ti-shield-plus:before { content: "\f9cb"; }
 .ti-speakerphone:before { content: "\ed61"; }
 .ti-star:before { content: "\eb2e"; }
 .ti-sun:before { content: "\eb30"; }
@@ -153,11 +161,13 @@
 .ti-user-check:before { content: "\eb49"; }
 .ti-user-circle:before { content: "\ef68"; }
 .ti-user-cog:before { content: "\f9d4"; }
+.ti-user-minus:before { content: "\eb4a"; }
 .ti-user-plus:before { content: "\eb4b"; }
 .ti-user-question:before { content: "\f7cf"; }
 .ti-user-search:before { content: "\ef89"; }
 .ti-users:before { content: "\ebf2"; }
 .ti-users-group:before { content: "\fa21"; }
+.ti-users-plus:before { content: "\fa0f"; }
 .ti-video:before { content: "\ed22"; }
 .ti-webhook:before { content: "\f01e"; }
 .ti-world:before { content: "\eb54"; }

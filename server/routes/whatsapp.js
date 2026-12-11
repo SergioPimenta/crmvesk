@@ -1,6 +1,6 @@
 import express from 'express';
 import { handleUpload } from '@vercel/blob/client';
-import { verifyToken, requireAdmin } from '../middleware/auth.js';
+import { can, permissionDenied, requirePerm, verifyToken } from '../middleware/auth.js';
 import { detectMediaKind, META_SUPPORTED_MIMES } from '../utils/waMessageBody.js';
 import {
   assignChat,
@@ -103,9 +103,21 @@ router.post('/webhook/:userId/:secret', async (req, res) => {
 
 router.use(verifyToken);
 
-// Configuração do canal (chaves/segredos, conexão) é restrita a administradores —
-// membros comuns só usam o chat (rotas abaixo, fora deste bloco).
-router.get('/diagnostics', requireAdmin, async (req, res) => {
+// Quem configura o WhatsApp (whatsapp.manage) acessa estas rotas mesmo sem atender conversas.
+const MANAGE_PATHS = new Set(['/diagnostics', '/config', '/status', '/connect', '/sync']);
+router.use((req, res, next) => {
+  if (can(req, 'whatsapp.access')) return next();
+  if (MANAGE_PATHS.has(req.path) && can(req, 'whatsapp.manage')) return next();
+  // O contador do menu é consultado por todos: sem acesso às conversas, simplesmente não há não lidas.
+  if (req.path === '/unread-count') return res.json({ count: 0 });
+  return res.status(403).json({ message: permissionDenied('whatsapp.access') });
+});
+
+// "admin" para o serviço = enxerga todas as conversas do workspace; os demais, a fila sem dono e as suas.
+const chatViewerRole = (req) => (can(req, 'whatsapp.view_all') ? 'admin' : 'user');
+
+// Configuração do canal (chaves/segredos, conexão): só perfis com "Configurar o WhatsApp".
+router.get('/diagnostics', requirePerm('whatsapp.manage'), async (req, res) => {
   try {
     const data = await getWebhookDiagnostics(req.userId);
     res.json(data);
@@ -114,12 +126,12 @@ router.get('/diagnostics', requireAdmin, async (req, res) => {
   }
 });
 
-router.get('/config', requireAdmin, async (req, res) => {
+router.get('/config', requirePerm('whatsapp.manage'), async (req, res) => {
   const settings = await getSettings(req.userId);
   res.json({ configured: Boolean(settings), settings: maskSettings(settings) });
 });
 
-router.put('/config', requireAdmin, async (req, res) => {
+router.put('/config', requirePerm('whatsapp.manage'), async (req, res) => {
   invalidateConnectionStatus(req.userId);
   try {
     const body = req.body ?? {};
@@ -161,13 +173,13 @@ router.put('/config', requireAdmin, async (req, res) => {
   }
 });
 
-router.delete('/config', requireAdmin, async (req, res) => {
+router.delete('/config', requirePerm('whatsapp.manage'), async (req, res) => {
   invalidateConnectionStatus(req.userId);
   await deleteSettings(req.userId);
   res.status(204).send();
 });
 
-router.get('/status', requireAdmin, async (req, res) => {
+router.get('/status', requirePerm('whatsapp.manage'), async (req, res) => {
   try {
     const view = await getConnectionView(req.userId);
     res.json(view);
@@ -185,7 +197,7 @@ router.get('/templates', async (req, res) => {
   }
 });
 
-router.post('/bulk-send', async (req, res) => {
+router.post('/bulk-send', requirePerm('whatsapp.broadcast'), async (req, res) => {
   const { phones, templateName, templateLanguage, templateBody } = req.body ?? {};
   try {
     const list = Array.isArray(phones) ? phones : [];
@@ -203,14 +215,14 @@ router.post('/bulk-send', async (req, res) => {
 });
 
 // Administradores enxergam todos os grupos do workspace; os demais só os que criaram.
-const dispatchOwner = (req) => (req.userRole === 'admin' ? null : req.authUserId);
+const dispatchOwner = (req) => (can(req, 'whatsapp.view_all') ? null : req.authUserId);
 
 // Respostas rápidas da equipe (atalho "/" no campo de mensagem).
 router.get('/quick-replies', async (req, res) => {
   res.json({ replies: await listQuickReplies(req.userId) });
 });
 
-const quickReplyActor = (req) => ({ id: req.authUserId, isAdmin: req.userRole === 'admin' });
+const quickReplyActor = (req) => ({ id: req.authUserId, isAdmin: can(req, 'whatsapp.manage') });
 
 router.post('/quick-replies', async (req, res) => {
   try {
@@ -252,7 +264,7 @@ router.get('/dispatch-groups', async (req, res) => {
   }
 });
 
-router.post('/dispatch-groups', async (req, res) => {
+router.post('/dispatch-groups', requirePerm('whatsapp.broadcast'), async (req, res) => {
   try {
     const group = await createDispatchGroup(
       req.userId,
@@ -266,7 +278,7 @@ router.post('/dispatch-groups', async (req, res) => {
   }
 });
 
-router.put('/dispatch-groups/:id', async (req, res) => {
+router.put('/dispatch-groups/:id', requirePerm('whatsapp.broadcast'), async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id)) return res.status(400).json({ message: 'ID inválido' });
   try {
@@ -282,7 +294,7 @@ router.put('/dispatch-groups/:id', async (req, res) => {
   }
 });
 
-router.delete('/dispatch-groups/:id', async (req, res) => {
+router.delete('/dispatch-groups/:id', requirePerm('whatsapp.broadcast'), async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id)) return res.status(400).json({ message: 'ID inválido' });
   try {
@@ -293,7 +305,7 @@ router.delete('/dispatch-groups/:id', async (req, res) => {
   }
 });
 
-router.post('/connect', requireAdmin, async (req, res) => {
+router.post('/connect', requirePerm('whatsapp.manage'), async (req, res) => {
   invalidateConnectionStatus(req.userId);
   try {
     const result = await startConnection(req.userId);
@@ -303,7 +315,7 @@ router.post('/connect', requireAdmin, async (req, res) => {
   }
 });
 
-router.post('/sync', requireAdmin, async (req, res) => {
+router.post('/sync', requirePerm('whatsapp.manage'), async (req, res) => {
   try {
     const status = await refreshConnectionStatus(req.userId);
     if (status.status !== 'connected') {
@@ -323,7 +335,7 @@ router.get('/chats', async (req, res) => {
   }
   const chats = await listChats(req.userId, {
     viewerId: req.authUserId,
-    viewerRole: req.userRole,
+    viewerRole: chatViewerRole(req),
     throttleDedupe: true,
   });
   res.json({ configured: true, status: status.status, provider: status.provider, chats });
@@ -331,7 +343,7 @@ router.get('/chats', async (req, res) => {
 
 router.get('/unread-count', async (req, res) => {
   try {
-    const count = await getUnreadCount(req.userId, { viewerId: req.authUserId, viewerRole: req.userRole });
+    const count = await getUnreadCount(req.userId, { viewerId: req.authUserId, viewerRole: chatViewerRole(req) });
     res.json({ count });
   } catch (err) {
     res.status(500).json({ message: err.message, count: 0 });
@@ -390,7 +402,7 @@ router.use('/chats/:id', async (req, res, next) => {
   const chatId = Number(req.params.id);
   if (!Number.isFinite(chatId)) return next(); // a própria rota responde "ID inválido"
   try {
-    await assertChatAccess(req.userId, chatId, { viewerId: req.authUserId, viewerRole: req.userRole });
+    await assertChatAccess(req.userId, chatId, { viewerId: req.authUserId, viewerRole: chatViewerRole(req) });
     return next();
   } catch (err) {
     return res.status(err.statusCode || 400).json({ message: err.message });

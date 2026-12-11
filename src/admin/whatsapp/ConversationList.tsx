@@ -27,7 +27,8 @@ type Props = {
   onSelect: (id: string) => void;
   onClaim: (id: string) => void;
   onOpenContactPicker: () => void;
-  onOpenBulk: () => void;
+  /** Ausente quando o perfil não permite disparos em massa. */
+  onOpenBulk?: () => void;
   onOpenNewAttendance: () => void;
   /** Aviso sonoro de nova conversa em Aguardando. */
   soundOn: boolean;
@@ -102,9 +103,11 @@ const ConversationList = ({
           <button type="button" className="crm-icon-btn wa-list-icon-btn" title="Listagem de contatos" aria-label="Abrir listagem de contatos" onClick={onOpenContactPicker}>
             <i className="ti ti-address-book" aria-hidden="true" />
           </button>
-          <button type="button" className="crm-icon-btn wa-list-icon-btn" title="Disparos em massa" aria-label="Disparos em massa" onClick={onOpenBulk}>
-            <i className="ti ti-broadcast" aria-hidden="true" />
-          </button>
+          {onOpenBulk ? (
+            <button type="button" className="crm-icon-btn wa-list-icon-btn" title="Disparos em massa" aria-label="Disparos em massa" onClick={onOpenBulk}>
+              <i className="ti ti-broadcast" aria-hidden="true" />
+            </button>
+          ) : null}
           <button type="button" className="crm-icon-btn wa-list-icon-btn" title="Atualizar conversas" aria-label="Atualizar conversas" onClick={onRefresh}>
             <i className="ti ti-refresh" aria-hidden="true" />
           </button>

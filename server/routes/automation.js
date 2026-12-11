@@ -1,10 +1,10 @@
 import express from 'express';
-import { verifyToken, requireAdmin } from '../middleware/auth.js';
+import { verifyToken, requirePerm } from '../middleware/auth.js';
 import { getAutomationSettings, saveAutomationSettings } from '../services/automationService.js';
 
 const router = express.Router();
 
-router.use(verifyToken, requireAdmin);
+router.use(verifyToken, requirePerm('settings.integrations'));
 
 router.get('/settings', async (req, res) => {
   try {

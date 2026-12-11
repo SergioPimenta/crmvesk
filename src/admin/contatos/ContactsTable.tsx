@@ -14,7 +14,8 @@ type Props = {
   ownerName: (ownerId?: number | null) => string | null;
   getCompanyName: (id?: string) => string;
   onEdit: (id: string) => void;
-  onDelete: (id: string) => void;
+  /** Sem a permissão de excluir, o botão some. */
+  onDelete?: (id: string) => void;
   page: number;
   totalPages: number;
   total: number;
@@ -121,15 +122,17 @@ const ContactsTable = ({
                   <i className="ti ti-pencil" aria-hidden="true" />
                   Editar
                 </button>
-                <button
-                  type="button"
-                  className="crm-action-btn crm-action-btn-danger"
-                  onClick={() => onDelete(c.id)}
-                  aria-label={`Excluir ${c.nome}`}
-                >
-                  <i className="ti ti-trash" aria-hidden="true" />
-                  Excluir
-                </button>
+                {onDelete ? (
+                  <button
+                    type="button"
+                    className="crm-action-btn crm-action-btn-danger"
+                    onClick={() => onDelete(c.id)}
+                    aria-label={`Excluir ${c.nome}`}
+                  >
+                    <i className="ti ti-trash" aria-hidden="true" />
+                    Excluir
+                  </button>
+                ) : null}
               </div>
             </td>
           </tr>

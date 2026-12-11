@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import PrivateRoute from './components/PrivateRoute';
 import GuestRoute from './components/GuestRoute';
+import { AdminHome, RequirePerm } from './components/RequirePerm';
 
 const AceitarConvite = lazy(() => import('./pages/AceitarConvite'));
 const Dashboard = lazy(() => import('./admin/Dashboard'));
@@ -18,7 +19,11 @@ const Integracoes = lazy(() => import('./admin/Integracoes'));
 const WhatsApp = lazy(() => import('./admin/WhatsApp'));
 const BotaoWhatsApp = lazy(() => import('./admin/BotaoWhatsApp'));
 const Scraping = lazy(() => import('./admin/Scraping'));
-const Usuarios = lazy(() => import('./admin/Usuarios'));
+const Equipe = lazy(() => import('./admin/Equipe'));
+const MeuPerfil = lazy(() => import('./admin/MeuPerfil'));
+const Cadastro = lazy(() => import('./pages/Cadastro'));
+const EsqueciSenha = lazy(() => import('./pages/EsqueciSenha'));
+const RedefinirSenha = lazy(() => import('./pages/RedefinirSenha'));
 const Fluxos = lazy(() => import('./admin/Fluxos'));
 const InstalarApp = lazy(() => import('./admin/InstalarApp'));
 
@@ -33,26 +38,38 @@ function App() {
       <Routes>
         <Route element={<GuestRoute />}>
           <Route path="/" element={<Login />} />
+          <Route path="/cadastro" element={<Cadastro />} />
+          <Route path="/esqueci-senha" element={<EsqueciSenha />} />
         </Route>
 
         <Route path="/convite/:token" element={<AceitarConvite />} />
+        <Route path="/redefinir-senha/:token" element={<RedefinirSenha />} />
 
         <Route path="/admin" element={<PrivateRoute />}>
-          <Route index element={<Navigate to="/admin/whatsapp" replace />} />
+          <Route index element={<AdminHome />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="contatos" element={<Contatos />} />
           <Route path="empresas" element={<Empresas />} />
           <Route path="pipeline" element={<Pipeline />} />
           <Route path="agenda" element={<Agenda />} />
           <Route path="emails" element={<Emails />} />
-          <Route path="whatsapp" element={<WhatsApp />} />
+          <Route
+            path="whatsapp"
+            element={
+              <RequirePerm perm="whatsapp.access">
+                <WhatsApp />
+              </RequirePerm>
+            }
+          />
           <Route path="botao-whatsapp" element={<BotaoWhatsApp />} />
           <Route path="relatorios" element={<Relatorios />} />
           <Route path="sites" element={<Sites />} />
           <Route path="propostas" element={<Propostas />} />
           <Route path="scraping" element={<Scraping />} />
           <Route path="integracoes" element={<Integracoes />} />
-          <Route path="usuarios" element={<Usuarios />} />
+          <Route path="equipe" element={<Equipe />} />
+          <Route path="usuarios" element={<Navigate to="/admin/equipe" replace />} />
+          <Route path="perfil" element={<MeuPerfil />} />
           <Route path="fluxos" element={<Fluxos />} />
           <Route path="instalar-app" element={<InstalarApp />} />
         </Route>

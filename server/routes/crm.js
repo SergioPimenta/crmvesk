@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import pool from '../db.js';
-import { verifyToken } from '../middleware/auth.js';
+import { can, requirePerm, verifyToken } from '../middleware/auth.js';
 import { archiveRows } from '../utils/archive.js';
 import { canonicalWhatsAppPhone } from '../utils/whatsappPhone.js';
 import { importContactsFromRows, MAX_IMPORT_ROWS } from '../services/contactImportService.js';
@@ -27,7 +27,8 @@ const templateUpload = multer({
 
 // Usuários comuns só enxergam/alteram o que eles mesmos criaram; administradores enxergam tudo do workspace.
 // Registros sem dono (created_by NULL — dados anteriores, leads de formulário/widget) ficam só para administradores.
-const isAdmin = (req) => req.userRole === 'admin';
+// "Ver os dados de toda a equipe" no perfil de acesso; sem isso, só os registros que a pessoa criou.
+const isAdmin = (req) => can(req, 'crm.view_all');
 const ownSql = (req, alias = '') => (isAdmin(req) ? '' : ` AND ${alias}created_by = ?`);
 const ownParams = (req) => (isAdmin(req) ? [] : [req.authUserId]);
 
@@ -121,14 +122,14 @@ router.get('/pipelines', async (req, res) => {
   res.json(normalizeRows(rows));
 });
 
-router.post('/pipelines', async (req, res) => {
+router.post('/pipelines', requirePerm('crm.pipelines'), async (req, res) => {
   const { nome } = req.body ?? {};
   if (!nome) return res.status(400).json({ message: 'Nome é obrigatório' });
   const [result] = await pool.query('INSERT INTO pipelines (user_id, nome, is_default) VALUES (?, ?, FALSE)', [req.userId, nome]);
   res.status(201).json({ id: result.insertId });
 });
 
-router.put('/pipelines/:id', async (req, res) => {
+router.put('/pipelines/:id', requirePerm('crm.pipelines'), async (req, res) => {
   const id = Number(req.params.id);
   const { nome } = req.body ?? {};
   if (!Number.isFinite(id)) return res.status(400).json({ message: 'ID inválido' });
@@ -137,7 +138,7 @@ router.put('/pipelines/:id', async (req, res) => {
   res.status(204).send();
 });
 
-router.delete('/pipelines/:id', async (req, res) => {
+router.delete('/pipelines/:id', requirePerm('crm.pipelines'), async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id)) return res.status(400).json({ message: 'ID inválido' });
 
@@ -180,7 +181,7 @@ router.get('/pipelines/:id/stages', async (req, res) => {
   res.json(normalizeRows(rows));
 });
 
-router.post('/pipelines/:id/stages', async (req, res) => {
+router.post('/pipelines/:id/stages', requirePerm('crm.pipelines'), async (req, res) => {
   const pipelineId = Number(req.params.id);
   const { titulo, cor = '#7a7880', stageKey } = req.body ?? {};
   if (!Number.isFinite(pipelineId)) return res.status(400).json({ message: 'ID inválido' });
@@ -216,7 +217,7 @@ router.post('/pipelines/:id/stages', async (req, res) => {
   res.status(201).json({ id: result.insertId, stageKey: key, pos });
 });
 
-router.put('/pipelines/:id/stages/:stageId', async (req, res) => {
+router.put('/pipelines/:id/stages/:stageId', requirePerm('crm.pipelines'), async (req, res) => {
   const pipelineId = Number(req.params.id);
   const stageId = Number(req.params.stageId);
   const { titulo, cor = '#7a7880', pos } = req.body ?? {};
@@ -229,7 +230,7 @@ router.put('/pipelines/:id/stages/:stageId', async (req, res) => {
   res.status(204).send();
 });
 
-router.delete('/pipelines/:id/stages/:stageId', async (req, res) => {
+router.delete('/pipelines/:id/stages/:stageId', requirePerm('crm.pipelines'), async (req, res) => {
   const pipelineId = Number(req.params.id);
   const stageId = Number(req.params.stageId);
   if (!Number.isFinite(pipelineId) || !Number.isFinite(stageId)) {
@@ -510,7 +511,7 @@ router.put('/contacts/:id/stage', async (req, res) => {
 });
 
 // Importação pela planilha padrão (o navegador lê o .xlsx e envia as linhas já como JSON).
-router.post('/contacts/import-sheet', async (req, res) => {
+router.post('/contacts/import-sheet', requirePerm('crm.import'), async (req, res) => {
   const rows = req.body?.rows;
   if (!Array.isArray(rows) || rows.length === 0) {
     return res.status(400).json({ message: 'A planilha não tem contatos para importar' });
@@ -527,7 +528,7 @@ router.post('/contacts/import-sheet', async (req, res) => {
   res.status(201).json(data);
 });
 
-router.post('/contacts/bulk-import', async (req, res) => {
+router.post('/contacts/bulk-import', requirePerm('crm.import'), async (req, res) => {
   const { items = [], pipelineId, stageKey, etapa = 'Prospecção' } = req.body ?? {};
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ message: 'Nenhum contato para importar' });
@@ -621,7 +622,7 @@ router.post('/contacts/bulk-import', async (req, res) => {
 // Atribuição de responsável em massa (só administradores). Move também os negócios, atividades, propostas e
 // e-mails ligados aos contatos, para que o novo responsável veja o histórico completo. userId null = sem responsável.
 router.put('/contacts/assign-owner', async (req, res) => {
-  if (!isAdmin(req)) return res.status(403).json({ message: 'Acesso restrito a administradores' });
+  if (!isAdmin(req)) return res.status(403).json({ message: 'Só quem vê os dados de toda a equipe pode trocar o responsável' });
 
   const ids = [...new Set((Array.isArray(req.body?.ids) ? req.body.ids : []).map(Number).filter(Number.isInteger))];
   if (ids.length === 0) return res.status(400).json({ message: 'Selecione ao menos um contato' });
@@ -674,7 +675,7 @@ router.put('/contacts/:id', async (req, res) => {
   res.status(204).send();
 });
 
-router.delete('/contacts/:id', async (req, res) => {
+router.delete('/contacts/:id', requirePerm('crm.delete'), async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id)) return res.status(400).json({ message: 'ID inválido' });
 
@@ -764,7 +765,7 @@ router.put('/deals/:id', async (req, res) => {
   res.status(204).send();
 });
 
-router.delete('/deals/:id', async (req, res) => {
+router.delete('/deals/:id', requirePerm('crm.delete'), async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id)) return res.status(400).json({ message: 'ID inválido' });
 

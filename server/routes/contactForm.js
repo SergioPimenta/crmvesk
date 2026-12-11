@@ -1,5 +1,5 @@
 import express from 'express';
-import { verifyToken, requireAdmin } from '../middleware/auth.js';
+import { verifyToken, requirePerm } from '../middleware/auth.js';
 import {
   createFormWidget,
   deleteFormWidget,
@@ -10,7 +10,7 @@ import {
 const router = express.Router();
 
 // Configuração de integração (rastreadores de formulário) é restrita a administradores.
-router.use(verifyToken, requireAdmin);
+router.use(verifyToken, requirePerm('settings.integrations'));
 
 router.get('/widgets', async (req, res) => {
   try {

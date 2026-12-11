@@ -17,7 +17,7 @@ const roleLabel = (role?: string) => {
 };
 
 const SettingsMenu = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, can } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>(getStoredTheme());
@@ -55,7 +55,6 @@ const SettingsMenu = () => {
     navigate('/');
   };
 
-  const isAdmin = user?.role === 'admin';
 
   return (
     <div className="crm-settings" ref={wrapRef}>
@@ -78,7 +77,8 @@ const SettingsMenu = () => {
             <div className="crm-settings-account-info">
               <div className="crm-settings-account-name">{user?.name || 'Usuário'}</div>
               {user?.email ? <div className="crm-settings-account-email">{user.email}</div> : null}
-              <span className="crm-settings-role">{roleLabel(user?.role)}</span>
+              <span className="crm-settings-role">{user?.profileName || roleLabel(user?.role)}</span>
+              {user?.accountName ? <div className="crm-settings-account-email">{user.accountName}</div> : null}
             </div>
           </div>
 
@@ -108,15 +108,22 @@ const SettingsMenu = () => {
           <div className="crm-settings-divider" />
           <div className="crm-settings-section-label">Configurações</div>
 
-          <button type="button" className="crm-settings-item" role="menuitem" onClick={() => go('/admin/integracoes')}>
-            <i className="ti ti-plug-connected" aria-hidden="true" />
-            <span>Integrações</span>
+          {can('whatsapp.manage') ? (
+            <button type="button" className="crm-settings-item" role="menuitem" onClick={() => go('/admin/integracoes')}>
+              <i className="ti ti-plug-connected" aria-hidden="true" />
+              <span>Integrações</span>
+            </button>
+          ) : null}
+
+          <button type="button" className="crm-settings-item" role="menuitem" onClick={() => go('/admin/perfil')}>
+            <i className="ti ti-user-circle" aria-hidden="true" />
+            <span>Meu perfil</span>
           </button>
 
-          {isAdmin ? (
-            <button type="button" className="crm-settings-item" role="menuitem" onClick={() => go('/admin/usuarios')}>
+          {can('team.manage') ? (
+            <button type="button" className="crm-settings-item" role="menuitem" onClick={() => go('/admin/equipe')}>
               <i className="ti ti-users" aria-hidden="true" />
-              <span>Usuários</span>
+              <span>Equipe</span>
             </button>
           ) : null}
 

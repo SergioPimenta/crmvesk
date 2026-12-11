@@ -1,5 +1,5 @@
 import express from 'express';
-import { verifyToken, requireAdmin } from '../middleware/auth.js';
+import { verifyToken, requirePerm } from '../middleware/auth.js';
 import {
   createSite,
   deleteSite,
@@ -12,7 +12,7 @@ import {
 const router = express.Router();
 
 // Monitoramento dos sites é da conta inteira: restrito a administradores, como as integrações.
-router.use(verifyToken, requireAdmin);
+router.use(verifyToken, requirePerm('settings.integrations'));
 
 router.get('/sites', async (req, res) => {
   res.json({ sites: await listSites(req.userId) });

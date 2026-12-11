@@ -165,7 +165,7 @@ async function api(method, path, body, { actor = { id: 7, role: 'user' } } = {})
 const feedDb = (extra = () => undefined) =>
   installDb((sql, params) => {
     if (/FROM users WHERE id = \?$/.test(sql) && /SELECT id, email, role, active, account_id/.test(sql)) return [userRow()];
-    if (/^SELECT id, email, role, active, account_id FROM users/.test(sql)) return [userRow()];
+    if (/^SELECT id, email, role, active, account_id/.test(sql)) return [userRow()];
     if (/FROM notifications WHERE user_id = \? ORDER BY/.test(sql)) {
       return [
         { id: 2, type: 'reminder', title: 'Reunião em 15 min · 10:00', body: 'x', url: '/admin/agenda', refid: 5, createdat: START, readat: null },
@@ -253,7 +253,7 @@ test('GET /api/cron/reminders: exige o segredo no cabeçalho', async () => {
 async function activity(method, path, body, existing) {
   installDb((sql, params) => {
     if (/FROM users WHERE id = \? AND \(id = \? OR account_id = \?\)/.test(sql)) return [{ id: params[0] }];
-    if (/^SELECT id, email, role, active, account_id FROM users/.test(sql)) return [userRow({ role: 'admin', id: 1, account_id: 1 })];
+    if (/^SELECT id, email, role, active, account_id/.test(sql)) return [userRow({ role: 'admin', id: 1, account_id: 1 })];
     if (/FROM activities a LEFT JOIN users u/.test(sql)) return existing === null ? [] : [existing];
     if (/^INSERT INTO activities/.test(sql)) return [{ id: 11 }];
     return undefined;

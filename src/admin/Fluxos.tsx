@@ -10,7 +10,8 @@ type AutomationSettings = {
 };
 
 const Fluxos = () => {
-  const { user: authUser } = useAuth();
+  const { can } = useAuth();
+  const allowed = can('settings.integrations');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -34,10 +35,10 @@ const Fluxos = () => {
   }, []);
 
   useEffect(() => {
-    if (authUser?.role === 'admin') {
+    if (allowed) {
       void loadSettings();
     }
-  }, [authUser?.role, loadSettings]);
+  }, [allowed, loadSettings]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,7 +61,7 @@ const Fluxos = () => {
     }
   };
 
-  if (authUser?.role !== 'admin') {
+  if (!allowed) {
     return <Navigate to="/admin" replace />;
   }
 
