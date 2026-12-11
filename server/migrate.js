@@ -178,6 +178,7 @@ async function runAllMigrations() {
   await migrateWhatsappChatAssignee();
   await migrateAutomationSettings();
   await migrateSiteAnalytics();
+  await migrateWhatsappChatPins();
   await seedAdminIfNeeded();
   console.log('Migration concluída.');
 }
@@ -556,6 +557,18 @@ async function migrateProposalTemplateFields() {
 async function migrateProposalEmailTracking() {
   if (!(await tableExists('proposals'))) return;
   await pool.query(`ALTER TABLE proposals ADD COLUMN IF NOT EXISTS email_sent_at TIMESTAMPTZ`);
+}
+
+// Conversas fixadas: cada pessoa da equipe fixa as suas, sem mexer na tabela de conversas.
+async function migrateWhatsappChatPins() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS whatsapp_chat_pins (
+      user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      chat_id INT NOT NULL REFERENCES whatsapp_chats(id) ON DELETE CASCADE,
+      pinned_at TIMESTAMPTZ DEFAULT NOW(),
+      PRIMARY KEY (user_id, chat_id)
+    )
+  `);
 }
 
 async function migrateDispatchGroups() {

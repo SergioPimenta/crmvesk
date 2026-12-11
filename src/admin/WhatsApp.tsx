@@ -19,6 +19,7 @@ import ContactPickerModal from './whatsapp/ContactPickerModal';
 import ConversationList from './whatsapp/ConversationList';
 import MessageList from './whatsapp/MessageList';
 import NewAttendanceModal, { type NewAttendancePrefill } from './whatsapp/NewAttendanceModal';
+import QuickContactModal from './whatsapp/QuickContactModal';
 import QuickRepliesModal from './whatsapp/QuickRepliesModal';
 import ActivityModal, { type ActivityDefaults } from './agenda/ActivityModal';
 import TransferModal from './whatsapp/TransferModal';
@@ -49,6 +50,8 @@ const WhatsApp = () => {
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
   const [conversations, setConversations] = useState<WaConversation[]>([]);
+  const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
+  const [registerChat, setRegisterChat] = useState<WaConversation | null>(null);
   const [messages, setMessages] = useState<WaMessage[]>([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [messagesLoadedFor, setMessagesLoadedFor] = useState<string | null>(null);
@@ -243,7 +246,41 @@ const WhatsApp = () => {
   const closedChats = useMemo(() => filtered.filter((c) => c.attendanceStatus === 'closed'), [filtered]);
   const waitingChats = useMemo(() => openConversations.filter((c) => !c.assignedTo), [openConversations]);
   const ongoingChats = useMemo(() => openConversations.filter((c) => Boolean(c.assignedTo)), [openConversations]);
-  const tabChats = listTab === 'aguardando' ? waitingChats : listTab === 'andamento' ? ongoingChats : closedChats;
+  const queueChats = listTab === 'aguardando' ? waitingChats : listTab === 'andamento' ? ongoingChats : closedChats;
+  // Fixadas sobem para o topo da fila, mantendo entre si a ordem da última mensagem.
+  const tabChats = useMemo(() => {
+    if (pinnedIds.size === 0) return queueChats;
+    return [...queueChats.filter((c) => pinnedIds.has(c.id)), ...queueChats.filter((c) => !pinnedIds.has(c.id))];
+  }, [queueChats, pinnedIds]);
+
+  useEffect(() => {
+    // Falha aqui não pode atrapalhar a lista: sem fixadas, a ordem continua a de sempre.
+    api
+      .get<{ chatIds: string[] }>('/whatsapp/pins')
+      .then((data) => setPinnedIds(new Set(data.chatIds || [])))
+      .catch(() => undefined);
+  }, []);
+
+  const togglePin = useCallback(
+    (chatId: string) => {
+      const pin = !pinnedIds.has(chatId);
+      const apply = (on: boolean) =>
+        setPinnedIds((prev) => {
+          const next = new Set(prev);
+          if (on) next.add(chatId);
+          else next.delete(chatId);
+          return next;
+        });
+      apply(pin);
+      api.put(`/whatsapp/chats/${chatId}/pin`, { pinned: pin }).catch(() => apply(!pin));
+    },
+    [pinnedIds]
+  );
+
+  const onContactLinked = useCallback((chatId: string, contatoId: string, nome: string) => {
+    setConversations((prev) => prev.map((c) => (c.id === chatId ? { ...c, contatoId, nome } : c)));
+    setRegisterChat(null);
+  }, []);
   const waitingAlert = useWaitingAlert({ waitingCount: waitingChats.length, ready: !loading });
 
   const active = useMemo(
@@ -609,6 +646,8 @@ const WhatsApp = () => {
             soundOn={waitingAlert.soundOn}
             onToggleSound={waitingAlert.toggleSound}
             onOpenQuickReplies={() => setQuickRepliesOpen(true)}
+            pinnedIds={pinnedIds}
+            onTogglePin={togglePin}
           />
 
           <div
@@ -656,6 +695,9 @@ const WhatsApp = () => {
                   onFinish={() => void finishAttendance()}
                   onSchedule={openSchedule}
                   onViewContact={openContactPanel}
+                  pinned={pinnedIds.has(active.id)}
+                  onTogglePin={() => togglePin(active.id)}
+                  onRegisterContact={() => setRegisterChat(active)}
                 />
 
                 <MessageList
@@ -729,6 +771,8 @@ const WhatsApp = () => {
         currentUserId={authUser?.id}
         onClose={() => setSchedule(null)}
       />
+
+      <QuickContactModal chat={registerChat} onClose={() => setRegisterChat(null)} onLinked={onContactLinked} />
 
       <QuickRepliesModal
         open={quickRepliesOpen}

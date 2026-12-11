@@ -33,6 +33,9 @@ type Props = {
   soundOn: boolean;
   onToggleSound: () => void;
   onOpenQuickReplies: () => void;
+  /** Conversas fixadas por quem está logado (aparecem no topo de cada fila). */
+  pinnedIds: Set<string>;
+  onTogglePin: (id: string) => void;
 };
 
 const QUEUE_EMPTY: Record<ListTab, string> = {
@@ -69,6 +72,8 @@ const ConversationList = ({
   soundOn,
   onToggleSound,
   onOpenQuickReplies,
+  pinnedIds,
+  onTogglePin,
 }: Props) => {
   const queues: { key: ListTab; label: string; count: number }[] = [
     { key: 'aguardando', label: 'Aguardando', count: waitingChats.length },
@@ -154,11 +159,12 @@ const ConversationList = ({
       <div className="inbox-items" role="list">
         {tabChats.map((c) => {
           const stage = stageOf(c.contatoId);
+          const pinned = pinnedIds.has(c.id);
           const outroResponsavel = listTab !== 'aguardando' && c.assignedTo && c.assignedTo !== String(authUserId);
           return (
             <div
               key={c.id}
-              className={`inbox-item wa-conv-item${activeId === c.id ? ' active' : ''}${c.unread > 0 ? ' unread' : ''}`}
+              className={`inbox-item wa-conv-item${activeId === c.id ? ' active' : ''}${c.unread > 0 ? ' unread' : ''}${pinned ? ' pinned' : ''}`}
               onClick={() => onSelect(c.id)}
               onKeyDown={(e) => {
                 if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
@@ -174,6 +180,19 @@ const ConversationList = ({
                 <div className="wa-conv-body">
                   <div className="inbox-row">
                     <div className="inbox-from">{c.nome}</div>
+                    <button
+                      type="button"
+                      className={`wa-conv-pin${pinned ? ' active' : ''}`}
+                      title={pinned ? 'Desafixar conversa' : 'Fixar no topo'}
+                      aria-label={pinned ? `Desafixar conversa com ${c.nome}` : `Fixar conversa com ${c.nome}`}
+                      aria-pressed={pinned}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onTogglePin(c.id);
+                      }}
+                    >
+                      <i className={`ti ${pinned ? 'ti-pinned-filled' : 'ti-pin'}`} aria-hidden="true" />
+                    </button>
                     <div className="inbox-when">{c.when}</div>
                   </div>
                   <div className="wa-conv-preview">
