@@ -191,7 +191,7 @@ const ConversationList = ({
                         onTogglePin(c.id);
                       }}
                     >
-                      <i className={`ti ${pinned ? 'ti-pinned-filled' : 'ti-pin'}`} aria-hidden="true" />
+                      <i className={`ti ${pinned ? 'ti-pinned' : 'ti-pin'}`} aria-hidden="true" />
                     </button>
                     <div className="inbox-when">{c.when}</div>
                   </div>

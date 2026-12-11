@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { readSheet } from 'read-excel-file/browser';
 import Modal from '../../components/crm/Modal';
 import { api } from '../../services/api';
 
@@ -53,6 +52,8 @@ const normHeader = (v: unknown) =>
 const cell = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim());
 
 async function parseSpreadsheet(file: File): Promise<SheetRow[]> {
+  // O leitor de Excel só é baixado quando alguém importa uma planilha.
+  const { readSheet } = await import('read-excel-file/browser');
   let table: unknown[][];
   try {
     table = (await readSheet(file, SHEET_NAME)) as unknown[][];

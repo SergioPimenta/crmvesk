@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/icons.mjs && vite",
     "dev:server": "node server/index.js",
     "scraper": "python -m uvicorn main:app --app-dir scraper --host 0.0.0.0 --port 8765",
     "scraper:install": "pip install -r scraper/requirements.txt && playwright install chromium",
-    "build": "tsc && vite build",
+    "build": "node scripts/icons.mjs && tsc && vite build",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"server/tests/*.test.js\"",
     "lint": "eslint .",
@@ -16,7 +16,9 @@
     "vercel:login": "npx --yes vercel@latest login",
     "vercel:link": "npx --yes vercel@latest link",
     "vercel:setup": "node scripts/vercel-setup.mjs",
-    "vercel:deploy": "npx --yes vercel@latest deploy --prod"
+    "vercel:deploy": "npx --yes vercel@latest deploy --prod",
+    "icons": "node scripts/icons.mjs",
+    "icons:font": "node scripts/icons.mjs && python scripts/icons-font.py && node scripts/icons.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

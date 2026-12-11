@@ -4,6 +4,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useCrmData, isEmailUnread } from '../../contexts/CrmDataContext';
 import NotificationMenu from './NotificationMenu';
 import SettingsMenu from './SettingsMenu';
+import { prefetchMainPages } from '../../utils/prefetchPages';
 
 interface CrmLayoutProps {
   children: ReactNode;
@@ -95,6 +96,10 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
   const pendentesNoMais = grupos.reduce((n, g) => n + g.itens.reduce((m, i) => m + (i.count ?? 0), 0), 0);
   const [maisAberto, setMaisAberto] = useState(false);
   const maisRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    prefetchMainPages();
+  }, []);
 
   // Fecha o menu mobile e o painel "Mais" ao trocar de rota.
   useEffect(() => {

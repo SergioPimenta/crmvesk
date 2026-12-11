@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { convertAudioBlobToMp3 } from '../../utils/audioToMp3';
 import { RECORD_BARS } from './types';
 
 type Options = {
@@ -90,7 +89,7 @@ export function useAudioRecorder({ canRecord, onAudio, onError }: Options): Audi
               await onAudio(new File([blob], `audio-${Date.now()}.ogg`, { type: 'audio/ogg' }));
               return;
             }
-            const mp3 = await convertAudioBlobToMp3(blob);
+            const mp3 = await (await import('../../utils/audioToMp3')).convertAudioBlobToMp3(blob);
             await onAudio(new File([mp3], `audio-${Date.now()}.mp3`, { type: 'audio/mpeg' }));
           } catch {
             onError('Não foi possível processar o áudio gravado.');

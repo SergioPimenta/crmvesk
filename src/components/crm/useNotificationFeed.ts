@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../services/api';
+import { usePolling } from '../../utils/usePolling';
 
 export type FeedItem = {
   id: string;
@@ -44,9 +45,10 @@ export function useNotificationFeed(onNew?: (items: FeedItem[]) => void) {
 
   useEffect(() => {
     void refresh();
-    const id = window.setInterval(() => void refresh(), POLL_MS);
-    return () => window.clearInterval(id);
   }, [refresh]);
+
+  // Com a aba escondida, mais devagar: os lembretes continuam saindo, só com até 2 min de atraso.
+  usePolling(() => void refresh(), { visibleMs: POLL_MS, hiddenMs: 120_000 });
 
   const markRead = useCallback(async (id: string) => {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, read: true } : i)));

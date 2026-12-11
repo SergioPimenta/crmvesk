@@ -8,6 +8,7 @@ import { useCrmData, type Contact } from '../contexts/CrmDataContext';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
 import { withDisplayColors } from '../utils/pipelineDeals';
+import { usePolling } from '../utils/usePolling';
 import { buildChatTimeline } from '../utils/waChatFormat';
 import { computeMessagingWindow } from '../utils/whatsappWindow';
 import { nationalDigitsFromContactPhone } from '../utils/countryDialCodes';
@@ -142,11 +143,9 @@ const WhatsApp = () => {
     })();
   }, [loadChats, loadTeamMembers]);
 
-  useEffect(() => {
-    if (waStatus !== 'connected') return undefined;
-    const id = window.setInterval(() => void loadChats(), 12000);
-    return () => window.clearInterval(id);
-  }, [waStatus, loadChats]);
+  // Lista e mensagens só se atualizam com a aba visível; os avisos de mensagem nova seguem pelo push e pelo
+  // contador de não lidas (useCrmNotifications). Ao voltar para a aba, atualiza na hora.
+  usePolling(() => void loadChats(), { visibleMs: 12000, enabled: waStatus === 'connected' });
 
   useEffect(() => {
     activeChatIdRef.current = activeId;
@@ -162,9 +161,12 @@ const WhatsApp = () => {
     setMessages([]);
     setMessagesLoadedFor(null);
     void loadMessages(activeId, { showLoading: true });
-    const id = window.setInterval(() => void loadMessages(activeId), 8000);
-    return () => window.clearInterval(id);
+    return undefined;
   }, [activeId, loadMessages]);
+
+  usePolling(() => {
+    if (activeChatIdRef.current) void loadMessages(activeChatIdRef.current);
+  }, { visibleMs: 8000, enabled: Boolean(activeId) });
 
   const [windowTick, setWindowTick] = useState(0);
   useEffect(() => {
