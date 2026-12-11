@@ -59,7 +59,8 @@ function Delta({ cur, prev, invert = false }: { cur: number; prev: number; inver
 }
 
 const Sites = () => {
-  const { user } = useAuth();
+  const { user, can } = useAuth();
+  const allowed = can('settings.integrations');
   const [params, setParams] = useSearchParams();
   const [sites, setSites] = useState<MonitoredSite[]>([]);
   const [loadingSites, setLoadingSites] = useState(true);
@@ -91,8 +92,8 @@ const Sites = () => {
   }, []);
 
   useEffect(() => {
-    if (user?.role === 'admin') void loadSites();
-  }, [user?.role, loadSites]);
+    if (allowed) void loadSites();
+  }, [allowed, loadSites]);
 
   useEffect(() => {
     if (!siteId) return;
@@ -109,7 +110,7 @@ const Sites = () => {
     };
   }, [siteId, period]);
 
-  if (user && user.role !== 'admin') return <Navigate to="/admin" replace />;
+  if (user && !allowed) return <Navigate to="/admin" replace />;
 
   const t = data?.totals;
   const p = data?.previous;

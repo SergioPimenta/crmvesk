@@ -35,8 +35,9 @@ const Contatos = () => {
     getCompanyName,
     refreshCrmData,
   } = useCrmData();
-  const { user: authUser } = useAuth();
-  const isAdmin = authUser?.role === 'admin';
+  const { user: authUser, can } = useAuth();
+  // "Ver os dados de toda a equipe": vê e distribui contatos de todos (antes: só administradores).
+  const isAdmin = can('crm.view_all');
 
   const [activeTab, setActiveTab] = useState<ContactTab>('Todos');
   const [query, setQuery] = useState('');
@@ -177,10 +178,12 @@ const Contatos = () => {
               aria-label="Buscar contatos"
             />
           </div>
-          <button type="button" className="crm-btn-secondary" onClick={() => setIsImportOpen(true)}>
-            <i className="ti ti-file-spreadsheet" style={{ fontSize: 14 }} aria-hidden="true" />
-            Importar planilha
-          </button>
+          {can('crm.import') ? (
+            <button type="button" className="crm-btn-secondary" onClick={() => setIsImportOpen(true)}>
+              <i className="ti ti-file-spreadsheet" style={{ fontSize: 14 }} aria-hidden="true" />
+              Importar planilha
+            </button>
+          ) : null}
           <button type="button" className="crm-btn-primary" onClick={openCreate}>
             <i className="ti ti-user-plus" style={{ fontSize: 14 }} aria-hidden="true" />
             Novo contato
@@ -228,7 +231,7 @@ const Contatos = () => {
           ownerName={owners.ownerName}
           getCompanyName={getCompanyName}
           onEdit={openEdit}
-          onDelete={(id) => void handleDelete(id)}
+          onDelete={can('crm.delete') ? (id) => void handleDelete(id) : undefined}
           page={list.page}
           totalPages={list.totalPages}
           total={list.total}

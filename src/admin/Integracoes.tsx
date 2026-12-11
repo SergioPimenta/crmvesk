@@ -30,7 +30,9 @@ const TABS: { id: IntegrationTab; label: string; icon: string }[] = [
 ];
 
 const Integracoes = () => {
-  const { user: authUser } = useAuth();
+  const { can } = useAuth();
+  // A página é a configuração do canal do WhatsApp ("Configurar o WhatsApp" no perfil de acesso).
+  const allowed = can('whatsapp.manage');
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab') as IntegrationTab | null;
   const activeTab: IntegrationTab = TABS.some((t) => t.id === tabParam) ? tabParam! : 'whatsapp';
@@ -93,7 +95,7 @@ const Integracoes = () => {
   }, []);
 
   useEffect(() => {
-    if (authUser?.role !== 'admin') return;
+    if (!allowed) return;
     void (async () => {
       setLoading(true);
       try {
@@ -216,7 +218,7 @@ const Integracoes = () => {
 
   const isLocked = status === 'connected';
 
-  if (authUser?.role !== 'admin') {
+  if (!allowed) {
     return <Navigate to="/admin" replace />;
   }
 

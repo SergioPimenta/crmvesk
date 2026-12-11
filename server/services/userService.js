@@ -1,6 +1,5 @@
-import bcrypt from 'bcryptjs';
-import { passwordPolicyError } from '../utils/passwordPolicy.js';
 import pool from '../db.js';
+import { AccountError, resolveProfile, roleForProfile } from './accountService.js';
 
 const stageMap = {
   prospeccao: { titulo: 'Prospecção', cor: '#7a7880', pos: 0 },
@@ -47,219 +46,113 @@ export async function listTeamMembers(accountId) {
   return rows;
 }
 
+const mapMember = (r) => ({
+  id: Number(r.id),
+  name: r.name,
+  email: r.email,
+  role: r.role || 'user',
+  active: r.active !== false,
+  isOwner: r.account_id == null,
+  profileId: r.profile_id == null ? null : Number(r.profile_id),
+  profileName: r.profile_name || (r.role === 'admin' ? 'Administrador' : 'Vendedor'),
+  createdAt: r.created_at,
+  lastLoginAt: r.last_login_at || null,
+});
+
+const MEMBER_SQL = `SELECT u.id, u.name, u.email, u.role, u.active, u.account_id, u.profile_id, u.created_at, u.last_login_at,
+         p.name AS profile_name
+  FROM users u LEFT JOIN access_profiles p ON p.id = u.profile_id`;
+
 export async function listUsers(accountId) {
   const [rows] = await pool.query(
-    `SELECT id, name, email, role, active, created_at AS createdAt
-     FROM users
-     WHERE id = ? OR account_id = ?
-     ORDER BY active DESC, name ASC, id ASC`,
+    `${MEMBER_SQL}
+     WHERE u.id = ? OR u.account_id = ?
+     ORDER BY CASE WHEN u.account_id IS NULL THEN 0 ELSE 1 END, u.active DESC, u.name ASC, u.id ASC`,
     [accountId, accountId]
   );
-  return rows;
+  return rows.map(mapMember);
 }
 
-export async function createUser({ name, email, password, role = 'user', accountId }) {
-  try {
-    const trimmedName = String(name || '').trim();
-    const trimmedEmail = String(email || '').trim().toLowerCase();
-
-    if (!trimmedName || !trimmedEmail || !password) {
-      throw new Error('Nome, e-mail e senha são obrigatórios');
-    }
-
-    if (!['admin', 'user'].includes(role)) {
-      throw new Error('Perfil inválido');
-    }
-
-    const policyError = passwordPolicyError(password);
-    if (policyError) throw new Error(policyError);
-
-    const [existingUsers] = await pool.query('SELECT id FROM users WHERE email = ?', [trimmedEmail]);
-    if (existingUsers.length > 0) {
-      throw new Error('E-mail já cadastrado');
-    }
-
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    const [result] = await pool.query(
-      'INSERT INTO users (name, email, password, role, active, account_id) VALUES (?, ?, ?, ?, TRUE, ?)',
-      [trimmedName, trimmedEmail, hashedPassword, role, accountId]
-    );
-
-    const userId = result.insertId;
-    // Usuário passa a compartilhar os dados (leads, pipeline etc.) da conta que o cadastrou.
-    await ensureDefaultPipelineForUser(accountId);
-
-    const [rows] = await pool.query(
-      'SELECT id, name, email, role, active, created_at AS createdAt FROM users WHERE id = ?',
-      [userId]
-    );
-
-    return { success: true, user: rows[0] };
-  } catch (error) {
-    return { success: false, error: error.message };
-  }
+async function getMember(accountId, id) {
+  const userId = Number(id);
+  if (!Number.isInteger(userId)) throw new AccountError('Usuário inválido');
+  const [rows] = await pool.query(`${MEMBER_SQL} WHERE u.id = ? AND (u.id = ? OR u.account_id = ?)`, [
+    userId,
+    accountId,
+    accountId,
+  ]);
+  if (!rows.length) throw new AccountError('Usuário não encontrado', 404);
+  return mapMember(rows[0]);
 }
 
-export async function updateUser(id, { name, email, role, active, password }, actorAuthUserId, accountId) {
-  try {
-    const userId = Number(id);
-    if (!Number.isFinite(userId)) {
-      throw new Error('Usuário inválido');
-    }
+/** Admin altera nome e/ou perfil de acesso de alguém da equipe. O dono da conta é sempre Administrador. */
+export async function updateMember(accountId, id, { name, profileId }) {
+  const member = await getMember(accountId, id);
+  const fields = [];
+  const params = [];
 
-    if (actorAuthUserId && userId === Number(actorAuthUserId) && active === false) {
-      throw new Error('Você não pode desativar sua própria conta');
-    }
-
-    const [currentRows] = await pool.query(
-      'SELECT id, email FROM users WHERE id = ? AND (id = ? OR account_id = ?)',
-      [userId, accountId, accountId]
-    );
-    if (currentRows.length === 0) {
-      throw new Error('Usuário não encontrado');
-    }
-
-    const trimmedName = String(name || '').trim();
-    const trimmedEmail = String(email || '').trim().toLowerCase();
-
-    if (!trimmedName || !trimmedEmail) {
-      throw new Error('Nome e e-mail são obrigatórios');
-    }
-
-    if (role && !['admin', 'user'].includes(role)) {
-      throw new Error('Perfil inválido');
-    }
-
-    const [emailRows] = await pool.query('SELECT id FROM users WHERE email = ? AND id <> ?', [
-      trimmedEmail,
-      userId,
-    ]);
-    if (emailRows.length > 0) {
-      throw new Error('E-mail já cadastrado');
-    }
-
-    const fields = ['name = ?', 'email = ?'];
-    const params = [trimmedName, trimmedEmail];
-
-    if (role) {
-      fields.push('role = ?');
-      params.push(role);
-    }
-
-    if (typeof active === 'boolean') {
-      fields.push('active = ?');
-      params.push(active);
-    }
-
-    if (password) {
-      const policyError = passwordPolicyError(password);
-      if (policyError) throw new Error(policyError);
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash(password, salt);
-      fields.push('password = ?');
-      params.push(hashedPassword);
-    }
-
-    params.push(userId);
-
-    const [, rows] = await pool.query(
-      `UPDATE users SET ${fields.join(', ')} WHERE id = ? RETURNING id, name, email, role, active, created_at AS createdAt`,
-      params
-    );
-
-    if (rows.length === 0) {
-      throw new Error('Usuário não encontrado');
-    }
-
-    return { success: true, user: rows[0] };
-  } catch (error) {
-    return { success: false, error: error.message };
+  if (name !== undefined) {
+    const cleanName = String(name ?? '').trim().slice(0, 100);
+    if (!cleanName) throw new AccountError('Informe o nome');
+    fields.push('name = ?');
+    params.push(cleanName);
   }
+
+  if (profileId !== undefined && Number(profileId) !== member.profileId) {
+    if (member.isOwner) throw new AccountError('O dono da conta é sempre Administrador', 403);
+    const profile = await resolveProfile(accountId, profileId);
+    fields.push('profile_id = ?', 'role = ?');
+    params.push(profile.id, roleForProfile(profile));
+  }
+
+  if (fields.length) {
+    await pool.query(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`, [...params, member.id]);
+  }
+  return getMember(accountId, member.id);
 }
 
-export async function setUserActive(id, active, actorAuthUserId, accountId) {
-  try {
-    const userId = Number(id);
-    if (!Number.isFinite(userId)) {
-      throw new Error('Usuário inválido');
-    }
-
-    if (typeof active !== 'boolean') {
-      throw new Error('Status inválido');
-    }
-
-    if (actorAuthUserId && userId === Number(actorAuthUserId) && active === false) {
-      throw new Error('Você não pode desativar sua própria conta');
-    }
-
-    const [currentRows] = await pool.query(
-      'SELECT id, role FROM users WHERE id = ? AND (id = ? OR account_id = ?)',
-      [userId, accountId, accountId]
-    );
-    if (currentRows.length === 0) {
-      throw new Error('Usuário não encontrado');
-    }
-
-    if (currentRows[0].role === 'admin' && active === false) {
-      const [adminRows] = await pool.query(
-        `SELECT COUNT(*)::int AS c FROM users
-         WHERE role = 'admin' AND active = TRUE AND id <> ? AND (id = ? OR account_id = ?)`,
-        [userId, accountId, accountId]
-      );
-      if (Number(adminRows[0]?.c) === 0) {
-        throw new Error('Não é possível desativar o único administrador');
-      }
-    }
-
-    const [, rows] = await pool.query(
-      `UPDATE users SET active = ? WHERE id = ? RETURNING id, name, email, role, active, created_at AS createdAt`,
-      [active, userId]
-    );
-
-    if (rows.length === 0) {
-      throw new Error('Usuário não encontrado');
-    }
-
-    return { success: true, user: rows[0] };
-  } catch (error) {
-    return { success: false, error: error.message };
-  }
+export async function setUserActive(accountId, id, active, actorId) {
+  if (typeof active !== 'boolean') throw new AccountError('Status inválido');
+  const member = await getMember(accountId, id);
+  if (!active && member.id === Number(actorId)) throw new AccountError('Você não pode desativar o seu próprio acesso');
+  if (!active && member.isOwner) throw new AccountError('O dono da conta não pode ser desativado', 403);
+  await pool.query('UPDATE users SET active = ? WHERE id = ?', [active, member.id]);
+  return getMember(accountId, member.id);
 }
 
-export async function deleteUser(id, actorAuthUserId, accountId) {
-  try {
-    const userId = Number(id);
-    if (!Number.isFinite(userId)) {
-      throw new Error('Usuário inválido');
-    }
+// Registros que passam para outra pessoa quando alguém sai da equipe (sem isso ficam "sem responsável").
+const OWNED_COLUMNS = [
+  ['contacts', 'created_by'],
+  ['companies', 'created_by'],
+  ['deals', 'created_by'],
+  ['activities', 'created_by'],
+  ['activities', 'assigned_to'],
+  ['emails', 'created_by'],
+  ['proposals', 'created_by'],
+  ['whatsapp_chats', 'assigned_to'],
+];
 
-    if (actorAuthUserId && userId === Number(actorAuthUserId)) {
-      throw new Error('Você não pode excluir sua própria conta');
-    }
+/**
+ * Remove alguém da equipe. Nada do CRM é apagado: contatos, negócios, atividades, propostas e conversas
+ * vão para transferTo ou ficam sem responsável (visíveis a quem vê os dados de toda a equipe).
+ */
+export async function deleteUser(accountId, id, actorId, { transferTo = null } = {}) {
+  const member = await getMember(accountId, id);
+  if (member.id === Number(actorId)) throw new AccountError('Você não pode remover a si mesmo');
+  if (member.isOwner) throw new AccountError('O dono da conta não pode ser removido', 403);
 
-    const [currentRows] = await pool.query(
-      'SELECT id, role FROM users WHERE id = ? AND (id = ? OR account_id = ?)',
-      [userId, accountId, accountId]
-    );
-    if (currentRows.length === 0) {
-      throw new Error('Usuário não encontrado');
+  if (transferTo !== null && transferTo !== undefined && transferTo !== '') {
+    const target = await getMember(accountId, transferTo);
+    if (target.id === member.id) throw new AccountError('Escolha outra pessoa para receber os registros');
+    if (!target.active) throw new AccountError('Escolha uma pessoa com acesso ativo para receber os registros');
+    for (const [table, column] of OWNED_COLUMNS) {
+      await pool.query(`UPDATE ${table} SET ${column} = ? WHERE user_id = ? AND ${column} = ?`, [
+        target.id,
+        accountId,
+        member.id,
+      ]);
     }
-
-    if (currentRows[0].role === 'admin') {
-      const [adminRows] = await pool.query(
-        `SELECT COUNT(*)::int AS c FROM users WHERE role = 'admin' AND (id = ? OR account_id = ?)`,
-        [accountId, accountId]
-      );
-      if (Number(adminRows[0]?.c) <= 1) {
-        throw new Error('Não é possível excluir o único administrador');
-      }
-    }
-
-    await pool.query('DELETE FROM users WHERE id = ?', [userId]);
-    return { success: true };
-  } catch (error) {
-    return { success: false, error: error.message };
   }
+
+  await pool.query('DELETE FROM users WHERE id = ? AND account_id = ?', [member.id, accountId]);
 }

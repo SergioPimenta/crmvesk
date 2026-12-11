@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { installDb, startApp, signToken, userRow, authHeader } from './helpers.js';
-import { verifyToken, requireAdmin } from '../middleware/auth.js';
+import { verifyToken, requirePerm } from '../middleware/auth.js';
 
 const router = express.Router();
 router.get('/me', verifyToken, (req, res) =>
   res.json({ userId: req.userId, authUserId: req.authUserId, role: req.userRole })
 );
-router.get('/admin', verifyToken, requireAdmin, (req, res) => res.json({ ok: true }));
+router.get('/admin', verifyToken, requirePerm('team.manage'), (req, res) => res.json({ ok: true }));
 
 async function get(path, token, dbUser) {
   installDb((sql) => (/FROM users/.test(sql) ? (dbUser === null ? [] : [dbUser]) : []));
@@ -41,7 +41,7 @@ test('o perfil vem do banco, não do token: admin rebaixado perde o acesso na ho
   const stale = signToken({ role: 'admin' }); // o token ainda diz admin
   const { status, body } = await get('/admin', stale, userRow({ role: 'user' }));
   assert.equal(status, 403);
-  assert.equal(body.message, 'Acesso restrito a administradores');
+  assert.equal(body.message, 'Seu perfil de acesso não permite gerenciar a equipe');
 });
 
 test('usuário promovido a admin acessa rotas de admin sem novo login', async () => {

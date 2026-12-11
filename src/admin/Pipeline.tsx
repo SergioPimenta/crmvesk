@@ -3,9 +3,11 @@ import CrmLayout from '../components/crm/CrmLayout';
 import Modal from '../components/crm/Modal';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCrmData, type StageKey } from '../contexts/CrmDataContext';
+import { useAuth } from '../contexts/AuthContext';
 import { formatBRL, groupDealsByStage, isDealClosed, parseDealValue, withDisplayColors } from '../utils/pipelineDeals';
 
 const Pipeline = () => {
+  const { can } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const {
@@ -303,6 +305,7 @@ const Pipeline = () => {
             </label>
           ) : null}
 
+          {can('crm.pipelines') ? (
           <div className="pipeline-menu" ref={menuRef}>
             <button
               type="button"
@@ -342,6 +345,7 @@ const Pipeline = () => {
               </div>
             ) : null}
           </div>
+          ) : null}
 
           <button type="button" className="crm-btn-primary" onClick={openCreate}>
             <i className="ti ti-plus" aria-hidden="true" />
@@ -550,13 +554,15 @@ const Pipeline = () => {
             </select>
           </div>
           <div className="crm-form-actions" style={{ gridColumn: '1 / -1' }}>
-            <button
-              type="button"
-              className="crm-btn-secondary crm-btn-danger"
-              onClick={() => editingDealId && void handleDeleteDeal(editingDealId)}
-            >
-              Excluir
-            </button>
+            {can('crm.delete') ? (
+              <button
+                type="button"
+                className="crm-btn-secondary crm-btn-danger"
+                onClick={() => editingDealId && void handleDeleteDeal(editingDealId)}
+              >
+                Excluir
+              </button>
+            ) : null}
             <button type="button" className="crm-btn-secondary" onClick={() => setIsEditDealOpen(false)}>
               Cancelar
             </button>

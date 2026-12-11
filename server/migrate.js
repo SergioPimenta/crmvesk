@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import pool from './db.js';
+import { ensureAccountSetup } from './services/accountService.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -180,6 +181,7 @@ async function runAllMigrations() {
   await migrateSiteAnalytics();
   await migrateWhatsappChatPins();
   await seedAdminIfNeeded();
+  await migrateAccessProfiles();
   console.log('Migration concluída.');
 }
 
@@ -560,6 +562,63 @@ async function migrateProposalEmailTracking() {
 }
 
 // Conversas fixadas: cada pessoa da equipe fixa as suas, sem mexer na tabela de conversas.
+// Empresa (nome do workspace), perfis de acesso por empresa, redefinição de senha e último acesso.
+// Só cria tabelas/colunas novas: nenhum dado existente é apagado. Cada conta ganha os perfis padrão e cada
+// usuário recebe o perfil equivalente ao papel antigo (admin -> Administrador, user -> Vendedor).
+async function migrateAccessProfiles() {
+  if (!(await tableExists('users'))) return;
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS workspaces (
+      account_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      name VARCHAR(120) NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS access_profiles (
+      id SERIAL PRIMARY KEY,
+      account_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name VARCHAR(60) NOT NULL,
+      description VARCHAR(200) NOT NULL DEFAULT '',
+      permissions JSONB NOT NULL DEFAULT '[]'::jsonb,
+      system_key VARCHAR(20),
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+  await pool.query('CREATE INDEX IF NOT EXISTS idx_access_profiles_account ON access_profiles(account_id)');
+  await pool.query(
+    'CREATE UNIQUE INDEX IF NOT EXISTS uq_access_profiles_system ON access_profiles(account_id, system_key) WHERE system_key IS NOT NULL'
+  );
+  await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_id INT REFERENCES access_profiles(id) ON DELETE SET NULL');
+  await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ');
+  await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ');
+  await pool.query('CREATE INDEX IF NOT EXISTS idx_users_profile ON users(profile_id)');
+  await pool.query('CREATE INDEX IF NOT EXISTS idx_users_email_lower ON users(LOWER(email))');
+  if (await tableExists('invites')) {
+    await pool.query(
+      'ALTER TABLE invites ADD COLUMN IF NOT EXISTS profile_id INT REFERENCES access_profiles(id) ON DELETE SET NULL'
+    );
+  }
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS password_resets (
+      id SERIAL PRIMARY KEY,
+      user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token_hash VARCHAR(64) UNIQUE NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+  await pool.query('CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets(user_id)');
+
+  const [owners] = await pool.query('SELECT id FROM users WHERE account_id IS NULL ORDER BY id');
+  for (const owner of owners) {
+    await ensureAccountSetup(Number(owner.id));
+  }
+}
+
 async function migrateWhatsappChatPins() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS whatsapp_chat_pins (

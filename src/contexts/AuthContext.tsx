@@ -1,18 +1,31 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api } from '../services/api';
+import { ALL_PERMISSIONS, MEMBER_PERMISSIONS, type Permission } from '../utils/permissions';
 
-interface User {
+export interface User {
   id: number;
   email: string;
   name: string;
   role: string;
+  accountId?: number;
+  accountName?: string;
+  isOwner?: boolean;
+  profileId?: number | null;
+  profileName?: string;
+  permissions?: Permission[];
 }
+
+export type Session = { token: string; user: User };
 
 interface AuthContextType {
   user: User | null;
   token: string | null;
   login: (token: string, userData: User) => void;
   logout: () => void;
+  /** Recarrega nome, empresa e permissões (ex.: depois de editar o próprio perfil). */
+  refreshUser: () => Promise<void>;
+  updateUser: (user: User) => void;
+  can: (permission: Permission) => boolean;
   loading: boolean;
 }
 
@@ -34,10 +47,26 @@ const mergeUserRole = (user: User | null, token: string | null): User | null => 
   return role ? { ...user, role } : user;
 };
 
+const permissionsOf = (user: User | null): Permission[] => {
+  if (!user) return [];
+  if (Array.isArray(user.permissions)) return user.permissions;
+  return user.role === 'admin' ? ALL_PERMISSIONS : MEMBER_PERMISSIONS;
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
+
+  const updateUser = useCallback((next: User) => {
+    setUser(next);
+    localStorage.setItem('user', JSON.stringify(next));
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    const me = await api.get<User>('/auth/me');
+    updateUser(me);
+  }, [updateUser]);
 
   useEffect(() => {
     const init = async () => {
@@ -75,6 +104,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     void init();
   }, []);
 
+  // Permissões e perfil podem mudar enquanto a pessoa usa o sistema (o admin trocou o perfil dela).
+  useEffect(() => {
+    if (!token) return undefined;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refreshUser().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [token, refreshUser]);
+
   const login = (newToken: string, userData: User) => {
     const normalized = mergeUserRole(userData, newToken) ?? userData;
     setToken(newToken);
@@ -90,8 +129,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('user');
   };
 
+  const can = useCallback((permission: Permission) => permissionsOf(user).includes(permission), [user]);
+
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, logout, refreshUser, updateUser, can, loading }}>
       {!loading && children}
     </AuthContext.Provider>
   );

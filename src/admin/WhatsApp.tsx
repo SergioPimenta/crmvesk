@@ -41,7 +41,7 @@ import { useWaitingAlert } from './whatsapp/useWaitingAlert';
 const WhatsApp = () => {
   const { contacts, companies, deals, stages, activePipelineId, getCompanyName, updateContact, setWhatsappUnread } =
     useCrmData();
-  const { user: authUser } = useAuth();
+  const { user: authUser, can } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [claimingId, setClaimingId] = useState<string | null>(null);
@@ -643,7 +643,7 @@ const WhatsApp = () => {
             onSelect={selectConversation}
             onClaim={(id) => void claimChat(id)}
             onOpenContactPicker={() => setContactPickerOpen(true)}
-            onOpenBulk={() => setBulkMessagingOpen(true)}
+            onOpenBulk={can('whatsapp.broadcast') ? () => setBulkMessagingOpen(true) : undefined}
             onOpenNewAttendance={openNewAttendance}
             soundOn={waitingAlert.soundOn}
             onToggleSound={waitingAlert.toggleSound}
@@ -781,7 +781,7 @@ const WhatsApp = () => {
         onClose={() => setQuickRepliesOpen(false)}
         replies={quickReplies}
         currentUserId={authUser?.id}
-        isAdmin={authUser?.role === 'admin'}
+        isAdmin={can('whatsapp.manage')}
         onChanged={loadQuickReplies}
       />
 

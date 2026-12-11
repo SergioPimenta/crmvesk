@@ -5,6 +5,7 @@ import { useCrmData, isEmailUnread } from '../../contexts/CrmDataContext';
 import NotificationMenu from './NotificationMenu';
 import SettingsMenu from './SettingsMenu';
 import { prefetchMainPages } from '../../utils/prefetchPages';
+import type { Permission } from '../../utils/permissions';
 
 interface CrmLayoutProps {
   children: ReactNode;
@@ -17,7 +18,8 @@ type NavEntry = {
   count?: number;
   /** Contagem que pede atenção imediata (ex.: conversas não lidas) — usa a cor de alerta. */
   urgent?: boolean;
-  adminOnly?: boolean;
+  /** Só aparece para quem tem a permissão no perfil de acesso. */
+  perm?: Permission;
 };
 
 const NavEntryLink = ({ entry, variant }: { entry: NavEntry; variant: 'rail' | 'menu' }) => (
@@ -48,7 +50,7 @@ const getInitials = (name?: string) => {
 };
 
 const CrmLayout = ({ children }: CrmLayoutProps) => {
-  const { user, logout } = useAuth();
+  const { user, logout, can } = useAuth();
   const { contacts, emails, whatsappUnread } = useCrmData();
   const navigate = useNavigate();
   const location = useLocation();
@@ -56,11 +58,10 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
 
   const contatosPendentes = contacts.filter((c) => c.precisaFollowUp).length;
   const emailsPendentes = emails.filter((e) => isEmailUnread(e.status)).length;
-  const isAdmin = user?.role === 'admin';
 
   // O dia a dia de vendas: conversa → funil → contato → agenda → proposta.
   const principais: NavEntry[] = [
-    { to: '/admin/whatsapp', icon: 'ti-brand-whatsapp', label: 'Conversas', count: whatsappUnread, urgent: true },
+    { to: '/admin/whatsapp', icon: 'ti-brand-whatsapp', label: 'Conversas', count: whatsappUnread, urgent: true, perm: 'whatsapp.access' },
     { to: '/admin/pipeline', icon: 'ti-layout-kanban', label: 'Funil' },
     { to: '/admin/contatos', icon: 'ti-users', label: 'Contatos', count: contatosPendentes },
     { to: '/admin/agenda', icon: 'ti-calendar', label: 'Agenda' },
@@ -81,15 +82,15 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
       titulo: 'Ferramentas',
       itens: [
         { to: '/admin/scraping', icon: 'ti-map-pin', label: 'Buscar leads' },
-        { to: '/admin/fluxos', icon: 'ti-robot', label: 'Fluxos', adminOnly: true },
-        { to: '/admin/integracoes', icon: 'ti-plug-connected', label: 'Integrações', adminOnly: true },
-        { to: '/admin/usuarios', icon: 'ti-user-cog', label: 'Usuários', adminOnly: true },
+        { to: '/admin/fluxos', icon: 'ti-robot', label: 'Fluxos', perm: 'settings.integrations' },
+        { to: '/admin/integracoes', icon: 'ti-plug-connected', label: 'Integrações', perm: 'whatsapp.manage' },
+        { to: '/admin/equipe', icon: 'ti-user-cog', label: 'Equipe', perm: 'team.manage' },
         { to: '/admin/instalar-app', icon: 'ti-device-mobile-down', label: 'Baixar app' },
       ],
     },
   ];
   const grupos = todosGrupos
-    .map((g) => ({ ...g, itens: g.itens.filter((i) => !i.adminOnly || isAdmin) }))
+    .map((g) => ({ ...g, itens: g.itens.filter((i) => !i.perm || can(i.perm)) }))
     .filter((g) => g.itens.length > 0);
 
   const emPaginaDoMais = grupos.some((g) => g.itens.some((i) => location.pathname.startsWith(i.to)));
@@ -157,9 +158,9 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
           <button
             type="button"
             className="crm-avatar"
-            title="Sair do sistema"
-            aria-label="Perfil e sair"
-            onClick={handleLogout}
+            title="Meu perfil"
+            aria-label="Meu perfil"
+            onClick={() => navigate('/admin/perfil')}
           >
             {getInitials(user?.name)}
           </button>
@@ -174,7 +175,7 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
         />
         <nav className={`crm-sidebar${mobileNavOpen ? ' open' : ''}`} aria-label="Menu principal">
           <div className="crm-nav-section">
-            {principais.map((entry) => (
+            {principais.filter((e) => !e.perm || can(e.perm)).map((entry) => (
               <NavEntryLink key={entry.to} entry={entry} variant="rail" />
             ))}
 
