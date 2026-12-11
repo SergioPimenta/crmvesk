@@ -409,6 +409,63 @@ router.put('/chats/:id/assign', async (req, res) => {
   }
 });
 
+// Conversas fixadas por quem está logado (só ids; a lista de conversas continua vindo de /chats).
+router.get('/pins', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT p.chat_id AS chat_id FROM whatsapp_chat_pins p
+       JOIN whatsapp_chats c ON c.id = p.chat_id
+       WHERE p.user_id = ? AND c.user_id = ? ORDER BY p.pinned_at ASC`,
+      [req.authUserId, req.userId]
+    );
+    res.json({ chatIds: rows.map((r) => String(r.chat_id)) });
+  } catch (err) {
+    res.status(500).json({ message: err.message, chatIds: [] });
+  }
+});
+
+router.put('/chats/:id/pin', async (req, res) => {
+  const chatId = Number(req.params.id);
+  if (!Number.isFinite(chatId)) return res.status(400).json({ message: 'ID inválido' });
+  try {
+    if (req.body?.pinned === false) {
+      await pool.query('DELETE FROM whatsapp_chat_pins WHERE user_id = ? AND chat_id = ?', [req.authUserId, chatId]);
+    } else {
+      await pool.query(
+        'INSERT INTO whatsapp_chat_pins (user_id, chat_id) VALUES (?, ?) ON CONFLICT (user_id, chat_id) DO NOTHING',
+        [req.authUserId, chatId]
+      );
+    }
+    res.json({ pinned: req.body?.pinned !== false });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+// Liga a conversa a um contato já cadastrado (usado pelo cadastro rápido do cabeçalho do chat).
+router.put('/chats/:id/contact', async (req, res) => {
+  const chatId = Number(req.params.id);
+  const contactId = Number(req.body?.contactId);
+  if (!Number.isFinite(chatId) || !Number.isFinite(contactId)) {
+    return res.status(400).json({ message: 'ID inválido' });
+  }
+  try {
+    const [contacts] = await pool.query('SELECT id, nome FROM contacts WHERE id = ? AND user_id = ?', [
+      contactId,
+      req.userId,
+    ]);
+    if (!contacts[0]) return res.status(404).json({ message: 'Contato não encontrado' });
+    await pool.query('UPDATE whatsapp_chats SET contact_id = ?, updated_at = NOW() WHERE id = ? AND user_id = ?', [
+      contactId,
+      chatId,
+      req.userId,
+    ]);
+    res.json({ contatoId: String(contactId), nome: normalizeRow(contacts[0]).nome });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
 router.get('/chats/:id/messages', async (req, res) => {
   const chatId = Number(req.params.id);
   if (!Number.isFinite(chatId)) return res.status(400).json({ message: 'ID inválido' });

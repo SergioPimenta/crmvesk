@@ -15,6 +15,10 @@ type Props = {
   onSchedule: () => void;
   /** Abre o painel de contato/empresa dentro do próprio WhatsApp (sem sair da conversa). */
   onViewContact: () => void;
+  pinned: boolean;
+  onTogglePin: () => void;
+  /** Abre o cadastro rápido (só aparece para quem ainda não está nos contatos). */
+  onRegisterContact: () => void;
 };
 
 /** Cabeçalho da conversa: contato, responsável, ações e a régua do funil do negócio. */
@@ -30,6 +34,9 @@ const ChatHeader = ({
   onFinish,
   onSchedule,
   onViewContact,
+  pinned,
+  onTogglePin,
+  onRegisterContact,
 }: Props) => {
   const responsavel = active.assignedTo
     ? active.assignedTo === String(authUserId)
@@ -67,6 +74,16 @@ const ChatHeader = ({
           </div>
         </div>
         <div className="wa-chat-head-actions">
+          <button
+            type="button"
+            className={`crm-icon-btn wa-pin-btn${pinned ? ' active' : ''}`}
+            title={pinned ? 'Desafixar conversa' : 'Fixar conversa no topo da lista'}
+            aria-label={pinned ? 'Desafixar conversa' : 'Fixar conversa'}
+            aria-pressed={pinned}
+            onClick={onTogglePin}
+          >
+            <i className={`ti ${pinned ? 'ti-pinned-filled' : 'ti-pin'}`} aria-hidden="true" />
+          </button>
           {active.contatoId ? (
             <button type="button" className="crm-icon-btn" title="Ver contato" aria-label="Ver contato" onClick={onViewContact}>
               <i className="ti ti-address-book" aria-hidden="true" />
@@ -91,7 +108,18 @@ const ChatHeader = ({
           </button>
         </div>
       </div>
-      {active.contatoId ? <ChatFunnelStepper contactId={String(active.contatoId)} /> : null}
+      {active.contatoId ? (
+        <ChatFunnelStepper contactId={String(active.contatoId)} />
+      ) : (
+        <div className="wa-unregistered">
+          <i className="ti ti-user-question" aria-hidden="true" />
+          <span>Este número ainda não está nos seus contatos.</span>
+          <button type="button" className="crm-btn-primary wa-register-btn" onClick={onRegisterContact}>
+            <i className="ti ti-user-plus" aria-hidden="true" />
+            Cadastrar contato
+          </button>
+        </div>
+      )}
     </div>
   );
 };
