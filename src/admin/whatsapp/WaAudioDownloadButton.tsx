@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { convertAudioBlobToMp3 } from '../../utils/audioToMp3';
 
 type Props = {
   url: string;
@@ -32,7 +31,7 @@ const WaAudioDownloadButton = ({ url, name }: Props) => {
       const res = await fetch(url);
       if (!res.ok) throw new Error('Não foi possível baixar o áudio original.');
       const sourceBlob = await res.blob();
-      const mp3Blob = await convertAudioBlobToMp3(sourceBlob);
+      const mp3Blob = await (await import('../../utils/audioToMp3')).convertAudioBlobToMp3(sourceBlob);
       const filename = `${(name || 'audio').replace(/\.[^./]+$/, '')}.mp3`;
       triggerDownload(mp3Blob, filename);
     } catch {

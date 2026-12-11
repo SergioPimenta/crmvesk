@@ -9,7 +9,7 @@ import { initPwaInstall } from './utils/pwaInstall';
 import { applyTheme, getStoredTheme } from './utils/theme';
 import { installGlobalErrorReporting } from './utils/reportError';
 import ErrorBoundary from './components/ErrorBoundary';
-import '@tabler/icons-webfont/dist/tabler-icons.min.css';
+import './styles/icons.generated.css';
 import './index.css';
 
 applyTheme(getStoredTheme());
@@ -25,7 +25,8 @@ if ('serviceWorker' in navigator) {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
+      {/* Troca de página em transição: enquanto a próxima página carrega, a atual continua na tela. */}
+      <BrowserRouter basename={import.meta.env.BASE_URL} future={{ v7_startTransition: true }}>
         <AuthProvider>
           <CrmDataProvider>
             <App />

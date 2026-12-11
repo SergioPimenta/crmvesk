@@ -1,0 +1,165 @@
+/* Gerado por scripts/icons.mjs — não editar à mão. */
+@font-face {
+  font-family: "tabler-icons";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../../node_modules/@tabler/icons-webfont/dist/fonts/tabler-icons.woff2") format("woff2");
+}
+@font-face {
+  font-family: "tabler-icons";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../assets/icons/tabler-subset.woff") format("woff");
+  unicode-range: U+ea05, U+ea06, U+ea15, U+ea19, U+ea24, U+ea35, U+ea38, U+ea4f, U+ea51, U+ea53, U+ea59, U+ea5c, U+ea5d, U+ea5e, U+ea5f, U+ea60, U+ea61, U+ea67, U+ea6a, U+ea70, U+ea75, U+ea76, U+ea77, U+ea7a, U+ea89, U+ea8a, U+ea8c, U+ea96, U+ea99, U+ea9a, U+eaa0, U+eaa2, U+eaa4, U+eaa5, U+eaba, U+eabd, U+eac5, U+eade, U+eae2, U+eae4, U+eae5, U+eae8, U+eaea, U+eaed, U+eaef, U+eaf0, U+eaf8, U+eb02, U+eb04, U+eb09, U+eb0a, U+eb0b, U+eb13, U+eb17, U+eb1c, U+eb1e, U+eb20, U+eb2e, U+eb30, U+eb39, U+eb41, U+eb43, U+eb45, U+eb47, U+eb49, U+eb4b, U+eb4d, U+eb54, U+eb55, U+eb62, U+eb6a, U+eb6b, U+eb6e, U+eb77, U+eb78, U+eb87, U+eba6, U+eba7, U+eba8, U+ebba, U+ebbc, U+ebf2, U+ebf6, U+ec1a, U+ec1f, U+ec20, U+ec2c, U+ec38, U+ec3f, U+ec42, U+ec73, U+ec74, U+ec8c, U+ec90, U+ec9a, U+ec9c, U+ecc6, U+ece9, U+ecf4, U+ed07, U+ed15, U+ed22, U+ed23, U+ed60, U+ed61, U+edc6, U+ee21, U+ee8f, U+ef11, U+ef4c, U+ef68, U+ef89, U+f00a, U+f00b, U+f017, U+f01e, U+f021, U+f03e, U+f1b0, U+f1e9, U+f1f4, U+f226, U+f2de, U+f38f, U+f6d6, U+f78e, U+f7cf, U+f847, U+f8b3, U+f91d, U+f939, U+f9d4, U+fa21, U+fb0a, U+fb10, U+fb13, U+fb1b, U+fc0f;
+}
+.ti {
+  font-family: "tabler-icons" !important;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.ti-activity:before { content: "\ed23"; }
+.ti-address-book:before { content: "\f021"; }
+.ti-adjustments-horizontal:before { content: "\ec38"; }
+.ti-alert-circle:before { content: "\ea05"; }
+.ti-alert-octagon:before { content: "\ecc6"; }
+.ti-alert-triangle:before { content: "\ea06"; }
+.ti-arrow-back-up:before { content: "\eb77"; }
+.ti-arrow-down-right:before { content: "\ea15"; }
+.ti-arrow-forward-up:before { content: "\eb78"; }
+.ti-arrow-left:before { content: "\ea19"; }
+.ti-arrow-up-right:before { content: "\ea24"; }
+.ti-arrows-exchange:before { content: "\f1f4"; }
+.ti-bell:before { content: "\ea35"; }
+.ti-bell-off:before { content: "\ece9"; }
+.ti-bell-ringing:before { content: "\ed07"; }
+.ti-bolt:before { content: "\ea38"; }
+.ti-brand-bing:before { content: "\edc6"; }
+.ti-brand-facebook:before { content: "\ec1a"; }
+.ti-brand-google:before { content: "\ec1f"; }
+.ti-brand-instagram:before { content: "\ec20"; }
+.ti-brand-linkedin:before { content: "\ec8c"; }
+.ti-brand-openai:before { content: "\f78e"; }
+.ti-brand-tiktok:before { content: "\ec73"; }
+.ti-brand-whatsapp:before { content: "\ec74"; }
+.ti-brand-x:before { content: "\fc0f"; }
+.ti-brand-youtube:before { content: "\ec90"; }
+.ti-broadcast:before { content: "\f1e9"; }
+.ti-building:before { content: "\ea4f"; }
+.ti-building-community:before { content: "\ebf6"; }
+.ti-bulb:before { content: "\ea51"; }
+.ti-calendar:before { content: "\ea53"; }
+.ti-calendar-plus:before { content: "\ebba"; }
+.ti-calendar-time:before { content: "\ee21"; }
+.ti-chart-bar:before { content: "\ea59"; }
+.ti-chart-line:before { content: "\ea5c"; }
+.ti-chart-pie:before { content: "\ea5d"; }
+.ti-check:before { content: "\ea5e"; }
+.ti-checkbox:before { content: "\eba6"; }
+.ti-chevron-down:before { content: "\ea5f"; }
+.ti-chevron-left:before { content: "\ea60"; }
+.ti-chevron-right:before { content: "\ea61"; }
+.ti-circle-check:before { content: "\ea67"; }
+.ti-circle-x:before { content: "\ea6a"; }
+.ti-click:before { content: "\ebbc"; }
+.ti-clock:before { content: "\ea70"; }
+.ti-clock-exclamation:before { content: "\f847"; }
+.ti-cloud:before { content: "\ea76"; }
+.ti-cloud-upload:before { content: "\ea75"; }
+.ti-code:before { content: "\ea77"; }
+.ti-columns-3:before { content: "\f6d6"; }
+.ti-copy:before { content: "\ea7a"; }
+.ti-device-desktop:before { content: "\ea89"; }
+.ti-device-floppy:before { content: "\eb62"; }
+.ti-device-mobile:before { content: "\ea8a"; }
+.ti-device-mobile-down:before { content: "\f8b3"; }
+.ti-device-tablet:before { content: "\ea8c"; }
+.ti-devices:before { content: "\eb87"; }
+.ti-door-enter:before { content: "\ef4c"; }
+.ti-download:before { content: "\ea96"; }
+.ti-external-link:before { content: "\ea99"; }
+.ti-eye:before { content: "\ea9a"; }
+.ti-file:before { content: "\eaa4"; }
+.ti-file-plus:before { content: "\eaa0"; }
+.ti-file-spreadsheet:before { content: "\f03e"; }
+.ti-file-text:before { content: "\eaa2"; }
+.ti-file-type-doc:before { content: "\fb0a"; }
+.ti-file-type-pdf:before { content: "\fb10"; }
+.ti-file-type-ppt:before { content: "\fb13"; }
+.ti-file-type-xls:before { content: "\fb1b"; }
+.ti-filter:before { content: "\eaa5"; }
+.ti-flame:before { content: "\ec2c"; }
+.ti-forms:before { content: "\ee8f"; }
+.ti-grid-dots:before { content: "\eaba"; }
+.ti-hand-off:before { content: "\ed15"; }
+.ti-headphones:before { content: "\eabd"; }
+.ti-help-circle:before { content: "\f91d"; }
+.ti-info-circle:before { content: "\eac5"; }
+.ti-layout-kanban:before { content: "\ec3f"; }
+.ti-link:before { content: "\eade"; }
+.ti-list:before { content: "\eb6b"; }
+.ti-list-check:before { content: "\eb6a"; }
+.ti-list-numbers:before { content: "\ef11"; }
+.ti-loader-2:before { content: "\f226"; }
+.ti-lock:before { content: "\eae2"; }
+.ti-login:before { content: "\eba7"; }
+.ti-logout:before { content: "\eba8"; }
+.ti-mail:before { content: "\eae5"; }
+.ti-mail-check:before { content: "\f939"; }
+.ti-mail-opened:before { content: "\eae4"; }
+.ti-map-pin:before { content: "\eae8"; }
+.ti-maximize:before { content: "\eaea"; }
+.ti-menu-2:before { content: "\ec42"; }
+.ti-message:before { content: "\eaef"; }
+.ti-message-circle:before { content: "\eaed"; }
+.ti-message-plus:before { content: "\ec9a"; }
+.ti-microphone:before { content: "\eaf0"; }
+.ti-mood-angry:before { content: "\f2de"; }
+.ti-moon:before { content: "\eaf8"; }
+.ti-notes:before { content: "\eb6e"; }
+.ti-paperclip:before { content: "\eb02"; }
+.ti-pencil:before { content: "\eb04"; }
+.ti-percentage:before { content: "\ecf4"; }
+.ti-phone:before { content: "\eb09"; }
+.ti-photo:before { content: "\eb0a"; }
+.ti-pin:before { content: "\ec9c"; }
+.ti-pinned:before { content: "\ed60"; }
+.ti-plug-connected:before { content: "\f00a"; }
+.ti-plus:before { content: "\eb0b"; }
+.ti-radar:before { content: "\f017"; }
+.ti-refresh:before { content: "\eb13"; }
+.ti-robot:before { content: "\f00b"; }
+.ti-route:before { content: "\eb17"; }
+.ti-search:before { content: "\eb1c"; }
+.ti-send:before { content: "\eb1e"; }
+.ti-settings:before { content: "\eb20"; }
+.ti-speakerphone:before { content: "\ed61"; }
+.ti-star:before { content: "\eb2e"; }
+.ti-sun:before { content: "\eb30"; }
+.ti-template:before { content: "\eb39"; }
+.ti-template-off:before { content: "\f1b0"; }
+.ti-trash:before { content: "\eb41"; }
+.ti-trending-up:before { content: "\eb43"; }
+.ti-trophy:before { content: "\eb45"; }
+.ti-upload:before { content: "\eb47"; }
+.ti-user:before { content: "\eb4d"; }
+.ti-user-check:before { content: "\eb49"; }
+.ti-user-circle:before { content: "\ef68"; }
+.ti-user-cog:before { content: "\f9d4"; }
+.ti-user-plus:before { content: "\eb4b"; }
+.ti-user-question:before { content: "\f7cf"; }
+.ti-user-search:before { content: "\ef89"; }
+.ti-users:before { content: "\ebf2"; }
+.ti-users-group:before { content: "\fa21"; }
+.ti-video:before { content: "\ed22"; }
+.ti-webhook:before { content: "\f01e"; }
+.ti-world:before { content: "\eb54"; }
+.ti-world-www:before { content: "\f38f"; }
+.ti-x:before { content: "\eb55"; }

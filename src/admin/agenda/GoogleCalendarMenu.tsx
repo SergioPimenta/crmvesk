@@ -55,7 +55,9 @@ const GoogleCalendarMenu = () => {
       }
     };
     void quietSync();
-    const timer = window.setInterval(() => void quietSync(), 3 * 60_000);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') void quietSync();
+    }, 3 * 60_000);
     return () => {
       cancelled = true;
       window.clearInterval(timer);

@@ -82,7 +82,7 @@ const ChatHeader = ({
             aria-pressed={pinned}
             onClick={onTogglePin}
           >
-            <i className={`ti ${pinned ? 'ti-pinned-filled' : 'ti-pin'}`} aria-hidden="true" />
+            <i className={`ti ${pinned ? 'ti-pinned' : 'ti-pin'}`} aria-hidden="true" />
           </button>
           {active.contatoId ? (
             <button type="button" className="crm-icon-btn" title="Ver contato" aria-label="Ver contato" onClick={onViewContact}>

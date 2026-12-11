@@ -6,6 +6,7 @@ import {
   unsubscribeFromPush,
   isPushSubscribed,
 } from '../../utils/push';
+import { usePolling } from '../../utils/usePolling';
 import { isEmailUnread, type EmailItem } from './types';
 
 type Options = {
@@ -141,13 +142,17 @@ export function useCrmNotifications({ userId, whatsappUnread, emails, refreshWha
 
     void refreshWhatsappUnread();
     void refreshEmails().catch(() => {});
-    const interval = window.setInterval(() => {
+  }, [userId, refreshWhatsappUnread, refreshEmails]);
+
+  // Aba escondida: com push ativo neste aparelho, o servidor já avisa cada mensagem nova, então pausa;
+  // sem push, segue consultando (mais devagar) para o aviso do navegador continuar funcionando.
+  usePolling(
+    () => {
       void refreshWhatsappUnread();
       void refreshEmails().catch(() => {});
-    }, 15000);
-
-    return () => window.clearInterval(interval);
-  }, [userId, refreshWhatsappUnread, refreshEmails]);
+    },
+    { visibleMs: 15000, hiddenMs: pushEnabled ? null : 60000, enabled: Boolean(userId) }
+  );
 
   // Só dispara notificações após um curto período, evitando alertar na carga inicial.
   const notifArmedRef = useRef(false);

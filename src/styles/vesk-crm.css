@@ -8596,3 +8596,38 @@ input[type='checkbox']:disabled {
     flex-wrap: wrap;
   }
 }
+
+/* Enquanto a página aberta é baixada (carregamento por página). Só aparece em conexões lentas. */
+.page-loading {
+  position: fixed;
+  inset: 0;
+  background: var(--vesk-bg);
+}
+
+.page-loading::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 40%;
+  background: var(--vesk-accent);
+  animation: page-loading-bar 1s ease-in-out infinite;
+}
+
+@keyframes page-loading-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-loading::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+}

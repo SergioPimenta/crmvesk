@@ -29,6 +29,8 @@ import {
   getUnreadCount,
   getWindowForPhone,
   assertChatAccess,
+  getCachedConnectionStatus,
+  invalidateConnectionStatus,
 } from '../services/whatsappService.js';
 import pool from '../db.js';
 import { normalizeRow } from '../utils/rows.js';
@@ -118,6 +120,7 @@ router.get('/config', requireAdmin, async (req, res) => {
 });
 
 router.put('/config', requireAdmin, async (req, res) => {
+  invalidateConnectionStatus(req.userId);
   try {
     const body = req.body ?? {};
     const existing = await getSettings(req.userId);
@@ -159,6 +162,7 @@ router.put('/config', requireAdmin, async (req, res) => {
 });
 
 router.delete('/config', requireAdmin, async (req, res) => {
+  invalidateConnectionStatus(req.userId);
   await deleteSettings(req.userId);
   res.status(204).send();
 });
@@ -290,6 +294,7 @@ router.delete('/dispatch-groups/:id', async (req, res) => {
 });
 
 router.post('/connect', requireAdmin, async (req, res) => {
+  invalidateConnectionStatus(req.userId);
   try {
     const result = await startConnection(req.userId);
     res.json(result);
@@ -312,11 +317,15 @@ router.post('/sync', requireAdmin, async (req, res) => {
 });
 
 router.get('/chats', async (req, res) => {
-  const status = await refreshConnectionStatus(req.userId);
+  const status = await getCachedConnectionStatus(req.userId);
   if (!status.configured) {
     return res.json({ configured: false, status: 'disconnected', chats: [] });
   }
-  const chats = await listChats(req.userId, { viewerId: req.authUserId, viewerRole: req.userRole });
+  const chats = await listChats(req.userId, {
+    viewerId: req.authUserId,
+    viewerRole: req.userRole,
+    throttleDedupe: true,
+  });
   res.json({ configured: true, status: status.status, provider: status.provider, chats });
 });
 
@@ -470,7 +479,8 @@ router.get('/chats/:id/messages', async (req, res) => {
   const chatId = Number(req.params.id);
   if (!Number.isFinite(chatId)) return res.status(400).json({ message: 'ID inválido' });
 
-  await pool.query('UPDATE whatsapp_chats SET unread = 0 WHERE id = ? AND user_id = ?', [chatId, req.userId]);
+  // Só grava quando há algo a zerar: esta rota é consultada a cada poucos segundos com a conversa aberta.
+  await pool.query('UPDATE whatsapp_chats SET unread = 0 WHERE id = ? AND user_id = ? AND unread <> 0', [chatId, req.userId]);
 
   let messages = await listMessages(req.userId, chatId);
   if (!messages.some((m) => m.kind === 'message')) {

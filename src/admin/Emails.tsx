@@ -263,7 +263,7 @@ const Emails = () => {
 
               <div className="email-actions">
                 <button type="button" className="crm-btn-secondary">
-                  <i className="ti ti-reply" style={{ fontSize: 14 }} aria-hidden="true" />
+                  <i className="ti ti-arrow-back-up" style={{ fontSize: 14 }} aria-hidden="true" />
                   Responder
                 </button>
                 {isEmailUnread(active.status) ? (

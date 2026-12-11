@@ -134,6 +134,18 @@ async function resolveChatForPhone(userId, phone) {
   return { chatId: keep.id, remoteJid: canonicalJid };
 }
 
+// A limpeza de duplicadas lia todas as conversas duas vezes a cada atualização da lista. Mensagens novas já
+// juntam duplicadas na hora (upsertChat); a varredura completa vira rede de segurança, no máximo a cada 10 min.
+const DEDUPE_INTERVAL_MS = 10 * 60_000;
+const lastDedupeAt = new Map();
+
+async function dedupeUserChatsThrottled(userId) {
+  const key = String(userId);
+  if (Date.now() - (lastDedupeAt.get(key) || 0) < DEDUPE_INTERVAL_MS) return;
+  lastDedupeAt.set(key, Date.now());
+  await dedupeUserChats(userId);
+}
+
 async function dedupeUserChats(userId) {
   const all = await loadUserChats(userId);
   const byPhone = new Map();
@@ -326,6 +338,30 @@ export async function deleteSettings(userId) {
 
 export function webhookUrlFor(userId, webhookSecret) {
   return `${webhookPublicBase()}/api/whatsapp/webhook/${userId}/${webhookSecret}`;
+}
+
+// A lista de conversas é consultada a cada poucos segundos; validar a conexão na Meta a cada consulta custava
+// chamadas externas e uma gravação no banco por vez. Conexão confirmada vale por alguns minutos (por instância);
+// desconectado/erro continua sendo revalidado a cada consulta, como antes.
+const CONNECTION_STATUS_TTL_MS = 5 * 60_000;
+const connectionStatusCache = new Map();
+
+export function invalidateConnectionStatus(userId) {
+  if (userId === undefined) connectionStatusCache.clear();
+  else connectionStatusCache.delete(String(userId));
+}
+
+export async function getCachedConnectionStatus(userId) {
+  const key = String(userId);
+  const hit = connectionStatusCache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.status;
+  const status = await refreshConnectionStatus(userId);
+  if (status.configured && status.status === 'connected') {
+    connectionStatusCache.set(key, { status, expires: Date.now() + CONNECTION_STATUS_TTL_MS });
+  } else {
+    connectionStatusCache.delete(key);
+  }
+  return status;
 }
 
 export async function refreshConnectionStatus(userId) {
@@ -1182,8 +1218,9 @@ export async function assignChat(accountId, chatId, targetUserId, { claim = fals
 // viewer: quando informado (viewerId + viewerRole !== 'admin'), restringe às conversas sem dono
 // ou atribuídas ao próprio viewer. Chamadas internas (sem viewer) enxergam tudo do workspace.
 export async function listChats(userId, viewer = {}) {
-  await dedupeUserChats(userId);
-  const { viewerId, viewerRole } = viewer;
+  const { viewerId, viewerRole, throttleDedupe = false } = viewer;
+  if (throttleDedupe) await dedupeUserChatsThrottled(userId);
+  else await dedupeUserChats(userId);
 
   const params = [userId];
   let visibilityClause = '';
