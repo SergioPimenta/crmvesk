@@ -168,7 +168,7 @@ const AceitarConvite = () => {
                     <span className="vesk-spinner" aria-label="Carregando" />
                   ) : (
                     <>
-                      <i className="ti ti-check" style={{ fontSize: 14 }} aria-hidden="true" />
+                      <i className="ti ti-check" style={{ fontSize: 15 }} aria-hidden="true" />
                       Criar conta e entrar
                     </>
                   )}

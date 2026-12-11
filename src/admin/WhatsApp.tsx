@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { put } from '@vercel/blob/client';
 import CrmLayout from '../components/crm/CrmLayout';
 import BulkMessagingModal from '../components/crm/BulkMessagingModal';
@@ -7,6 +7,7 @@ import WaAttachPreview from '../components/crm/WaAttachPreview';
 import { useCrmData, type Contact } from '../contexts/CrmDataContext';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
+import { withDisplayColors } from '../utils/pipelineDeals';
 import { buildChatTimeline } from '../utils/waChatFormat';
 import { computeMessagingWindow } from '../utils/whatsappWindow';
 import { nationalDigitsFromContactPhone } from '../utils/countryDialCodes';
@@ -39,6 +40,8 @@ const WhatsApp = () => {
   const { contacts, companies, deals, stages, activePipelineId, getCompanyName, updateContact, setWhatsappUnread } =
     useCrmData();
   const { user: authUser } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [quickReplies, setQuickReplies] = useState<QuickReply[]>([]);
   const [quickRepliesOpen, setQuickRepliesOpen] = useState(false);
@@ -198,7 +201,16 @@ const WhatsApp = () => {
     return map;
   }, [deals, activePipelineId]);
 
-  const sortedStages = useMemo(() => [...stages].sort((a, b) => a.pos - b.pos), [stages]);
+  const sortedStages = useMemo(() => withDisplayColors([...stages].sort((a, b) => a.pos - b.pos)), [stages]);
+
+  const stageOfContact = useCallback(
+    (contatoId?: string | number | null) => {
+      if (!contatoId) return undefined;
+      const key = stageKeyByContact.get(String(contatoId));
+      return key ? sortedStages.find((s) => s.stageKey === key) : undefined;
+    },
+    [stageKeyByContact, sortedStages]
+  );
 
   const [stageFilter, setStageFilter] = useState<string | null>(null);
 
@@ -527,48 +539,26 @@ const WhatsApp = () => {
     setNewAttendanceOpen(false);
   };
 
+  // Vindo do funil (?contato=ID): abre a conversa desse contato; sem conversa ainda, oferece iniciar uma.
+  const contatoParam = searchParams.get('contato');
+  useEffect(() => {
+    if (!contatoParam || loading || waStatus !== 'connected') return;
+    const chat = conversations.find((c) => String(c.contatoId ?? '') === contatoParam);
+    if (chat) {
+      setListTab(chat.attendanceStatus === 'closed' ? 'finalizados' : chat.assignedTo ? 'andamento' : 'aguardando');
+      setStageFilter(null);
+      setQuery('');
+      selectConversation(chat.id);
+    } else {
+      const contact = contacts.find((c) => c.id === contatoParam);
+      if (contact) openNewAttendanceFromContact(contact);
+    }
+    navigate('/admin/whatsapp', { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contatoParam, loading, waStatus, conversations, contacts]);
+
   return (
     <CrmLayout>
-      <div className="crm-page-header">
-        <div>
-          <div className="crm-page-title">
-            WhatsApp <span>({totalUnread} não lidas)</span>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
-            {loading ? (
-              'Carregando…'
-            ) : waStatus === 'connected' ? (
-              'Conectado à API oficial Meta'
-            ) : (
-              <>
-                Não conectado — configure em{' '}
-                <Link to="/admin/integracoes?tab=whatsapp" style={{ color: 'var(--vesk-orange)' }}>
-                  Integrações
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-        <div className="crm-page-actions">
-          <div className="crm-inline-search" role="search">
-            <i className="ti ti-search si" aria-hidden="true" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar conversa…"
-              aria-label="Buscar conversas"
-              disabled={!configured || waStatus !== 'connected'}
-            />
-          </div>
-          {waStatus === 'connected' ? (
-            <button type="button" className="crm-btn-secondary" onClick={() => void loadChats()}>
-              <i className="ti ti-refresh" aria-hidden="true" />
-              Atualizar
-            </button>
-          ) : null}
-        </div>
-      </div>
-
       {error ? (
         <div className="integration-hint" style={{ marginBottom: 12, borderColor: '#e0525240', color: '#e05252' }}>
           {error}
@@ -582,8 +572,8 @@ const WhatsApp = () => {
         </div>
       ) : !configured || waStatus !== 'connected' ? (
         <div className="crm-card" style={{ padding: 24, textAlign: 'center' }}>
-          <i className="ti ti-brand-whatsapp" style={{ fontSize: 40, color: '#25d36655' }} aria-hidden="true" />
-          <p style={{ color: 'var(--vesk-muted)', fontSize: 13, marginTop: 12 }}>
+          <i className="ti ti-brand-whatsapp" style={{ fontSize: 40, color: 'var(--vesk-sub)' }} aria-hidden="true" />
+          <p style={{ color: 'var(--vesk-muted)', fontSize: 14, marginTop: 12 }}>
             Conecte o WhatsApp em Integrações (API oficial Meta) para ver e enviar mensagens.
           </p>
           <Link to="/admin/integracoes?tab=whatsapp" className="crm-btn-primary" style={{ display: 'inline-flex', marginTop: 12 }}>
@@ -593,7 +583,10 @@ const WhatsApp = () => {
       ) : (
         <div className={`wa-layout inbox${activeId ? ' has-active' : ''}`} aria-label="Chat WhatsApp">
           <ConversationList
-            chatCount={filtered.length}
+            query={query}
+            onQueryChange={setQuery}
+            onRefresh={() => void loadChats()}
+            stageOf={stageOfContact}
             listTab={listTab}
             onListTabChange={setListTab}
             waitingChats={waitingChats}

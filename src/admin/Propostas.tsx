@@ -201,11 +201,11 @@ const Propostas = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">
+          <h1 className="crm-page-title">
             Propostas <span>({filtered.length})</span>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
-            Crie, envie, acompanhe status e vincule ao contato/negócio do pipeline
+          </h1>
+          <div className="crm-page-sub">
+            Crie, envie e acompanhe as propostas de cada negócio
           </div>
         </div>
         <div className="crm-page-actions">
@@ -219,7 +219,7 @@ const Propostas = () => {
             />
           </div>
           <button type="button" className="crm-btn-primary" onClick={openCreate}>
-            <i className="ti ti-file-plus" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-file-plus" style={{ fontSize: 14 }} aria-hidden="true" />
             Nova proposta
           </button>
         </div>
@@ -227,7 +227,7 @@ const Propostas = () => {
 
       <div className="crm-card">
         <div className="crm-card-header">
-          <i className="ti ti-file-text" style={{ color: 'var(--vesk-orange)', fontSize: 16 }} aria-hidden="true" />
+          <i className="ti ti-file-text" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
           <div className="crm-card-title">Gestão</div>
           <span className="pipeline-badge">enviada · visualizada · aceita · recusada</span>
           <button type="button" className="crm-card-action" onClick={() => setIsTemplatesOpen(true)}>
@@ -265,27 +265,27 @@ const Propostas = () => {
                   <td style={{ fontWeight: 600 }}>
                     {p.titulo}
                     {p.templateId && templateById.get(p.templateId) ? (
-                      <div style={{ fontWeight: 400, fontSize: 11, color: 'var(--vesk-muted)', marginTop: 2 }}>
-                        <i className="ti ti-file-text" style={{ fontSize: 11 }} aria-hidden="true" />{' '}
+                      <div style={{ fontWeight: 400, fontSize: 12.5, color: 'var(--vesk-muted)', marginTop: 2 }}>
+                        <i className="ti ti-file-text" style={{ fontSize: 12.5 }} aria-hidden="true" />{' '}
                         {templateById.get(p.templateId)?.nome}
                       </div>
                     ) : null}
                     {emailSentAt ? (
-                      <div style={{ fontWeight: 400, fontSize: 11, color: '#4caf82', marginTop: 2 }}>
-                        <i className="ti ti-mail-check" style={{ fontSize: 11 }} aria-hidden="true" /> Enviado por e-mail em{' '}
+                      <div style={{ fontWeight: 400, fontSize: 12.5, color: '#4caf82', marginTop: 2 }}>
+                        <i className="ti ti-mail-check" style={{ fontSize: 12.5 }} aria-hidden="true" /> Enviado por e-mail em{' '}
                         {new Date(emailSentAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                       </div>
                     ) : null}
                     {feedback && !feedback.ok ? (
-                      <div style={{ fontWeight: 400, fontSize: 11, color: '#e05252', marginTop: 2 }}>
-                        <i className="ti ti-alert-circle" style={{ fontSize: 11 }} aria-hidden="true" /> {feedback.message}
+                      <div style={{ fontWeight: 400, fontSize: 12.5, color: '#e05252', marginTop: 2 }}>
+                        <i className="ti ti-alert-circle" style={{ fontSize: 12.5 }} aria-hidden="true" /> {feedback.message}
                       </div>
                     ) : null}
                   </td>
                   <td style={{ color: 'var(--vesk-muted)' }}>{getContactName(p.contatoId)}</td>
                   <td style={{ color: 'var(--vesk-muted)' }}>{getCompanyName(p.empresaId)}</td>
                   <td style={{ color: 'var(--vesk-muted)' }}>{p.dealId ? getDealTitle(p.dealId) : '—'}</td>
-                  <td style={{ fontFamily: 'var(--font-head)', color: 'var(--vesk-orange)' }}>{p.valor}</td>
+                  <td style={{ fontFamily: 'var(--font-head)', color: 'var(--vesk-accent)' }}>{p.valor}</td>
                   <td>{statusPill(p.status)}</td>
                   <td style={{ color: 'var(--vesk-muted)' }}>{p.enviadaEm}</td>
                   <td>

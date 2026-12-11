@@ -1,34 +1,56 @@
+/*
+ * Paleta "porto à noite": azul-ardósia profundo como base, jade para ação/progresso
+ * e o laranja da marca (brasa) reservado para o que pede atenção (não lidas, fila aguardando).
+ */
 :root {
-  --vesk-bg: #0e0e0f;
-  --vesk-surface: #161618;
-  --vesk-surface2: #1c1c1f;
-  --vesk-border: #2a2a2e;
-  --vesk-orange: #e85d24;
-  --vesk-orange-dim: #c44e1a;
-  --vesk-orange-glow: #e85d2418;
-  --vesk-text: #f0ede8;
-  --vesk-muted: #7a7880;
-  --vesk-sub: #4a4850;
-  --font-head: 'Syne', sans-serif;
-  --font-body: 'DM Sans', sans-serif;
+  --vesk-bg: #121a26;
+  --vesk-surface: #182233;
+  --vesk-surface2: #1f2b3f;
+  --vesk-surface3: #26344b;
+  --vesk-border: #2c3a52;
+  --vesk-border-strong: #3a4b68;
+  --vesk-accent: #3cc9a6;
+  --vesk-accent-strong: #2fb393;
+  --vesk-accent-soft: #3cc9a61f;
+  --vesk-on-accent: #062720;
+  --vesk-ember: #f07a3d;
+  --vesk-ember-soft: #f07a3d24;
+  --vesk-danger: #f06a6a;
+  --vesk-text: #eaf0f7;
+  --vesk-muted: #a1aec4;
+  --vesk-sub: #6e7d96;
+  --vesk-shadow: 0 1px 2px rgba(3, 8, 16, 0.35), 0 8px 24px rgba(3, 8, 16, 0.25);
+  --vesk-radius: 12px;
+  --vesk-radius-sm: 8px;
+  --font-head: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
   --vesk-scrollbar-size: 10px;
   --vesk-scrollbar-track: var(--vesk-surface);
-  --vesk-scrollbar-thumb: #55535a;
-  --vesk-scrollbar-thumb-hover: #6d6b72;
+  --vesk-scrollbar-thumb: #3a4b68;
+  --vesk-scrollbar-thumb-hover: #4b5f80;
 }
 
-/* Tema claro — sobrescreve apenas os neutros; laranja e cores de acento seguem iguais */
+/* Tema claro — porcelana fria com tinta azul; jade escurecido para manter contraste com texto branco */
 :root[data-theme='light'] {
-  --vesk-bg: #f3f4f6;
+  --vesk-bg: #f2f5f9;
   --vesk-surface: #ffffff;
-  --vesk-surface2: #eef0f3;
-  --vesk-border: #dfe1e6;
-  --vesk-orange-glow: #e85d241f;
-  --vesk-text: #1b1c1f;
-  --vesk-muted: #6b6d76;
-  --vesk-sub: #9aa0a8;
-  --vesk-scrollbar-thumb: #c6c9d0;
-  --vesk-scrollbar-thumb-hover: #a9adb6;
+  --vesk-surface2: #eaeff5;
+  --vesk-surface3: #dfe6ef;
+  --vesk-border: #d5dde8;
+  --vesk-border-strong: #b9c5d6;
+  --vesk-accent: #0c7c61;
+  --vesk-accent-strong: #0a6651;
+  --vesk-accent-soft: #0c7c611a;
+  --vesk-on-accent: #ffffff;
+  --vesk-ember: #d9601f;
+  --vesk-ember-soft: #d9601f1c;
+  --vesk-danger: #d23f3f;
+  --vesk-text: #142033;
+  --vesk-muted: #55637a;
+  --vesk-sub: #8794a9;
+  --vesk-shadow: 0 1px 2px rgba(20, 32, 51, 0.06), 0 8px 24px rgba(20, 32, 51, 0.06);
+  --vesk-scrollbar-thumb: #c3cdda;
+  --vesk-scrollbar-thumb-hover: #a6b3c5;
 }
 
 /* Scrollbars personalizados — tema CRM (Firefox + WebKit) */
@@ -114,9 +136,9 @@ body.vesk-app {
   border-bottom: 1px solid var(--vesk-border);
   display: flex;
   align-items: center;
-  padding: 0 20px;
-  height: 52px;
-  gap: 16px;
+  padding: 0 18px 0 22px;
+  height: 56px;
+  gap: 18px;
   flex-shrink: 0;
 }
 
@@ -132,7 +154,7 @@ body.vesk-app {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 20px;
   flex-shrink: 0;
   margin-right: -4px;
 }
@@ -160,15 +182,16 @@ body.vesk-app {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 17px;
+  font-size: 18px;
   flex-shrink: 0;
   margin-right: 4px;
 }
 
 .crm-logo {
   font-family: var(--font-head);
-  font-weight: 800;
-  font-size: 16px;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
   color: var(--vesk-text);
   display: flex;
   align-items: center;
@@ -183,23 +206,23 @@ body.vesk-app {
 }
 
 .crm-logo span {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
 }
 
 .crm-badge {
-  background: var(--vesk-orange);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  background: transparent;
+  color: var(--vesk-muted);
+  border: 1px solid var(--vesk-border-strong);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
 }
 
 .crm-search {
   flex: 1;
-  max-width: 280px;
+  max-width: 420px;
+  margin-left: 14px;
   position: relative;
 }
 
@@ -207,16 +230,16 @@ body.vesk-app {
   width: 100%;
   background: var(--vesk-surface2);
   border: 1px solid var(--vesk-border);
-  border-radius: 8px;
-  padding: 7px 12px 7px 32px;
+  border-radius: 10px;
+  padding: 9px 14px 9px 36px;
   color: var(--vesk-text);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   outline: none;
 }
 
 .crm-search input:focus {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 .crm-search input::placeholder {
@@ -229,7 +252,7 @@ body.vesk-app {
   top: 50%;
   transform: translateY(-50%);
   color: var(--vesk-sub);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .crm-topbar-actions {
@@ -243,14 +266,14 @@ body.vesk-app {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--vesk-orange);
+  background: var(--vesk-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-head);
   font-weight: 700;
-  font-size: 11px;
-  color: #fff;
+  font-size: 12.5px;
+  color: var(--vesk-on-accent);
   cursor: pointer;
   border: none;
 }
@@ -266,7 +289,7 @@ body.vesk-app {
   justify-content: center;
   cursor: pointer;
   color: var(--vesk-muted);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .crm-icon-btn:hover {
@@ -275,9 +298,9 @@ body.vesk-app {
 }
 
 .crm-icon-btn.active {
-  background: var(--vesk-orange-glow);
-  border-color: #e85d2440;
-  color: var(--vesk-orange);
+  background: var(--vesk-accent-soft);
+  border-color: color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
 }
 
 /* ---- Menu de preferências de notificações ---- */
@@ -316,11 +339,11 @@ body.vesk-app {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--vesk-orange);
-  color: #fff;
+  background: var(--vesk-accent);
+  color: var(--vesk-on-accent);
   font-family: var(--font-head);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -333,7 +356,7 @@ body.vesk-app {
 }
 
 .crm-settings-account-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--vesk-text);
   overflow: hidden;
@@ -342,7 +365,7 @@ body.vesk-app {
 }
 
 .crm-settings-account-email {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -353,14 +376,12 @@ body.vesk-app {
 .crm-settings-role {
   display: inline-block;
   margin-top: 4px;
-  font-size: 9px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
   padding: 2px 7px;
   border-radius: 999px;
-  background: var(--vesk-orange-glow);
-  color: var(--vesk-orange);
+  background: var(--vesk-accent-soft);
+  color: var(--vesk-accent);
 }
 
 .crm-settings-divider {
@@ -370,10 +391,8 @@ body.vesk-app {
 }
 
 .crm-settings-section-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
   color: var(--vesk-sub);
   padding: 6px 8px 4px;
 }
@@ -389,14 +408,14 @@ body.vesk-app {
   background: transparent;
   color: var(--vesk-text);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   text-align: left;
   transition: background 0.12s;
 }
 
 .crm-settings-item i {
-  font-size: 16px;
+  font-size: 17px;
   color: var(--vesk-muted);
   flex-shrink: 0;
 }
@@ -439,14 +458,14 @@ body.vesk-app {
   background: transparent;
   color: var(--vesk-muted);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
 }
 
 .crm-theme-opt i {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .crm-theme-opt:hover {
@@ -455,7 +474,7 @@ body.vesk-app {
 
 .crm-theme-opt.active {
   background: var(--vesk-surface);
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
@@ -474,7 +493,7 @@ body.vesk-app {
 
 .crm-notif-title {
   font-family: var(--font-head);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--vesk-text);
   margin-bottom: 8px;
@@ -493,7 +512,7 @@ body.vesk-app {
 }
 
 .crm-notif-row-label {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--vesk-text);
   display: flex;
@@ -503,11 +522,11 @@ body.vesk-app {
 
 .crm-notif-row-label i {
   color: var(--vesk-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .crm-notif-row-desc {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   margin-top: 2px;
 }
@@ -531,7 +550,7 @@ body.vesk-app {
 }
 
 .crm-notif-hint {
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.4;
   color: var(--vesk-muted);
   background: var(--vesk-surface2);
@@ -543,7 +562,7 @@ body.vesk-app {
 }
 
 .crm-notif-hint i {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   flex-shrink: 0;
   margin-top: 1px;
 }
@@ -574,13 +593,13 @@ body.vesk-app {
 }
 
 .crm-switch.on {
-  background: var(--vesk-orange-glow);
-  border-color: var(--vesk-orange);
+  background: var(--vesk-accent-soft);
+  border-color: var(--vesk-accent);
 }
 
 .crm-switch.on .crm-switch-knob {
   transform: translateX(16px);
-  background: var(--vesk-orange);
+  background: var(--vesk-accent);
 }
 
 .crm-switch:disabled {
@@ -596,117 +615,187 @@ body.vesk-app {
 }
 
 .crm-sidebar {
-  width: 64px;
+  width: 88px;
   background: var(--vesk-surface);
   border-right: 1px solid var(--vesk-border);
   display: flex;
   flex-direction: column;
-  padding: 16px 10px;
+  padding: 14px 8px 12px;
   flex-shrink: 0;
-  overflow: hidden;
   position: relative;
-  z-index: 10;
-  transition: width 0.18s ease, box-shadow 0.18s ease;
-}
-
-.crm-sidebar:hover,
-.crm-sidebar:focus-within {
-  width: 200px;
+  z-index: 30;
 }
 
 .crm-nav-section {
-  margin-bottom: 20px;
-}
-
-.crm-nav-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--vesk-sub);
-  padding: 0 8px;
-  margin-bottom: 6px;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.12s ease;
-}
-
-.crm-sidebar:hover .crm-nav-label,
-.crm-sidebar:focus-within .crm-nav-label {
-  opacity: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .crm-nav-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  gap: 5px;
+  padding: 8px 4px 7px;
+  border-radius: 12px;
   cursor: pointer;
   color: var(--vesk-muted);
-  font-size: 13px;
-  font-weight: 400;
-  margin-bottom: 2px;
-  transition: all 0.15s;
-  border: 1px solid transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.15;
+  border: none;
   background: none;
   width: 100%;
-  text-align: left;
+  text-align: center;
   font-family: var(--font-body);
   text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.crm-nav-icon {
+  position: relative;
+  width: 44px;
+  height: 32px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.crm-nav-icon i {
+  font-size: 21px;
 }
 
 .crm-nav-text {
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.12s ease;
-}
-
-.crm-sidebar:hover .crm-nav-text,
-.crm-sidebar:focus-within .crm-nav-text {
-  opacity: 1;
 }
 
 .crm-nav-item:hover {
-  background: var(--vesk-surface2);
   color: var(--vesk-text);
 }
 
-.crm-nav-item:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.crm-nav-item:hover .crm-nav-icon {
+  background: var(--vesk-surface2);
 }
 
-.crm-nav-item:disabled:hover {
-  background: none;
-  color: var(--vesk-muted);
+.crm-nav-item:focus-visible {
+  outline: 2px solid var(--vesk-accent);
+  outline-offset: -2px;
 }
 
 .crm-nav-item.active {
-  background: var(--vesk-orange-glow);
-  color: var(--vesk-orange);
-  border-color: #e85d2428;
+  color: var(--vesk-text);
+  font-weight: 600;
 }
 
-.crm-nav-item i {
-  font-size: 15px;
-  flex-shrink: 0;
+.crm-nav-item.active .crm-nav-icon {
+  background: var(--vesk-accent-soft);
+  color: var(--vesk-accent);
 }
 
-.crm-nav-item .nav-count {
-  margin-left: auto;
-  background: var(--vesk-orange);
-  color: #fff;
-  font-size: 9px;
+.nav-count {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--vesk-surface3);
+  color: var(--vesk-text);
+  font-size: 11px;
   font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 10px;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--vesk-surface);
+}
+
+.nav-count.urgent {
+  background: var(--vesk-ember);
+  color: #fff;
 }
 
 .crm-sidebar-bottom {
   margin-top: auto;
   border-top: 1px solid var(--vesk-border);
-  padding-top: 12px;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.crm-more {
+  position: relative;
+}
+
+.crm-more-panel {
+  position: absolute;
+  left: calc(100% + 12px);
+  bottom: -8px;
+  width: 248px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  background: var(--vesk-surface);
+  border: 1px solid var(--vesk-border-strong);
+  border-radius: 14px;
+  box-shadow: var(--vesk-shadow);
+  padding: 8px;
+  z-index: 60;
+}
+
+.crm-more-group + .crm-more-group {
+  border-top: 1px solid var(--vesk-border);
+  margin-top: 6px;
+  padding-top: 6px;
+}
+
+.crm-more-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vesk-sub);
+  padding: 6px 10px 4px;
+}
+
+.crm-more-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  color: var(--vesk-text);
+  font-size: 14.5px;
+  text-decoration: none;
+}
+
+.crm-more-item .crm-nav-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--vesk-muted);
+}
+
+.crm-more-item .crm-nav-icon i {
+  font-size: 18px;
+}
+
+.crm-more-item .nav-count {
+  top: -4px;
+  right: -6px;
+}
+
+.crm-more-item:hover {
+  background: var(--vesk-surface2);
+}
+
+.crm-more-item.active {
+  background: var(--vesk-accent-soft);
+  font-weight: 600;
+}
+
+.crm-more-item.active .crm-nav-icon {
+  color: var(--vesk-accent);
 }
 
 .crm-main {
@@ -728,13 +817,13 @@ body.vesk-app {
 
 .crm-page-title {
   font-family: var(--font-head);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--vesk-text);
 }
 
 .crm-page-title span {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
 }
 
 .crm-page-actions {
@@ -744,13 +833,13 @@ body.vesk-app {
 }
 
 .crm-btn-primary {
-  background: var(--vesk-orange);
-  color: #fff;
+  background: var(--vesk-accent);
+  color: var(--vesk-on-accent);
   border: none;
   border-radius: 8px;
   padding: 8px 14px;
   font-family: var(--font-head);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -760,7 +849,7 @@ body.vesk-app {
 }
 
 .crm-btn-primary:hover {
-  background: var(--vesk-orange-dim);
+  background: var(--vesk-accent-strong);
 }
 
 .crm-btn-primary:disabled {
@@ -775,7 +864,7 @@ body.vesk-app {
   border-radius: 8px;
   padding: 8px 14px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -819,14 +908,12 @@ body.vesk-app {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--vesk-orange);
+  background: var(--vesk-accent);
 }
 
 .crm-metric-label {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
   font-weight: 500;
   margin-bottom: 6px;
 }
@@ -840,7 +927,7 @@ body.vesk-app {
 }
 
 .crm-metric-delta {
-  font-size: 11px;
+  font-size: 12.5px;
   margin-top: 6px;
   display: flex;
   align-items: center;
@@ -848,7 +935,7 @@ body.vesk-app {
 }
 
 .crm-metric-delta.up {
-  color: #4caf82;
+  color: var(--vesk-accent);
 }
 
 .crm-metric-delta.down {
@@ -859,8 +946,8 @@ body.vesk-app {
   position: absolute;
   top: 14px;
   right: 14px;
-  font-size: 18px;
-  color: var(--vesk-orange);
+  font-size: 20px;
+  color: var(--vesk-accent);
   opacity: 0.6;
 }
 
@@ -894,15 +981,15 @@ body.vesk-app {
 
 .crm-card-title {
   font-family: var(--font-head);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--vesk-text);
 }
 
 .crm-card-action {
   margin-left: auto;
-  font-size: 11px;
-  color: var(--vesk-orange);
+  font-size: 12.5px;
+  color: var(--vesk-accent);
   cursor: pointer;
   font-weight: 500;
   background: none;
@@ -923,7 +1010,7 @@ body.vesk-app {
 
 .dashboard-pipeline-select {
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12.5px;
   max-width: 160px;
   margin-right: 4px;
 }
@@ -941,10 +1028,8 @@ body.vesk-app {
 }
 
 .pipeline-col-head {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
   color: var(--vesk-muted);
   margin-bottom: 8px;
   display: flex;
@@ -975,7 +1060,7 @@ body.vesk-app {
 }
 
 .pipeline-deal:hover {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 .pipeline-deal-top {
@@ -987,7 +1072,7 @@ body.vesk-app {
 }
 
 .pipeline-deal-name {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--vesk-text);
   flex: 1;
@@ -1020,7 +1105,7 @@ body.vesk-app {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .pipeline-deal-action:hover {
@@ -1040,7 +1125,7 @@ body.vesk-app {
 }
 
 .pipeline-deal-co {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 
@@ -1055,14 +1140,14 @@ body.vesk-app {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   line-height: 1.35;
   word-break: break-word;
 }
 
 .pipeline-deal-meta-row i {
-  font-size: 12px;
+  font-size: 13px;
   flex-shrink: 0;
   opacity: 0.75;
 }
@@ -1075,14 +1160,14 @@ body.vesk-app {
 }
 
 .pipeline-deal-val {
-  font-size: 12px;
-  color: var(--vesk-orange);
+  font-size: 13px;
+  color: var(--vesk-accent);
   font-weight: 600;
   font-family: var(--font-head);
 }
 
 .pipeline-deal-prob {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-sub);
 }
 
@@ -1110,14 +1195,14 @@ body.vesk-app {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 14px;
   flex-shrink: 0;
   margin-top: 1px;
 }
 
 .activity-icon.call {
-  background: #e85d2418;
-  color: var(--vesk-orange);
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  color: var(--vesk-accent);
 }
 
 .activity-icon.email {
@@ -1127,7 +1212,7 @@ body.vesk-app {
 
 .activity-icon.deal {
   background: #1a3b2818;
-  color: #4caf82;
+  color: var(--vesk-accent);
 }
 
 .activity-icon.note {
@@ -1141,18 +1226,18 @@ body.vesk-app {
 }
 
 .activity-text {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-text);
   line-height: 1.4;
 }
 
 .activity-text strong {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   font-weight: 500;
 }
 
 .activity-time {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-sub);
   margin-top: 2px;
 }
@@ -1160,15 +1245,13 @@ body.vesk-app {
 .crm-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .crm-table th {
   text-align: left;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
   color: var(--vesk-sub);
   padding: 0 10px 10px;
   border-bottom: 1px solid var(--vesk-border);
@@ -1203,7 +1286,7 @@ body.vesk-app {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -1216,7 +1299,7 @@ body.vesk-app {
 }
 
 .contact-name-cell__email {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1234,7 +1317,7 @@ body.vesk-app {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -1245,13 +1328,13 @@ body.vesk-app {
   gap: 4px;
   padding: 3px 8px;
   border-radius: 20px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .status-pill.hot {
-  background: #e85d2418;
-  color: var(--vesk-orange);
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  color: var(--vesk-accent);
 }
 
 .status-pill.warm {
@@ -1265,8 +1348,8 @@ body.vesk-app {
 }
 
 .status-pill.won {
-  background: #4caf8218;
-  color: #4caf82;
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  color: var(--vesk-accent);
 }
 
 .stage-bar {
@@ -1279,7 +1362,7 @@ body.vesk-app {
 
 .stage-fill {
   height: 100%;
-  background: var(--vesk-orange);
+  background: var(--vesk-accent);
   border-radius: 2px;
 }
 
@@ -1292,7 +1375,7 @@ body.vesk-app {
 
 .crm-tab {
   padding: 8px 14px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--vesk-muted);
   cursor: pointer;
@@ -1307,8 +1390,8 @@ body.vesk-app {
 }
 
 .crm-tab.active {
-  color: var(--vesk-orange);
-  border-bottom-color: var(--vesk-orange);
+  color: var(--vesk-accent);
+  border-bottom-color: var(--vesk-accent);
 }
 
 .crm-tab:hover:not(.active) {
@@ -1316,7 +1399,7 @@ body.vesk-app {
 }
 
 .pipeline-badge {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   background: var(--vesk-surface2);
   border: 1px solid var(--vesk-border);
@@ -1339,12 +1422,12 @@ body.vesk-app {
   padding: 8px 12px 8px 32px;
   color: var(--vesk-text);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   outline: none;
 }
 
 .crm-inline-search input:focus {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 .crm-inline-search input::placeholder {
@@ -1357,7 +1440,7 @@ body.vesk-app {
   top: 50%;
   transform: translateY(-50%);
   color: var(--vesk-sub);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .pill-stage {
@@ -1365,7 +1448,7 @@ body.vesk-app {
   align-items: center;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--vesk-text);
   background: var(--vesk-surface2);
@@ -1378,16 +1461,14 @@ body.vesk-app {
   align-items: center;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 11.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: #fff;
-  background: var(--vesk-orange);
+  color: var(--vesk-on-accent);
+  background: var(--vesk-accent);
 }
 
 .contact-av.attention {
-  outline: 2px solid #e85d2440;
+  outline: 2px solid color-mix(in srgb, var(--vesk-accent) 25%, transparent);
   outline-offset: 2px;
 }
 
@@ -1400,7 +1481,7 @@ body.vesk-app {
   background: var(--vesk-surface2);
   border: 1px solid var(--vesk-border);
   color: var(--vesk-muted);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
@@ -1409,14 +1490,14 @@ body.vesk-app {
   align-items: center;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .pill-priority.high {
-  background: #e0525218;
-  border: 1px solid #e0525240;
+  background: color-mix(in srgb, var(--vesk-danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-danger) 30%, transparent);
   color: #e05252;
 }
 
@@ -1427,9 +1508,9 @@ body.vesk-app {
 }
 
 .pill-priority.low {
-  background: #4caf8218;
-  border: 1px solid #4caf8240;
-  color: #4caf82;
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
 }
 
 .kanban-board {
@@ -1460,10 +1541,8 @@ body.vesk-app {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
   color: var(--vesk-muted);
   margin-bottom: 10px;
 }
@@ -1475,7 +1554,7 @@ body.vesk-app {
   border-radius: 999px;
   padding: 2px 8px;
   color: var(--vesk-sub);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .kanban-col-body {
@@ -1491,12 +1570,12 @@ body.vesk-app {
   border-radius: 10px;
   border: 1px dashed var(--vesk-border);
   color: var(--vesk-sub);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .kanban-card.dragging {
   opacity: 0.6;
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 /* Segmented control */
@@ -1515,7 +1594,7 @@ body.vesk-app {
   background: transparent;
   color: var(--vesk-muted);
   padding: 7px 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   border-radius: 8px;
   cursor: pointer;
@@ -1527,8 +1606,8 @@ body.vesk-app {
 }
 
 .segmented-btn.active {
-  background: var(--vesk-orange-glow);
-  color: var(--vesk-orange);
+  background: var(--vesk-accent-soft);
+  color: var(--vesk-accent);
 }
 
 /* Agenda */
@@ -1566,7 +1645,7 @@ body.vesk-app {
 }
 
 .agenda-dow {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.9px;
   text-transform: uppercase;
@@ -1577,7 +1656,7 @@ body.vesk-app {
   font-family: var(--font-head);
   font-weight: 800;
   color: var(--vesk-text);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .agenda-chip {
@@ -1585,10 +1664,10 @@ body.vesk-app {
   width: 100%;
   padding: 6px 8px;
   border-radius: 10px;
-  background: #e85d2412;
-  border: 1px solid #e85d2428;
+  background: color-mix(in srgb, var(--vesk-accent) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 16%, transparent);
   color: var(--vesk-text);
-  font-size: 11px;
+  font-size: 12.5px;
   margin-bottom: 6px;
 }
 
@@ -1612,19 +1691,19 @@ body.vesk-app {
   width: 30px;
   height: 30px;
   border-radius: 10px;
-  background: #e85d2418;
-  border: 1px solid #e85d2428;
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 16%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   flex-shrink: 0;
 }
 
 .agenda-ico.done {
-  background: #4caf8218;
-  border-color: #4caf8240;
-  color: #4caf82;
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
 }
 
 .agenda-body {
@@ -1633,7 +1712,7 @@ body.vesk-app {
 }
 
 .agenda-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--vesk-text);
   display: flex;
@@ -1644,7 +1723,7 @@ body.vesk-app {
 
 .agenda-sub {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 
@@ -1687,8 +1766,8 @@ body.vesk-app {
 }
 
 .inbox-item.unread {
-  border-color: #e85d2435;
-  background: #e85d2408;
+  border-color: color-mix(in srgb, var(--vesk-accent) 21%, transparent);
+  background: color-mix(in srgb, var(--vesk-accent) 3%, transparent);
 }
 
 .inbox-item-main {
@@ -1714,7 +1793,7 @@ body.vesk-app {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 16px;
   transition: color 0.15s, background 0.15s;
 }
 
@@ -1732,12 +1811,12 @@ body.vesk-app {
 }
 
 .inbox-item:hover {
-  border-color: #e85d2428;
+  border-color: color-mix(in srgb, var(--vesk-accent) 16%, transparent);
 }
 
 .inbox-item.active {
-  border-color: var(--vesk-orange);
-  box-shadow: 0 0 0 2px #e85d2418;
+  border-color: var(--vesk-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vesk-accent) 9%, transparent);
 }
 
 .inbox-item.unread .inbox-from,
@@ -1754,7 +1833,7 @@ body.vesk-app {
 }
 
 .inbox-from {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--vesk-text);
   overflow: hidden;
@@ -1764,21 +1843,21 @@ body.vesk-app {
 }
 
 .inbox-when {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-sub);
   flex-shrink: 0;
 }
 
 .inbox-subject {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
 }
 
 .inbox-preview {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   line-height: 1.35;
 }
@@ -1800,14 +1879,14 @@ body.vesk-app {
 
 .email-subject {
   font-family: var(--font-head);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   color: var(--vesk-text);
   margin-bottom: 6px;
 }
 
 .email-line {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   margin-top: 3px;
 }
@@ -1815,14 +1894,12 @@ body.vesk-app {
 .email-k {
   color: var(--vesk-sub);
   font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .email-body {
   padding: 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-text);
   line-height: 1.55;
 }
@@ -1899,18 +1976,18 @@ body.vesk-app {
 
 .wa-list-icon-btn:hover {
   color: var(--vesk-text);
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 .wa-list-icon-btn--primary {
-  color: #25d366;
-  border-color: #25d36640;
-  background: #25d36612;
+  color: var(--vesk-accent);
+  border-color: color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  background: color-mix(in srgb, var(--vesk-accent) 7%, transparent);
 }
 
 .wa-list-icon-btn--primary:hover {
-  color: #25d366;
-  background: #25d36622;
+  color: var(--vesk-accent);
+  background: color-mix(in srgb, var(--vesk-accent) 13%, transparent);
 }
 
 .wa-bulk-form {
@@ -1922,7 +1999,7 @@ body.vesk-app {
 .wa-bulk-count {
   font-weight: 500;
   color: var(--vesk-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* Seletor de grupo de disparo */
@@ -1971,13 +2048,13 @@ body.vesk-app {
 }
 
 .wa-group-row-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--vesk-text);
 }
 
 .wa-group-row-count {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   margin-top: 2px;
 }
@@ -1999,7 +2076,7 @@ body.vesk-app {
   padding: 8px 12px;
   cursor: pointer;
   border-bottom: 1px solid var(--vesk-border);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .wa-group-contact:last-child {
@@ -2011,11 +2088,11 @@ body.vesk-app {
 }
 
 .wa-group-contact.selected {
-  background: var(--vesk-orange-glow);
+  background: var(--vesk-accent-soft);
 }
 
 .wa-group-contact input {
-  accent-color: var(--vesk-orange);
+  accent-color: var(--vesk-accent);
   flex-shrink: 0;
 }
 
@@ -2029,7 +2106,7 @@ body.vesk-app {
 }
 
 .wa-group-contact-phone {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   flex-shrink: 0;
 }
@@ -2037,17 +2114,17 @@ body.vesk-app {
 .wa-group-empty {
   padding: 20px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vesk-muted);
 }
 
 .wa-bulk-result {
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid #25d36640;
-  background: #25d36612;
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  background: color-mix(in srgb, var(--vesk-accent) 7%, transparent);
   color: var(--vesk-text);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .wa-bulk-result.has-errors {
@@ -2058,7 +2135,7 @@ body.vesk-app {
 .wa-bulk-result ul {
   margin: 8px 0 0;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
 }
 
@@ -2093,7 +2170,7 @@ body.vesk-app {
 }
 
 .wa-contact-picker-item:hover:not(:disabled) {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
   background: var(--vesk-bg);
 }
 
@@ -2108,12 +2185,12 @@ body.vesk-app {
 }
 
 .wa-contact-picker-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .wa-contact-picker-meta {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   margin-top: 2px;
   white-space: nowrap;
@@ -2123,7 +2200,7 @@ body.vesk-app {
 
 .wa-contact-picker-item .ti-chevron-right {
   color: var(--vesk-muted);
-  font-size: 16px;
+  font-size: 17px;
   flex-shrink: 0;
 }
 
@@ -2158,7 +2235,7 @@ body.vesk-app {
 }
 
 .wa-new-attendance-phone:focus-within {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 .wa-new-attendance-phone .wa-phone-dial-select {
@@ -2169,7 +2246,7 @@ body.vesk-app {
   background-color: var(--vesk-bg);
   padding: 10px 22px 10px 10px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-text);
   cursor: pointer;
   outline: none;
@@ -2195,7 +2272,7 @@ body.vesk-app {
   flex: 1;
   min-width: 0;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-text);
 }
 
@@ -2207,7 +2284,7 @@ body.vesk-app {
 
 .wa-new-attendance-hint {
   margin: 8px 0 0;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.45;
   color: var(--vesk-muted);
 }
@@ -2232,7 +2309,7 @@ body.vesk-app {
   border-radius: 8px;
   background: transparent;
   color: var(--vesk-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -2244,7 +2321,7 @@ body.vesk-app {
 
 .wa-msg-mode-btn.active {
   background: var(--vesk-surface2);
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
@@ -2261,10 +2338,8 @@ body.vesk-app {
 }
 
 .wa-new-attendance-preview-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--vesk-muted);
 }
 
@@ -2272,13 +2347,13 @@ body.vesk-app {
   max-width: 92%;
   padding: 10px 12px;
   border-radius: 12px 12px 12px 4px;
-  background: rgba(255, 122, 0, 0.1);
-  border: 1px solid rgba(255, 122, 0, 0.22);
+  background: color-mix(in srgb, var(--vesk-accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 22%, transparent);
 }
 
 .wa-new-attendance-preview-bubble p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--vesk-text);
   white-space: pre-wrap;
@@ -2297,12 +2372,12 @@ body.vesk-app {
 
 .wa-new-attendance-state p {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .wa-new-attendance-state a {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   text-decoration: none;
 }
 
@@ -2363,17 +2438,15 @@ body.vesk-app {
 
 .wa-template-preview-label {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--vesk-muted);
   margin-bottom: 6px;
 }
 
 .wa-template-preview p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--vesk-text);
   white-space: pre-wrap;
@@ -2406,11 +2479,11 @@ body.vesk-app {
 
 /* Tipografia da lista de conversas WhatsApp — nome maior, no padrão do app oficial */
 .wa-conv-item .inbox-from {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .wa-conv-item .inbox-when {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .wa-conv-preview {
@@ -2424,7 +2497,7 @@ body.vesk-app {
 .wa-conv-preview .inbox-preview {
   min-width: 0;
   margin-top: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2432,7 +2505,7 @@ body.vesk-app {
 
 /* Estado não lida: nome em negrito, horário e prévia ganham destaque — igual ao WhatsApp */
 .wa-conv-item.unread .inbox-when {
-  color: #25d366;
+  color: var(--vesk-accent);
   font-weight: 700;
 }
 
@@ -2455,14 +2528,14 @@ body.vesk-app {
   max-width: 120px;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 9.5px;
+  font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  background: #25d36618;
-  border: 1px solid #25d36640;
-  color: #25d366;
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
   position: absolute;
   right: 10px;
 }
@@ -2471,9 +2544,9 @@ body.vesk-app {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #25d36628;
-  color: #25d366;
-  font-size: 13px;
+  background: color-mix(in srgb, var(--vesk-accent) 16%, transparent);
+  color: var(--vesk-accent);
+  font-size: 14px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -2484,7 +2557,7 @@ body.vesk-app {
 .wa-avatar.lg {
   width: 44px;
   height: 44px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .wa-unread {
@@ -2492,9 +2565,9 @@ body.vesk-app {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #25d366;
-  color: #0e0e0f;
-  font-size: 10px;
+  background: var(--vesk-accent);
+  color: var(--vesk-on-accent);
+  font-size: 12px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -2521,13 +2594,13 @@ body.vesk-app {
 }
 
 .wa-chat-name {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .wa-chat-phone,
 .wa-chat-meta {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   margin-top: 2px;
 }
@@ -2554,7 +2627,7 @@ body.vesk-app {
 
 .wa-finish-btn {
   padding: 6px 12px !important;
-  font-size: 11px !important;
+  font-size: 12.5px !important;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2562,13 +2635,13 @@ body.vesk-app {
 }
 
 .wa-finish-btn.reopened {
-  border-color: #25d36660;
-  color: #25d366;
+  border-color: color-mix(in srgb, var(--vesk-accent) 38%, transparent);
+  color: var(--vesk-accent);
 }
 
 .wa-attendance-badge {
   margin-left: 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
@@ -2584,7 +2657,7 @@ body.vesk-app {
 }
 
 .wa-day-separator span {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   background: var(--vesk-surface2);
   border: 1px solid var(--vesk-border);
@@ -2601,12 +2674,12 @@ body.vesk-app {
 }
 
 .wa-bubble-meta time {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-sub);
 }
 
 .wa-bubble.out .wa-bubble-meta time {
-  color: #25d36699;
+  color: color-mix(in srgb, var(--vesk-accent) 60%, transparent);
 }
 
 .wa-msg-checks {
@@ -2615,7 +2688,7 @@ body.vesk-app {
   position: relative;
   width: 16px;
   height: 12px;
-  color: #25d36699;
+  color: color-mix(in srgb, var(--vesk-accent) 60%, transparent);
   flex-shrink: 0;
 }
 
@@ -2624,7 +2697,7 @@ body.vesk-app {
 }
 
 .wa-msg-checks .ti-check {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1;
 }
 
@@ -2639,13 +2712,13 @@ body.vesk-app {
   height: auto;
   gap: 4px;
   color: #f87171;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: help;
 }
 
 .wa-msg-checks--failed i {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .wa-bubble--failed {
@@ -2659,7 +2732,7 @@ body.vesk-app {
   justify-content: center;
   gap: 8px;
   padding: 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
   border-top: 1px solid var(--vesk-border);
   background: var(--vesk-surface2);
@@ -2671,7 +2744,7 @@ body.vesk-app {
   justify-content: center;
   gap: 8px;
   padding: 14px 16px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
   border-top: 1px solid var(--vesk-border);
   background: var(--vesk-surface2);
@@ -2690,13 +2763,13 @@ body.vesk-app {
 .wa-window-banner i {
   flex-shrink: 0;
   margin-top: 2px;
-  font-size: 20px;
+  font-size: 22px;
   color: #f87171;
 }
 
 .wa-window-banner strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #fca5a5;
   margin-bottom: 4px;
@@ -2704,7 +2777,7 @@ body.vesk-app {
 
 .wa-window-banner p {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: #fecaca;
 }
@@ -2718,18 +2791,18 @@ body.vesk-app {
 }
 
 .wa-window-banner--hint i {
-  font-size: 16px;
+  font-size: 17px;
   color: #ef9f27;
 }
 
 .wa-window-banner--hint strong {
-  font-size: 12px;
+  font-size: 13px;
   color: #f5c065;
   margin-bottom: 2px;
 }
 
 .wa-window-banner--hint p {
-  font-size: 11.5px;
+  font-size: 13px;
   color: #e8c896;
 }
 
@@ -2743,13 +2816,13 @@ body.vesk-app {
   border-bottom: 1px solid rgba(224, 82, 82, 0.4);
   background: linear-gradient(180deg, rgba(224, 82, 82, 0.18) 0%, rgba(224, 82, 82, 0.08) 100%);
   color: #fca5a5;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
 .wa-send-error i:first-child {
   flex-shrink: 0;
-  font-size: 17px;
+  font-size: 18px;
   color: #f87171;
 }
 
@@ -2770,7 +2843,7 @@ body.vesk-app {
   background: transparent;
   color: #fca5a5;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .wa-send-error-close:hover {
@@ -2786,8 +2859,8 @@ body.vesk-app {
   flex-direction: column;
   gap: 6px;
   background:
-    radial-gradient(circle at 20% 20%, #25d36608 0%, transparent 40%),
-    var(--vesk-bg, #0e0e0f);
+    radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--vesk-accent) 3%, transparent) 0%, transparent 40%),
+    var(--vesk-bg);
 }
 
 .wa-bubble-wrap {
@@ -2806,7 +2879,7 @@ body.vesk-app {
   max-width: min(75%, 420px);
   padding: 8px 10px 6px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   position: relative;
 }
@@ -2821,7 +2894,7 @@ body.vesk-app {
   right: 8px;
   padding: 1px 6px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.3;
   background: var(--vesk-surface, #1c1c1e);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -2840,8 +2913,8 @@ body.vesk-app {
 }
 
 .wa-bubble.out {
-  background: #25d36622;
-  border: 1px solid #25d36640;
+  background: color-mix(in srgb, var(--vesk-accent) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 25%, transparent);
   border-bottom-right-radius: 2px;
 }
 
@@ -2885,14 +2958,14 @@ body.vesk-app {
   border-radius: 8px;
   background: transparent;
   color: var(--vesk-text);
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
 .wa-attach-menu button:hover {
   background: var(--vesk-surface2);
-  color: #25d366;
+  color: var(--vesk-accent);
 }
 
 .wa-record-btn--active {
@@ -2915,7 +2988,7 @@ body.vesk-app {
 
 .wa-media-block p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   white-space: pre-wrap;
   word-break: break-word;
@@ -2947,7 +3020,7 @@ body.vesk-app {
   align-items: center;
   gap: 6px;
   align-self: flex-start;
-  font-size: 12px;
+  font-size: 13px;
   color: inherit;
   opacity: 0.85;
   text-decoration: none;
@@ -2975,9 +3048,9 @@ body.vesk-app {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #25d36628;
-  color: #25d366;
-  font-size: 13px;
+  background: color-mix(in srgb, var(--vesk-accent) 16%, transparent);
+  color: var(--vesk-accent);
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -2992,8 +3065,8 @@ body.vesk-app {
   align-items: center;
   justify-content: center;
   background: var(--vesk-surface);
-  color: #25d366;
-  font-size: 12px;
+  color: var(--vesk-accent);
+  font-size: 13px;
 }
 
 .wa-audio-rate {
@@ -3018,13 +3091,13 @@ body.vesk-app {
   border: none;
   background: transparent;
   color: var(--vesk-text);
-  font-size: 22px;
+  font-size: 24px;
   padding: 0;
   cursor: pointer;
 }
 
 .wa-audio-play:hover {
-  color: #25d366;
+  color: var(--vesk-accent);
 }
 
 .wa-audio-body {
@@ -3078,7 +3151,7 @@ body.vesk-app {
 }
 
 .wa-audio-time {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -3092,7 +3165,7 @@ body.vesk-app {
   background: #00000022;
   color: inherit;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
   max-width: 100%;
 }
 
@@ -3122,13 +3195,13 @@ body.vesk-app {
   background: var(--vesk-bg);
   color: var(--vesk-text);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 
 .wa-compose textarea:focus {
   outline: none;
-  border-color: #25d36660;
+  border-color: color-mix(in srgb, var(--vesk-accent) 38%, transparent);
 }
 
 .wa-send-btn {
@@ -3136,14 +3209,14 @@ body.vesk-app {
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: #25d366;
-  color: #0e0e0f;
+  background: var(--vesk-accent);
+  color: var(--vesk-on-accent);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .wa-send-btn:disabled {
@@ -3169,12 +3242,12 @@ body.vesk-app {
 
 .wa-empty i {
   font-size: 48px;
-  color: #25d36655;
+  color: color-mix(in srgb, var(--vesk-accent) 33%, transparent);
 }
 
 .wa-empty p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   max-width: 280px;
 }
 
@@ -3200,7 +3273,7 @@ body.vesk-app {
 }
 
 .chart-label {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3217,7 +3290,7 @@ body.vesk-app {
 
 .chart-bar {
   height: 100%;
-  background: var(--vesk-orange);
+  background: var(--vesk-accent);
   border-radius: 999px;
 }
 
@@ -3229,13 +3302,13 @@ body.vesk-app {
   position: absolute;
   top: -18px;
   right: 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-sub);
 }
 
 .chart-right {
   text-align: right;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-text);
   font-family: var(--font-head);
   font-weight: 700;
@@ -3247,16 +3320,16 @@ body.vesk-app {
   align-items: center;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   border: 1px solid transparent;
   white-space: nowrap;
 }
 
 .pill-status.ok {
-  background: #4caf8218;
-  border-color: #4caf8240;
-  color: #4caf82;
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
 }
 
 .pill-status.wait {
@@ -3310,13 +3383,13 @@ body.vesk-app {
 .modal-title {
   font-family: var(--font-head);
   font-weight: 800;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--vesk-text);
 }
 
 .modal-desc {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
 }
 
@@ -3377,10 +3450,8 @@ body.vesk-app {
 }
 
 .crm-field label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
   color: var(--vesk-sub);
 }
 
@@ -3394,7 +3465,7 @@ body.vesk-app {
   padding: 10px 12px;
   color: var(--vesk-text);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   outline: none;
 }
 
@@ -3406,7 +3477,7 @@ body.vesk-app {
 .crm-field input:focus,
 .crm-field select:focus,
 .crm-field textarea:focus {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 .crm-form-actions {
@@ -3424,7 +3495,7 @@ body.vesk-app {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-text);
   cursor: pointer;
 }
@@ -3442,7 +3513,7 @@ body.vesk-app {
   border-radius: 8px;
   padding: 6px 8px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3494,12 +3565,12 @@ body.vesk-app {
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: var(--vesk-orange-glow);
-  color: var(--vesk-orange);
+  background: var(--vesk-accent-soft);
+  color: var(--vesk-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .proposal-template-info {
@@ -3508,7 +3579,7 @@ body.vesk-app {
 }
 
 .proposal-template-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--vesk-text);
 }
@@ -3516,23 +3587,23 @@ body.vesk-app {
 .proposal-template-info input {
   width: 100%;
   background: var(--vesk-bg);
-  border: 1px solid var(--vesk-orange);
+  border: 1px solid var(--vesk-accent);
   border-radius: 6px;
   padding: 4px 8px;
   color: var(--vesk-text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   outline: none;
 }
 
 .proposal-template-desc {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--vesk-muted);
   margin-top: 2px;
 }
 
 .proposal-template-meta {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-sub);
   margin-top: 3px;
   overflow: hidden;
@@ -3550,7 +3621,7 @@ body.vesk-app {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   padding: 14px;
-  border: 1px solid var(--vesk-orange);
+  border: 1px solid var(--vesk-accent);
   border-radius: 10px;
   background: var(--vesk-surface2);
 }
@@ -3575,10 +3646,10 @@ body.vesk-app {
   gap: 6px;
   padding: 4px 6px 4px 10px;
   border-radius: 999px;
-  background: var(--vesk-orange-glow);
-  border: 1px solid #e85d2440;
-  color: var(--vesk-orange);
-  font-size: 12px;
+  background: var(--vesk-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -3593,11 +3664,11 @@ body.vesk-app {
   background: transparent;
   color: inherit;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .template-field-chip button:hover {
-  background: #e85d2430;
+  background: color-mix(in srgb, var(--vesk-accent) 19%, transparent);
 }
 
 .template-field-chip--static {
@@ -3620,12 +3691,12 @@ body.vesk-app {
   padding: 8px 10px;
   color: var(--vesk-text);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   outline: none;
 }
 
 .template-fields-add input:focus {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 /* Campos dinâmicos preenchidos ao criar/editar uma proposta com modelo */
@@ -3636,11 +3707,9 @@ body.vesk-app {
 }
 
 .proposal-field-values-title {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   margin-bottom: 10px;
 }
 
@@ -3695,12 +3764,12 @@ body.vesk-app {
 
 .crm-switch input:checked + .crm-switch-slider {
   background: #ef9f2725;
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 .crm-switch input:checked + .crm-switch-slider::before {
   transform: translateX(16px);
-  background: var(--vesk-orange);
+  background: var(--vesk-accent);
 }
 
 .crm-switch input:disabled + .crm-switch-slider {
@@ -3744,9 +3813,9 @@ body.vesk-app {
 }
 
 .pill-status.warn {
-  background: #e85d2418;
-  border-color: #e85d2440;
-  color: var(--vesk-orange);
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
 }
 
 .pill-status.wait {
@@ -3772,10 +3841,10 @@ body.vesk-app {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 15% 15%, #e85d2433 0%, transparent 45%),
-    radial-gradient(circle at 85% 85%, #e85d2422 0%, transparent 50%),
-    linear-gradient(160deg, #17110b 0%, #0f0b07 55%, #100a06 100%);
-  color: #f5f1ea;
+    radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--vesk-accent) 20%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--vesk-accent) 13%, transparent) 0%, transparent 50%),
+    linear-gradient(160deg, #1a2638 0%, #121a26 55%, #0e1520 100%);
+  color: #eaf0f7;
   padding: 56px 56px;
   display: flex;
   align-items: center;
@@ -3800,7 +3869,7 @@ body.vesk-app {
   width: 420px;
   height: 420px;
   border-radius: 50%;
-  background: radial-gradient(circle, #e85d2440 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--vesk-accent) 25%, transparent) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -3825,13 +3894,13 @@ body.vesk-app {
   gap: 8px;
   font-family: var(--font-head);
   font-weight: 800;
-  font-size: 17px;
+  font-size: 18px;
   color: #fff;
   margin-bottom: 40px;
 }
 
 .vesk-login-brand b {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   font-weight: 800;
 }
 
@@ -3851,13 +3920,13 @@ body.vesk-app {
 }
 
 .vesk-login-headline span {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
 }
 
 .vesk-login-tagline {
   font-size: 14.5px;
   line-height: 1.6;
-  color: #d8d2c8;
+  color: #c3cddc;
   margin: 0 0 36px;
   max-width: 400px;
 }
@@ -3886,8 +3955,8 @@ body.vesk-app {
 
 .vesk-login-features li > div > span {
   display: block;
-  font-size: 12px;
-  color: #a8a196;
+  font-size: 13px;
+  color: #a1aec4;
   margin-top: 2px;
   line-height: 1.4;
 }
@@ -3897,13 +3966,13 @@ body.vesk-app {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: #e85d2422;
-  border: 1px solid #e85d2440;
-  color: var(--vesk-orange);
+  background: color-mix(in srgb, var(--vesk-accent) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* ---- Lado do formulário (respeita o tema claro/escuro) ---- */
@@ -3941,7 +4010,7 @@ body.vesk-app {
 }
 
 .vesk-login-sub {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vesk-muted);
   margin: 0;
 }
@@ -3952,10 +4021,8 @@ body.vesk-app {
 
 .vesk-field label {
   display: block;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
   color: var(--vesk-muted);
   margin-bottom: 6px;
 }
@@ -3968,13 +4035,13 @@ body.vesk-app {
   padding: 11px 12px;
   color: var(--vesk-text);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
   transition: border-color 0.15s;
 }
 
 .vesk-field input:focus {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 .vesk-field input::placeholder {
@@ -3983,11 +4050,11 @@ body.vesk-app {
 
 .vesk-login-error {
   padding: 10px 12px;
-  background: #e0525218;
-  border: 1px solid #e0525240;
+  background: color-mix(in srgb, var(--vesk-danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-danger) 30%, transparent);
   border-radius: 8px;
   color: #e05252;
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
   margin-bottom: 16px;
 }
@@ -3997,8 +4064,8 @@ body.vesk-app {
   justify-content: center;
   padding: 12px 14px;
   margin-top: 8px;
-  font-size: 13px;
-  box-shadow: 0 8px 24px -8px #e85d2470;
+  font-size: 14px;
+  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--vesk-accent) 44%, transparent);
 }
 
 .vesk-login-trust {
@@ -4007,12 +4074,12 @@ body.vesk-app {
   justify-content: center;
   gap: 6px;
   margin-top: 22px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-sub);
 }
 
 .vesk-login-trust i {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .vesk-spinner {
@@ -4123,18 +4190,18 @@ body.vesk-app {
 }
 
 .integration-brand.whatsapp {
-  background: #25d36622;
-  color: #25d366;
+  background: color-mix(in srgb, var(--vesk-accent) 13%, transparent);
+  color: var(--vesk-accent);
 }
 
 .integration-brand.form-track {
-  background: #e85d2422;
-  color: var(--vesk-orange);
+  background: color-mix(in srgb, var(--vesk-accent) 13%, transparent);
+  color: var(--vesk-accent);
 }
 
 .form-track-selector {
   display: block;
-  font-size: 11px;
+  font-size: 12.5px;
   padding: 8px 10px;
   background: var(--vesk-surface2);
   border: 1px solid var(--vesk-border);
@@ -4144,10 +4211,8 @@ body.vesk-app {
 
 .form-section-label {
   grid-column: 1 / -1;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
   color: var(--vesk-sub);
   margin-top: 4px;
 }
@@ -4161,7 +4226,7 @@ body.vesk-app {
 
 .form-preset-chip {
   padding: 5px 10px;
-  font-size: 11px;
+  font-size: 12.5px;
   border-radius: 999px;
   border: 1px solid var(--vesk-border);
   background: var(--vesk-surface2);
@@ -4172,8 +4237,8 @@ body.vesk-app {
 
 .form-preset-chip:hover,
 .form-preset-chip.active {
-  border-color: var(--vesk-orange);
-  color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
+  color: var(--vesk-accent);
 }
 
 .form-field-map {
@@ -4184,7 +4249,7 @@ body.vesk-app {
 }
 
 .form-field-map-intro {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
   line-height: 1.5;
   margin: 0;
@@ -4221,18 +4286,18 @@ body.vesk-app {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #e85d2418;
-  color: var(--vesk-orange);
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  color: var(--vesk-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 17px;
   flex-shrink: 0;
 }
 
 .form-field-crm strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--vesk-text);
 }
@@ -4240,17 +4305,15 @@ body.vesk-app {
 .form-field-req {
   display: inline-block;
   margin-left: 6px;
-  font-size: 9px;
+  font-size: 11.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   vertical-align: middle;
 }
 
 .form-field-hint {
   display: block;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   margin-top: 2px;
 }
@@ -4259,7 +4322,7 @@ body.vesk-app {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   cursor: pointer;
   white-space: nowrap;
@@ -4282,7 +4345,7 @@ body.vesk-app {
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  font-size: 10px;
+  font-size: 12px;
   border-radius: 999px;
   background: var(--vesk-surface2);
   border: 1px solid var(--vesk-border);
@@ -4290,19 +4353,19 @@ body.vesk-app {
 }
 
 .form-track-field-chip i {
-  font-size: 11px;
-  color: #4caf82;
+  font-size: 12.5px;
+  color: var(--vesk-accent);
 }
 
 .integration-panel-title {
   margin: 0 0 4px;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
 }
 
 .integration-panel-desc {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
   max-width: 520px;
   line-height: 1.5;
@@ -4317,7 +4380,7 @@ body.vesk-app {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   padding: 10px 12px;
   background: var(--vesk-surface2, rgba(255, 255, 255, 0.03));
@@ -4326,7 +4389,7 @@ body.vesk-app {
 }
 
 .integration-hint i {
-  font-size: 14px;
+  font-size: 15px;
   margin-top: 1px;
   flex-shrink: 0;
 }
@@ -4369,20 +4432,20 @@ body.vesk-app {
   border-radius: 10px;
   background: var(--vesk-surface2);
   color: var(--vesk-muted);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 
 .wa-provider-btn:hover:not(:disabled) {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
   color: var(--vesk-text);
 }
 
 .wa-provider-btn.active {
-  border-color: var(--vesk-orange);
-  background: #e85d2415;
-  color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
+  background: color-mix(in srgb, var(--vesk-accent) 8%, transparent);
+  color: var(--vesk-accent);
 }
 
 .wa-provider-btn:disabled {
@@ -4394,8 +4457,8 @@ body.vesk-app {
   background: none;
   border: none;
   padding: 0;
-  color: var(--vesk-orange);
-  font-size: 12px;
+  color: var(--vesk-accent);
+  font-size: 13px;
   cursor: pointer;
   text-decoration: underline;
 }
@@ -4405,7 +4468,7 @@ body.vesk-app {
 }
 
 .integration-hint code {
-  font-size: 10px;
+  font-size: 12px;
   background: var(--vesk-bg);
   padding: 1px 4px;
   border-radius: 4px;
@@ -4430,20 +4493,20 @@ body.vesk-app {
 }
 
 .integration-feature i {
-  font-size: 18px;
-  color: var(--vesk-orange);
+  font-size: 20px;
+  color: var(--vesk-accent);
   margin-top: 2px;
 }
 
 .integration-feature strong {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   margin-bottom: 2px;
 }
 
 .integration-feature span {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 
@@ -4495,7 +4558,7 @@ body.vesk-app {
 
 .wa-templates-empty p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .wa-template-row {
@@ -4539,18 +4602,18 @@ body.vesk-app {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(255, 122, 0, 0.12);
-  color: var(--vesk-orange);
+  background: color-mix(in srgb, var(--vesk-accent) 12%, transparent);
+  color: var(--vesk-accent);
   flex-shrink: 0;
 }
 
 .wa-template-row-icon i {
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .wa-template-row-name {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--vesk-text);
   word-break: break-word;
@@ -4559,7 +4622,7 @@ body.vesk-app {
 .wa-template-row-id {
   display: block;
   margin-top: 2px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -4578,7 +4641,7 @@ body.vesk-app {
   align-items: center;
   padding: 3px 8px;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--vesk-sub);
@@ -4591,7 +4654,7 @@ body.vesk-app {
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   border: 1px solid transparent;
@@ -4628,16 +4691,14 @@ body.vesk-app {
 .wa-template-row-body-label {
   display: block;
   margin-bottom: 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--vesk-muted);
 }
 
 .wa-template-row-body p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--vesk-sub);
   white-space: pre-wrap;
@@ -4651,7 +4712,7 @@ body.vesk-app {
   margin: 0 14px 14px;
   padding: 10px 12px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
   color: #fca5a5;
   background: rgba(224, 82, 82, 0.1);
@@ -4661,20 +4722,20 @@ body.vesk-app {
 .wa-template-row-reject i {
   flex-shrink: 0;
   margin-top: 1px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .wa-template-body {
   display: block;
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
 .wa-templates-footnote {
   margin: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 
@@ -4717,15 +4778,15 @@ body.vesk-app {
 }
 
 .wa-widget-site {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--vesk-text);
 }
 
 .wa-widget-url {
   display: block;
-  font-size: 11px;
-  color: var(--vesk-orange);
+  font-size: 12.5px;
+  color: var(--vesk-accent);
   margin-top: 4px;
   word-break: break-all;
 }
@@ -4748,24 +4809,20 @@ body.vesk-app {
 
 .wa-widget-stats strong {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--vesk-text);
 }
 
 .wa-widget-stats span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .wa-widget-field label {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
   color: var(--vesk-sub);
   margin-bottom: 6px;
 }
@@ -4778,7 +4835,7 @@ body.vesk-app {
 
 .wa-widget-copy-row code {
   flex: 1;
-  font-size: 11px;
+  font-size: 12.5px;
   padding: 8px 10px;
   background: var(--vesk-surface2);
   border: 1px solid var(--vesk-border);
@@ -4789,12 +4846,12 @@ body.vesk-app {
 .wa-widget-btn {
   flex-shrink: 0;
   padding: 8px 12px;
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
 .wa-widget-funnel {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-text);
   padding: 8px 10px;
   background: var(--vesk-surface2);
@@ -4805,7 +4862,7 @@ body.vesk-app {
 .wa-widget-snippet {
   margin: 0 0 8px;
   padding: 10px 12px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.5;
   background: var(--vesk-surface2);
   border: 1px solid var(--vesk-border);
@@ -4847,7 +4904,7 @@ body.vesk-app {
   .crm-sidebar:hover,
   .crm-sidebar:focus-within {
     position: fixed;
-    top: 52px;
+    top: 56px;
     bottom: 0;
     left: 0;
     width: 250px;
@@ -4865,10 +4922,22 @@ body.vesk-app {
     box-shadow: 6px 0 28px rgba(0, 0, 0, 0.5);
   }
 
-  /* No drawer os textos e rótulos ficam sempre visíveis */
-  .crm-sidebar .crm-nav-text,
-  .crm-sidebar .crm-nav-label {
-    opacity: 1;
+  /* Na gaveta os itens ficam em linha (ícone + nome) e o "Mais" abre dentro dela */
+  .crm-sidebar .crm-nav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 6px 8px;
+    font-size: 15px;
+    text-align: left;
+  }
+
+  .crm-sidebar .crm-more-panel {
+    position: static;
+    width: auto;
+    max-height: none;
+    box-shadow: none;
+    margin: 4px 0 0;
   }
 
   .crm-nav-backdrop.open {
@@ -4882,7 +4951,7 @@ body.vesk-app {
   }
 
   .crm-page-title {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   /* Botões de ação do topo quebram linha em vez de vazar */
@@ -4941,11 +5010,11 @@ body.vesk-app {
   .wa-chat-head .wa-avatar.lg {
     width: 36px;
     height: 36px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .wa-chat-name {
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4966,7 +5035,7 @@ body.vesk-app {
   }
 
   .wa-finish-btn i {
-    font-size: 16px;
+    font-size: 17px;
   }
 }
 
@@ -5002,7 +5071,7 @@ body.vesk-app {
 
 .scrape-headless {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
 }
 
@@ -5011,8 +5080,8 @@ body.vesk-app {
 }
 
 .scrape-status-ok {
-  border-color: #4caf8240;
-  color: #4caf82;
+  border-color: color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
 }
 
 .scrape-status-error {
@@ -5028,7 +5097,7 @@ body.vesk-app {
 .scrape-setup-steps {
   margin: 10px 0 0;
   padding-left: 18px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.55;
   color: var(--vesk-muted);
 }
@@ -5038,7 +5107,7 @@ body.vesk-app {
 }
 
 .scrape-setup-steps code {
-  font-size: 10px;
+  font-size: 12px;
   background: var(--vesk-bg);
   padding: 1px 4px;
   border-radius: 4px;
@@ -5046,13 +5115,13 @@ body.vesk-app {
 
 .scrape-api-hint {
   margin: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   line-height: 1.5;
 }
 
 .scrape-api-hint code {
-  font-size: 10px;
+  font-size: 12px;
   background: var(--vesk-surface2);
   padding: 1px 5px;
   border-radius: 4px;
@@ -5071,7 +5140,7 @@ body.vesk-app {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   padding: 8px 14px;
 }
 
@@ -5080,9 +5149,7 @@ body.vesk-app {
 }
 
 .scrape-table th {
-  font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--vesk-sub);
   background: var(--vesk-surface2);
 }
@@ -5095,13 +5162,13 @@ body.vesk-app {
 }
 
 .scrape-name {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--vesk-text);
 }
 
 .scrape-address {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-muted);
   margin-top: 2px;
   line-height: 1.35;
@@ -5109,7 +5176,7 @@ body.vesk-app {
 
 .scrape-site-link {
   color: #378add;
-  font-size: 11px;
+  font-size: 12.5px;
   word-break: break-all;
   text-decoration: none;
 }
@@ -5136,16 +5203,16 @@ body.vesk-app {
 .install-hero-title {
   font-family: var(--font-head);
   font-weight: 800;
-  font-size: 22px;
+  font-size: 24px;
   color: var(--vesk-text);
 }
 
 .install-hero-title span {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
 }
 
 .install-hero-sub {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vesk-muted);
   max-width: 420px;
   margin: 0;
@@ -5154,14 +5221,14 @@ body.vesk-app {
 .install-btn {
   margin-top: 6px;
   padding: 11px 22px !important;
-  font-size: 14px !important;
+  font-size: 15px !important;
 }
 
 .install-status {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   padding: 10px 14px;
   border-radius: 10px;
   margin-top: 4px;
@@ -5169,9 +5236,9 @@ body.vesk-app {
 }
 
 .install-status.ok {
-  background: #4caf8218;
-  border: 1px solid #4caf8240;
-  color: #4caf82;
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vesk-accent) 25%, transparent);
+  color: var(--vesk-accent);
 }
 
 .install-status.hint {
@@ -5181,13 +5248,13 @@ body.vesk-app {
 }
 
 .install-status i {
-  font-size: 16px;
+  font-size: 17px;
   flex-shrink: 0;
 }
 
 .install-feedback {
-  font-size: 12px;
-  color: var(--vesk-orange);
+  font-size: 13px;
+  color: var(--vesk-accent);
   margin-top: 2px;
 }
 
@@ -5216,7 +5283,7 @@ body.vesk-app {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vesk-text);
 }
 
@@ -5225,12 +5292,12 @@ body.vesk-app {
   height: 32px;
   flex-shrink: 0;
   border-radius: 8px;
-  background: var(--vesk-orange-glow);
-  color: var(--vesk-orange);
+  background: var(--vesk-accent-soft);
+  color: var(--vesk-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .install-steps {
@@ -5239,7 +5306,7 @@ body.vesk-app {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vesk-text);
   line-height: 1.45;
 }
@@ -5249,7 +5316,7 @@ body.vesk-app {
 }
 
 .install-steps li::marker {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   font-weight: 700;
 }
 
@@ -5272,13 +5339,13 @@ body.vesk-app {
 }
 
 .crm-switch-row-text strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--vesk-text);
 }
 
 .crm-switch-row-text small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 
@@ -5297,19 +5364,19 @@ body.vesk-app {
   margin-top: 8px;
   padding: 6px 12px;
   border-radius: 8px;
-  border: 1px solid var(--vesk-orange);
-  background: var(--vesk-orange-glow);
-  color: var(--vesk-orange);
+  border: 1px solid var(--vesk-accent);
+  background: var(--vesk-accent-soft);
+  color: var(--vesk-accent);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 
 .wa-claim-btn:hover:not(:disabled) {
-  background: var(--vesk-orange);
-  color: #fff;
+  background: var(--vesk-accent);
+  color: var(--vesk-on-accent);
 }
 
 .wa-claim-btn:disabled {
@@ -5340,7 +5407,7 @@ body.vesk-app {
   border-radius: 50%;
   background: transparent;
   color: var(--vesk-muted);
-  font-size: 18px;
+  font-size: 20px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
@@ -5371,7 +5438,7 @@ body.vesk-app {
 .wa-recorder-time {
   flex-shrink: 0;
   min-width: 34px;
-  font-size: 14px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   color: var(--vesk-text);
 }
@@ -5429,21 +5496,21 @@ body.vesk-app {
 
 .wa-drop-overlay-box {
   height: 100%;
-  border: 2px dashed #25d366;
+  border: 2px dashed var(--vesk-accent);
   border-radius: 24px;
-  background: #25d36618;
+  background: color-mix(in srgb, var(--vesk-accent) 9%, transparent);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
   color: #b8f5cf;
-  font-size: 20px;
+  font-size: 22px;
 }
 
 .wa-drop-overlay-box i {
   font-size: 40px;
-  color: #25d366;
+  color: var(--vesk-accent);
 }
 
 .wa-attach-preview {
@@ -5469,7 +5536,7 @@ body.vesk-app {
   border-radius: 50%;
   background: transparent;
   color: var(--vesk-text);
-  font-size: 20px;
+  font-size: 22px;
   cursor: pointer;
 }
 
@@ -5484,7 +5551,7 @@ body.vesk-app {
 }
 
 .wa-attach-preview-name strong {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vesk-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5492,7 +5559,7 @@ body.vesk-app {
 }
 
 .wa-attach-preview-name span {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 
@@ -5532,7 +5599,7 @@ body.vesk-app {
 }
 
 .wa-attach-preview-file span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
 }
 
@@ -5550,7 +5617,7 @@ body.vesk-app {
   background: var(--vesk-surface2);
   color: var(--vesk-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
 }
 
@@ -5583,7 +5650,7 @@ body.vesk-app {
 }
 
 .wa-attach-thumb.active {
-  border-color: #25d366;
+  border-color: var(--vesk-accent);
 }
 
 .wa-attach-thumb-btn {
@@ -5598,7 +5665,7 @@ body.vesk-app {
   justify-content: center;
   background: var(--vesk-surface2);
   color: var(--vesk-muted);
-  font-size: 22px;
+  font-size: 24px;
   cursor: pointer;
 }
 
@@ -5622,7 +5689,7 @@ body.vesk-app {
   border-radius: 50%;
   background: #e05252;
   color: #fff;
-  font-size: 11px;
+  font-size: 12.5px;
   cursor: pointer;
 }
 
@@ -5638,7 +5705,7 @@ body.vesk-app {
   border: 1px solid var(--vesk-border);
   background: transparent;
   color: var(--vesk-text);
-  font-size: 22px;
+  font-size: 24px;
   cursor: pointer;
 }
 
@@ -5650,7 +5717,7 @@ body.vesk-app {
   width: 52px;
   height: 52px;
   flex-shrink: 0;
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .contacts-assign-bar {
@@ -5660,7 +5727,7 @@ body.vesk-app {
   gap: 10px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--vesk-border);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .contacts-assign-bar select {
@@ -5670,7 +5737,7 @@ body.vesk-app {
   background: var(--vesk-surface2);
   color: var(--vesk-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .contacts-assign-count {
@@ -5682,8 +5749,8 @@ body.vesk-app {
 }
 
 .crm-action-btn.active {
-  border-color: var(--vesk-orange);
-  color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
+  color: var(--vesk-accent);
 }
 
 .contacts-pagination {
@@ -5693,7 +5760,7 @@ body.vesk-app {
   gap: 12px;
   padding: 12px 16px;
   border-top: 1px solid var(--vesk-border);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .contacts-pagination .crm-action-btn:disabled {
@@ -5719,7 +5786,7 @@ body.vesk-app {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #ef9f27;
 }
@@ -5735,7 +5802,7 @@ body.vesk-app {
   background: var(--vesk-surface2);
   border: 1px solid var(--vesk-border);
   color: var(--vesk-muted);
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: center;
   max-width: 90%;
 }
@@ -5748,7 +5815,7 @@ body.vesk-app {
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid #e0525233;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.35;
   color: #e05252;
   word-break: break-word;
@@ -5770,7 +5837,7 @@ body.vesk-app {
 }
 
 .wa-list-icon-btn.active {
-  color: #25d366;
+  color: var(--vesk-accent);
 }
 
 .wa-slash-menu {
@@ -5800,14 +5867,14 @@ body.vesk-app {
   background: transparent;
   color: var(--vesk-text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
 .wa-slash-item strong {
   flex-shrink: 0;
-  color: #25d366;
+  color: var(--vesk-accent);
 }
 
 .wa-slash-item span {
@@ -5824,7 +5891,7 @@ body.vesk-app {
 
 .wa-slash-empty {
   padding: 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
 }
 
@@ -5839,7 +5906,7 @@ body.vesk-app {
   background: transparent;
   color: var(--vesk-muted);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -5860,7 +5927,7 @@ body.vesk-app {
   background: var(--vesk-surface2);
   color: var(--vesk-text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .wa-quick-list {
@@ -5886,11 +5953,11 @@ body.vesk-app {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .wa-quick-body strong {
-  color: #25d366;
+  color: var(--vesk-accent);
 }
 
 .wa-quick-body span {
@@ -5935,7 +6002,7 @@ body.vesk-app {
 }
 
 .crm-check:hover .crm-check-box {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 .crm-check input:active + .crm-check-box {
@@ -5943,8 +6010,8 @@ body.vesk-app {
 }
 
 .crm-check input:focus-visible + .crm-check-box {
-  box-shadow: 0 0 0 3px var(--vesk-orange-glow);
-  border-color: var(--vesk-orange);
+  box-shadow: 0 0 0 3px var(--vesk-accent-soft);
+  border-color: var(--vesk-accent);
 }
 
 .crm-check-tick,
@@ -5963,8 +6030,8 @@ body.vesk-app {
 
 .crm-check input:checked + .crm-check-box,
 .crm-check input:indeterminate + .crm-check-box {
-  background: var(--vesk-orange);
-  border-color: var(--vesk-orange);
+  background: var(--vesk-accent);
+  border-color: var(--vesk-accent);
 }
 
 .crm-check input:checked + .crm-check-box .crm-check-tick,
@@ -6038,12 +6105,12 @@ body.vesk-app {
 
 .ag-today-btn {
   padding: 6px 12px !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
 }
 
 .ag-range {
   margin: 0 0 0 6px;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--vesk-text);
 }
@@ -6075,7 +6142,7 @@ body.vesk-app {
   background: transparent;
   color: var(--vesk-muted);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
@@ -6106,14 +6173,14 @@ body.vesk-app {
   background: var(--vesk-surface2);
   color: var(--vesk-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .ag-check-inline {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
   cursor: pointer;
 }
@@ -6132,7 +6199,7 @@ body.vesk-app {
   background: color-mix(in srgb, var(--ag-color) 18%, transparent);
   color: var(--vesk-text);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: left;
   cursor: pointer;
 }
@@ -6195,7 +6262,7 @@ body.vesk-app {
 
 .ag-month-head > div {
   padding: 8px 10px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -6238,7 +6305,7 @@ body.vesk-app {
   background: transparent;
   color: var(--vesk-muted);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -6249,8 +6316,8 @@ body.vesk-app {
 }
 
 .ag-month-cell.today .ag-month-daynum {
-  background: var(--vesk-orange);
-  color: #fff;
+  background: var(--vesk-accent);
+  color: var(--vesk-on-accent);
 }
 
 .ag-month-events {
@@ -6264,14 +6331,14 @@ body.vesk-app {
   background: transparent;
   color: var(--vesk-muted);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: left;
   padding: 0 4px;
   cursor: pointer;
 }
 
 .ag-more:hover {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
 }
 
 /* Grade de horas (dia e semana) */
@@ -6305,7 +6372,7 @@ body.vesk-app {
 }
 
 .ag-tg-dayhead .ag-dow {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -6319,18 +6386,18 @@ body.vesk-app {
   min-width: 28px;
   height: 28px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--vesk-text);
 }
 
 .ag-tg-dayhead.today .ag-dow {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
 }
 
 .ag-tg-dayhead.today .ag-daynum {
-  background: var(--vesk-orange);
-  color: #fff;
+  background: var(--vesk-accent);
+  color: var(--vesk-on-accent);
 }
 
 .ag-allday-label {
@@ -6338,7 +6405,7 @@ body.vesk-app {
   align-items: center;
   justify-content: flex-end;
   padding-right: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-muted);
 }
 
@@ -6371,7 +6438,7 @@ body.vesk-app {
   position: absolute;
   right: 8px;
   transform: translateY(-50%);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -6398,7 +6465,7 @@ body.vesk-app {
 }
 
 .ag-col.today {
-  background-color: color-mix(in srgb, var(--vesk-orange) 5%, transparent);
+  background-color: color-mix(in srgb, var(--vesk-accent) 5%, transparent);
 }
 
 .ag-now {
@@ -6431,7 +6498,7 @@ body.vesk-app {
   border-radius: 6px;
   background: color-mix(in srgb, var(--ag-color) 24%, var(--vesk-surface));
   color: var(--vesk-text);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.3;
   cursor: grab;
   user-select: none;
@@ -6443,7 +6510,7 @@ body.vesk-app {
 }
 
 .ag-event:focus-visible {
-  outline: 2px solid var(--vesk-orange);
+  outline: 2px solid var(--vesk-accent);
   outline-offset: 1px;
 }
 
@@ -6495,7 +6562,7 @@ body.vesk-app {
   align-items: center;
   gap: 8px;
   margin: 0 0 6px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -6508,7 +6575,7 @@ body.vesk-app {
 
 .ag-side-hint {
   margin: 0 0 6px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-sub);
 }
 
@@ -6542,7 +6609,7 @@ body.vesk-app {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--vesk-text);
   overflow: hidden;
@@ -6551,11 +6618,11 @@ body.vesk-app {
 }
 
 .ag-side-body:hover .ag-side-name {
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
 }
 
 .ag-side-meta {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6564,7 +6631,7 @@ body.vesk-app {
 
 .ag-side-more {
   padding-top: 6px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 
@@ -6575,13 +6642,13 @@ body.vesk-app {
   gap: 8px;
   padding: 18px 8px;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
 }
 
 .ag-side-empty i {
   font-size: 28px;
-  color: #25d366;
+  color: var(--vesk-accent);
 }
 
 .ag-side-empty p {
@@ -6602,7 +6669,7 @@ body.vesk-app {
 
 .ag-label {
   margin-bottom: 6px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.3px;
   color: var(--vesk-muted);
@@ -6624,7 +6691,7 @@ body.vesk-app {
   background: var(--vesk-surface2);
   color: var(--vesk-muted);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
@@ -6632,7 +6699,7 @@ body.vesk-app {
 
 .ag-type-option i {
   color: var(--ag-color);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .ag-type-option.active {
@@ -6659,7 +6726,7 @@ body.vesk-app {
   border-radius: 10px;
   border: 1px solid var(--vesk-border);
   background: var(--vesk-surface2);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .ag-contact-list {
@@ -6689,7 +6756,7 @@ body.vesk-app {
   background: transparent;
   color: var(--vesk-text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
@@ -6700,7 +6767,7 @@ body.vesk-app {
 
 .ag-contact-option span,
 .ag-contact-empty {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 
@@ -6722,7 +6789,7 @@ body.vesk-app {
   background: var(--vesk-surface2);
   color: var(--vesk-text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* ── Fase B: lembretes (sino), atividades do contato ───────────────────────────────────────────────── */
@@ -6743,7 +6810,7 @@ body.vesk-app {
   border-radius: 999px;
   background: #e05252;
   color: #fff;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   border: 2px solid var(--vesk-bg);
@@ -6760,9 +6827,9 @@ body.vesk-app {
 .crm-notif-link {
   border: none;
   background: transparent;
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   padding: 0;
@@ -6800,17 +6867,17 @@ body.vesk-app {
 }
 
 .crm-feed-item.unread {
-  background: color-mix(in srgb, var(--vesk-orange) 10%, transparent);
-  box-shadow: inset 3px 0 0 var(--vesk-orange);
+  background: color-mix(in srgb, var(--vesk-accent) 10%, transparent);
+  box-shadow: inset 3px 0 0 var(--vesk-accent);
 }
 
 .crm-feed-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .crm-feed-body {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6818,19 +6885,19 @@ body.vesk-app {
 }
 
 .crm-feed-time {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--vesk-sub);
 }
 
 .crm-feed-empty {
   padding: 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
 }
 
 .ag-done-btn {
-  color: #25d366 !important;
-  border-color: #25d36655 !important;
+  color: var(--vesk-accent) !important;
+  border-color: color-mix(in srgb, var(--vesk-accent) 33%, transparent) !important;
 }
 
 .ct-activities {
@@ -6851,7 +6918,7 @@ body.vesk-app {
 
 .ct-activities-empty {
   padding: 8px 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
 }
 
@@ -6887,7 +6954,7 @@ body.vesk-app {
 }
 
 .ct-activity-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6895,7 +6962,7 @@ body.vesk-app {
 }
 
 .ct-activity-when {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 
@@ -6915,7 +6982,7 @@ body.vesk-app {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22c55e;
+  background: var(--vesk-accent);
 }
 .ag-google-panel {
   width: 320px;
@@ -6924,12 +6991,12 @@ body.vesk-app {
 }
 .ag-google-help {
   margin: 0 14px 10px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.45;
   color: var(--vesk-muted);
 }
 .ag-google-panel .crm-notif-hint code {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .ag-google-account {
   display: flex;
@@ -6938,25 +7005,25 @@ body.vesk-app {
   margin: 0 14px 10px;
 }
 .ag-google-account > i {
-  font-size: 20px;
-  color: #22c55e;
+  font-size: 22px;
+  color: var(--vesk-accent);
 }
 .ag-google-account div {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vesk-muted);
 }
 .ag-google-account strong {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vesk-text, inherit);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .ag-google-import {
   margin: 0 14px 12px;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .ag-google-actions {
   display: flex;
@@ -6972,7 +7039,7 @@ body.vesk-app {
   max-width: 300px;
   padding: 8px 12px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   background: #fdecec;
   color: #b42318;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
@@ -6997,10 +7064,10 @@ body.vesk-app {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .ag-google-linked > i {
-  color: #22c55e;
+  color: var(--vesk-accent);
 }
 .ag-google-linked a {
   margin-left: auto;
@@ -7008,7 +7075,7 @@ body.vesk-app {
   color: var(--vesk-primary, #2563eb);
 }
 .ag-chip-google {
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.7;
   margin-right: 2px;
 }
@@ -7034,7 +7101,7 @@ body.vesk-app {
 }
 
 input[type='checkbox']:hover:not(:disabled) {
-  border-color: var(--vesk-orange);
+  border-color: var(--vesk-accent);
 }
 
 input[type='checkbox']:active:not(:disabled) {
@@ -7043,19 +7110,19 @@ input[type='checkbox']:active:not(:disabled) {
 
 input[type='checkbox']:focus-visible {
   outline: none;
-  border-color: var(--vesk-orange);
-  box-shadow: 0 0 0 3px var(--vesk-orange-glow);
+  border-color: var(--vesk-accent);
+  box-shadow: 0 0 0 3px var(--vesk-accent-soft);
 }
 
 input[type='checkbox']:checked {
-  background-color: var(--vesk-orange);
-  border-color: var(--vesk-orange);
+  background-color: var(--vesk-accent);
+  border-color: var(--vesk-accent);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 input[type='checkbox']:indeterminate {
-  background-color: var(--vesk-orange);
-  border-color: var(--vesk-orange);
+  background-color: var(--vesk-accent);
+  border-color: var(--vesk-accent);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
@@ -7083,7 +7150,7 @@ input[type='checkbox']:disabled {
   gap: 4px;
   margin-top: 4px;
   min-width: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--vesk-muted);
 }
 .ag-details-row {
@@ -7098,7 +7165,7 @@ input[type='checkbox']:disabled {
   white-space: nowrap;
 }
 .ag-details i {
-  font-size: 13px;
+  font-size: 14px;
   flex-shrink: 0;
 }
 .ag-details-guests {
@@ -7124,11 +7191,11 @@ input[type='checkbox']:disabled {
 .ag-guest-status {
   margin-left: auto;
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.85;
 }
 .ag-guest.yes {
-  color: #22c55e;
+  color: var(--vesk-accent);
 }
 .ag-guest.no {
   color: #e05252;
@@ -7150,9 +7217,1189 @@ input[type='checkbox']:disabled {
   gap: 6px;
   width: fit-content;
   font-weight: 600;
-  color: var(--vesk-orange);
+  color: var(--vesk-accent);
   text-decoration: none;
 }
 .ag-details-meet:hover {
   text-decoration: underline;
+}
+
+/* ==========================================================================
+   Refinamento geral — escala de tipo, botões, cartões, abas, tabelas, formulários
+   ========================================================================== */
+
+.crm-root {
+  font-size: 14.5px;
+}
+
+.crm-main {
+  padding: 20px 24px;
+  gap: 20px;
+}
+
+.crm-page-header {
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.crm-page-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.crm-page-title span {
+  color: var(--vesk-sub);
+  font-weight: 500;
+  font-size: 0.7em;
+  letter-spacing: 0;
+}
+
+.crm-page-actions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.crm-btn-primary,
+.crm-btn-secondary {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  gap: 7px;
+  justify-content: center;
+}
+
+.crm-btn-primary i,
+.crm-btn-secondary i {
+  font-size: 16px !important;
+}
+
+.crm-btn-secondary {
+  background: var(--vesk-surface);
+  border-color: var(--vesk-border-strong);
+}
+
+.crm-btn-secondary:hover:not(:disabled) {
+  background: var(--vesk-surface2);
+  border-color: var(--vesk-border-strong);
+}
+
+.crm-btn-primary:focus-visible,
+.crm-btn-secondary:focus-visible,
+.crm-icon-btn:focus-visible {
+  outline: 2px solid var(--vesk-accent);
+  outline-offset: 2px;
+}
+
+.crm-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+.crm-icon-btn:hover:not(:disabled) {
+  color: var(--vesk-text);
+  border-color: var(--vesk-border-strong);
+}
+
+.crm-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.crm-card {
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.crm-card-title {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.crm-tab {
+  padding: 10px 14px;
+  font-size: 14.5px;
+}
+
+.crm-tab.active {
+  color: var(--vesk-text);
+  font-weight: 600;
+}
+
+.pipeline-badge {
+  border-radius: 999px;
+  border: none;
+  padding: 2px 9px;
+  font-weight: 600;
+}
+
+.crm-table th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vesk-muted);
+  padding: 0 12px 10px;
+}
+
+.crm-table td {
+  padding: 12px;
+  font-size: 14.5px;
+}
+
+.crm-field label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--vesk-muted);
+}
+
+.crm-field input,
+.crm-field select,
+.crm-field textarea {
+  font-size: 15px;
+  background: var(--vesk-bg);
+  border-color: var(--vesk-border-strong);
+}
+
+.crm-metric {
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.crm-metric-accent {
+  display: none;
+}
+
+.crm-metric-label {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.crm-metric-value {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+}
+
+.crm-metric-icon {
+  opacity: 1;
+  color: var(--vesk-sub);
+}
+
+/* ==========================================================================
+   Funil de vendas (kanban)
+   ========================================================================== */
+
+.crm-page-sub {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--vesk-muted);
+  max-width: 72ch;
+  line-height: 1.45;
+}
+
+.crm-page-title + .crm-page-sub {
+  margin-top: 6px;
+}
+
+.pipeline-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pipeline-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 14.5px;
+  color: var(--vesk-muted);
+}
+
+.pipeline-summary strong {
+  color: var(--vesk-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pipeline-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pipeline-switch select {
+  appearance: none;
+  height: 38px;
+  padding: 0 34px 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--vesk-border-strong);
+  background: var(--vesk-surface);
+  color: var(--vesk-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pipeline-switch select option {
+  background: var(--vesk-surface);
+}
+
+.pipeline-switch i {
+  position: absolute;
+  right: 12px;
+  color: var(--vesk-muted);
+  pointer-events: none;
+}
+
+.pipeline-menu {
+  position: relative;
+}
+
+.pipeline-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--vesk-border-strong);
+  background: var(--vesk-surface);
+  box-shadow: var(--vesk-shadow);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+}
+
+.pipeline-menu-panel button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--vesk-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pipeline-menu-panel button i {
+  font-size: 17px;
+  color: var(--vesk-muted);
+}
+
+.pipeline-menu-panel button:hover:not(:disabled) {
+  background: var(--vesk-surface2);
+}
+
+.pipeline-menu-panel button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pipeline-menu-panel button.danger,
+.pipeline-menu-panel button.danger i {
+  color: var(--vesk-danger);
+}
+
+.kanban-board {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(212px, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  height: calc(100vh - 190px);
+  min-height: 420px;
+}
+
+.kanban-col {
+  min-height: 0;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--vesk-surface);
+  border: 1px solid var(--vesk-border);
+  overflow: hidden;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.kanban-col.drop-target {
+  border-color: var(--stage, var(--vesk-accent));
+  background: color-mix(in srgb, var(--stage, var(--vesk-accent)) 6%, var(--vesk-surface));
+}
+
+.kanban-col-head {
+  display: block;
+  margin: 0;
+  padding: 14px 14px 12px;
+  border-top: 3px solid var(--stage, var(--vesk-border-strong));
+  border-bottom: 1px solid var(--vesk-border);
+  color: var(--vesk-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.kanban-col-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kanban-col-title .pipeline-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--stage, var(--vesk-sub));
+}
+
+.kanban-count {
+  margin-left: auto;
+  border: none;
+  background: var(--vesk-surface2);
+  color: var(--vesk-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 1px 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kanban-col-total {
+  margin-top: 4px;
+  padding-left: 17px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--vesk-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.kanban-col-body {
+  padding: 10px;
+  gap: 8px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.kanban-empty {
+  padding: 18px 10px;
+  text-align: center;
+  font-size: 13.5px;
+}
+
+.deal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 12px 10px;
+  border-radius: 12px;
+  background: var(--vesk-surface2);
+  border: 1px solid transparent;
+  cursor: grab;
+  transition: border-color 0.15s ease;
+}
+
+.deal-card:hover {
+  border-color: var(--vesk-border-strong);
+}
+
+.deal-card:active {
+  cursor: grabbing;
+}
+
+.deal-card.dragging {
+  opacity: 0.5;
+}
+
+.deal-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vesk-text);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.deal-card-sub,
+.deal-card-phone {
+  font-size: 13.5px;
+  color: var(--vesk-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deal-card-phone {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.deal-card-phone i {
+  font-size: 14px;
+  color: var(--vesk-sub);
+}
+
+.deal-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.deal-card-value {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--vesk-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.deal-card-prob {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vesk-muted);
+  background: var(--vesk-surface3);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.deal-card-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+
+.deal-card-action {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--vesk-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.deal-card-action:hover {
+  background: var(--vesk-surface3);
+  color: var(--vesk-text);
+}
+
+.deal-card-action.chat {
+  color: var(--vesk-accent);
+}
+
+.deal-card-action:focus-visible {
+  outline: 2px solid var(--vesk-accent);
+  outline-offset: 1px;
+}
+
+@media (max-width: 768px) {
+  .crm-main {
+    padding: 12px;
+  }
+
+  .crm-page-title {
+    font-size: 22px;
+  }
+
+  .kanban-board {
+    height: calc(100dvh - 200px);
+    grid-auto-columns: 82vw;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .kanban-col {
+    scroll-snap-align: start;
+  }
+}
+
+/* ==========================================================================
+   Conversas (WhatsApp) — layout de tela cheia, lista e régua do funil
+   ========================================================================== */
+
+.wa-layout.inbox {
+  grid-template-columns: minmax(340px, 400px) 1fr;
+  gap: 16px;
+  height: calc(100vh - 96px);
+  min-height: 520px;
+}
+
+.wa-layout .inbox-list,
+.wa-layout .inbox-view,
+.wa-chat {
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+}
+
+.wa-loading-shell .wa-list-skeleton,
+.wa-loading-shell .wa-chat-skeleton {
+  min-height: 0;
+  height: 100%;
+}
+
+.wa-list.crm-card {
+  padding: 16px 12px 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.wa-list-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  margin-bottom: 12px;
+  flex-wrap: nowrap;
+}
+
+.wa-list-title {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--vesk-text);
+}
+
+.wa-list-header-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+
+.wa-list-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--vesk-muted);
+  font-size: 18px;
+}
+
+.wa-list-icon-btn:hover {
+  background: var(--vesk-surface2);
+  border-color: transparent;
+  color: var(--vesk-text);
+}
+
+.wa-list-icon-btn.active {
+  color: var(--vesk-accent);
+}
+
+.wa-list-tools {
+  display: flex;
+  gap: 8px;
+  padding: 0 4px;
+  margin-bottom: 12px;
+}
+
+.wa-list-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.wa-list-search i {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--vesk-sub);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.wa-list-search input {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--vesk-border);
+  background: var(--vesk-bg);
+  color: var(--vesk-text);
+  font: inherit;
+  font-size: 14px;
+  padding: 0 12px 0 34px;
+  outline: none;
+}
+
+.wa-list-search input::placeholder {
+  color: var(--vesk-sub);
+}
+
+.wa-list-search input:focus {
+  border-color: var(--vesk-accent);
+}
+
+.wa-new-chat-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wa-new-chat-btn i {
+  font-size: 17px;
+}
+
+/* Filas: controle segmentado; "Aguardando" acende em brasa quando tem gente esperando */
+.wa-queues {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  margin: 0 4px 10px;
+  border-radius: 12px;
+  background: var(--vesk-bg);
+  border: 1px solid var(--vesk-border);
+}
+
+.wa-queue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 34px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--vesk-muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wa-queue span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wa-queue:hover {
+  color: var(--vesk-text);
+}
+
+.wa-queue.active {
+  background: var(--vesk-surface2);
+  color: var(--vesk-text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(3, 8, 16, 0.25);
+}
+
+.wa-queue-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vesk-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.wa-queue.active .wa-queue-count {
+  color: var(--vesk-muted);
+}
+
+.wa-queue.attention .wa-queue-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--vesk-ember);
+  color: #fff;
+  line-height: 20px;
+  text-align: center;
+}
+
+.wa-stage-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 4px 10px;
+}
+
+.wa-stage-filter select {
+  width: 100%;
+  height: 36px;
+  appearance: none;
+  border-radius: 10px;
+  border: 1px solid var(--vesk-border);
+  background: transparent;
+  color: var(--vesk-text);
+  font: inherit;
+  font-size: 14px;
+  padding: 0 32px 0 30px;
+  cursor: pointer;
+}
+
+.wa-stage-filter select:focus-visible {
+  outline: 2px solid var(--vesk-accent);
+  outline-offset: 1px;
+}
+
+.wa-stage-filter select option {
+  background: var(--vesk-surface);
+  color: var(--vesk-text);
+}
+
+.wa-stage-filter-dot {
+  position: absolute;
+  left: 12px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--vesk-sub);
+  pointer-events: none;
+}
+
+.wa-stage-filter > i {
+  position: absolute;
+  right: 11px;
+  color: var(--vesk-muted);
+  pointer-events: none;
+}
+
+/* Lista de conversas: linhas, não cartões */
+.wa-layout .inbox-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 0 8px;
+  margin: 0 -4px;
+}
+
+.wa-conv-item.inbox-item {
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  padding: 10px 12px;
+  box-shadow: none;
+}
+
+.wa-conv-item.inbox-item:hover {
+  background: var(--vesk-surface2);
+}
+
+.wa-conv-item.inbox-item.active {
+  background: var(--vesk-surface3);
+  box-shadow: inset 3px 0 0 var(--vesk-accent);
+}
+
+.wa-conv-item.inbox-item:focus-visible {
+  outline: 2px solid var(--vesk-accent);
+  outline-offset: -2px;
+}
+
+.wa-conv-item .inbox-from {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wa-conv-item.unread .inbox-from {
+  font-weight: 700;
+}
+
+.wa-conv-item .inbox-when {
+  font-size: 12.5px;
+  color: var(--vesk-sub);
+}
+
+.wa-conv-preview .inbox-preview {
+  font-size: 14px;
+  color: var(--vesk-muted);
+}
+
+.wa-conv-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  min-width: 0;
+}
+
+.wa-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 9px 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vesk-text);
+  background: color-mix(in srgb, var(--stage, var(--vesk-sub)) 16%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wa-stage-pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--stage, var(--vesk-sub));
+  flex-shrink: 0;
+}
+
+.wa-assignee-tag {
+  position: static;
+  height: 22px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vesk-muted);
+  background: var(--vesk-surface2);
+  border: none;
+}
+
+.wa-unread {
+  min-width: 20px;
+  height: 20px;
+  font-size: 12px;
+  background: var(--vesk-ember);
+  color: #fff;
+}
+
+.wa-conv-item.unread .inbox-when {
+  color: var(--vesk-ember);
+}
+
+.wa-claim-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+}
+
+.wa-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--vesk-surface3);
+  color: var(--vesk-text);
+}
+
+/* Topo da conversa: cabeçalho + régua do funil */
+.wa-chat-top {
+  border-bottom: 1px solid var(--vesk-border);
+  background: var(--vesk-surface);
+  flex-shrink: 0;
+}
+
+.wa-chat-head {
+  padding: 14px 18px 12px;
+  gap: 14px;
+  border-bottom: none;
+  background: transparent;
+}
+
+.wa-chat-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-head);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.wa-chat-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wa-attendance-badge {
+  margin-left: 0;
+  font-family: var(--font-body);
+}
+
+.wa-chat-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--vesk-muted);
+}
+
+.wa-chat-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.wa-chat-facts i {
+  font-size: 15px;
+  color: var(--vesk-sub);
+}
+
+.wa-chat-head-actions {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.wa-chat-head-actions .crm-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+.wa-finish-btn {
+  height: 38px;
+  padding: 0 14px !important;
+  border-radius: 10px;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+
+.wa-finish-btn:hover:not(:disabled) {
+  border-color: var(--vesk-accent);
+  color: var(--vesk-accent);
+}
+
+/* Régua do funil — cada etapa é um ponto ligado à próxima; a atual ganha a cor da etapa */
+.wa-funnel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px 12px;
+  min-width: 0;
+}
+
+.wa-funnel-label {
+  display: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vesk-sub);
+  flex-shrink: 0;
+}
+
+.wa-funnel-label:has(.wa-funnel-error) {
+  display: inline;
+}
+
+.wa-funnel-error {
+  color: var(--vesk-danger);
+}
+
+.wa-funnel-steps {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wa-funnel-step {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.wa-funnel-step + .wa-funnel-step::before {
+  content: '';
+  width: 14px;
+  height: 2px;
+  margin: 0 3px;
+  border-radius: 2px;
+  background: var(--vesk-border-strong);
+}
+
+.wa-funnel-step.is-done + .wa-funnel-step::before,
+.wa-funnel-step.is-done + .wa-funnel-step.is-current::before {
+  background: color-mix(in srgb, var(--vesk-accent) 55%, transparent);
+}
+
+.wa-funnel-step button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 5px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vesk-muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wa-funnel-step button:hover:not(:disabled) {
+  background: var(--vesk-surface2);
+  color: var(--vesk-text);
+}
+
+.wa-funnel-step button:disabled {
+  cursor: default;
+}
+
+.wa-funnel-step button:focus-visible {
+  outline: 2px solid var(--vesk-accent);
+  outline-offset: 1px;
+}
+
+.wa-funnel-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--vesk-border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.wa-funnel-step.is-done .wa-funnel-dot {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--vesk-accent) 22%, transparent);
+  color: var(--vesk-accent);
+}
+
+.wa-funnel-step.is-done button {
+  color: var(--vesk-muted);
+}
+
+.wa-funnel-step.is-current button {
+  background: color-mix(in srgb, var(--stage) 18%, transparent);
+  border-color: color-mix(in srgb, var(--stage) 55%, transparent);
+  color: var(--vesk-text);
+  font-weight: 700;
+}
+
+.wa-funnel-step.is-current .wa-funnel-dot {
+  border-color: var(--stage);
+  background: var(--stage);
+  box-shadow: inset 0 0 0 3px var(--vesk-surface);
+}
+
+/* Mensagens: texto maior, balões com mais respiro */
+.wa-messages {
+  padding: 20px 24px;
+  gap: 8px;
+  background: var(--vesk-bg);
+}
+
+.wa-bubble {
+  max-width: min(72%, 560px);
+  padding: 9px 12px 7px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.wa-bubble.in {
+  background: var(--vesk-surface2);
+  border-color: transparent;
+  border-bottom-left-radius: 4px;
+}
+
+.wa-bubble.out {
+  background: color-mix(in srgb, var(--vesk-accent) 16%, var(--vesk-surface));
+  border-color: transparent;
+  border-bottom-right-radius: 4px;
+}
+
+@media (max-width: 1100px) {
+  .wa-funnel {
+    padding-left: 18px;
+  }
+
+  .wa-finish-btn span,
+  .wa-new-chat-btn span {
+    display: none;
+  }
+
+  .wa-finish-btn {
+    width: 38px;
+    padding: 0 !important;
+    justify-content: center;
+  }
+
+  .wa-new-chat-btn {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .wa-layout.inbox {
+    height: auto;
+    min-height: 0;
+  }
+
+  .wa-layout .inbox-view {
+    height: calc(100dvh - 120px);
+    min-height: 360px;
+  }
+
+  .wa-layout .inbox-list {
+    height: auto;
+  }
+
+  .wa-chat-head {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .wa-chat-name {
+    font-size: 16px;
+  }
+
+  .wa-chat-facts {
+    font-size: 12.5px;
+  }
+
+  .wa-chat-head-actions .crm-icon-btn,
+  .wa-finish-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .wa-finish-btn {
+    padding: 0 !important;
+    justify-content: center;
+  }
+
+  .wa-funnel {
+    padding: 0 12px 10px;
+  }
+
+  .wa-funnel-label {
+    display: none;
+  }
+
+  .wa-messages {
+    padding: 14px 12px;
+  }
+
+  .wa-bubble {
+    max-width: 86%;
+  }
 }

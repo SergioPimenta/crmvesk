@@ -45,8 +45,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, State> {
             padding: '10px 18px',
             borderRadius: 8,
             border: 'none',
-            background: '#e85d24',
-            color: '#fff',
+            background: 'var(--vesk-accent, #3cc9a6)',
+            color: 'var(--vesk-on-accent, #062720)',
             fontWeight: 600,
             cursor: 'pointer',
           }}

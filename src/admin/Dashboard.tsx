@@ -17,6 +17,13 @@ const formatDate = () => {
   }).format(new Date());
 };
 
+const greeting = () => {
+  const h = new Date().getHours();
+  if (h < 12) return 'Bom dia';
+  if (h < 18) return 'Boa tarde';
+  return 'Boa noite';
+};
+
 const firstName = (name?: string) => {
   if (!name) return 'usuário';
   return name.trim().split(/\s+/)[0];
@@ -98,10 +105,10 @@ const Dashboard = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">
-            Bom dia, <span>{firstName(user?.name)}</span> 👋
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
+          <h1 className="crm-page-title">
+            {greeting()}, {firstName(user?.name)}
+          </h1>
+          <div className="crm-page-sub">
             {formatDate()} ·{' '}
             {agenda.overdue + agenda.today === 0
               ? 'nenhuma tarefa pendente para hoje'
@@ -115,11 +122,11 @@ const Dashboard = () => {
         </div>
         <div className="crm-page-actions">
           <button type="button" className="crm-btn-secondary" onClick={() => setIsFilterOpen(true)}>
-            <i className="ti ti-filter" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-filter" style={{ fontSize: 14 }} aria-hidden="true" />
             Filtrar
           </button>
           <button type="button" className="crm-btn-primary" onClick={() => navigate('/admin/pipeline?newDeal=1')}>
-            <i className="ti ti-plus" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-plus" style={{ fontSize: 14 }} aria-hidden="true" />
             Novo negócio
           </button>
         </div>
@@ -158,7 +165,7 @@ const Dashboard = () => {
 
       <div className="crm-card">
         <div className="crm-card-header">
-          <i className="ti ti-layout-kanban" style={{ color: 'var(--vesk-orange)', fontSize: 16 }} aria-hidden="true" />
+          <i className="ti ti-layout-kanban" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
           <div className="crm-card-title">Pipeline de vendas</div>
           {pipelines.length > 0 ? (
             <select
@@ -246,7 +253,7 @@ const Dashboard = () => {
       <div className="crm-two-col">
         <div className="crm-card">
           <div className="crm-card-header">
-            <i className="ti ti-users" style={{ color: 'var(--vesk-orange)', fontSize: 16 }} aria-hidden="true" />
+            <i className="ti ti-users" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
             <div className="crm-card-title">Contatos recentes</div>
             <button type="button" className="crm-card-action" onClick={() => navigate('/admin/contatos')}>
               Ver todos →
@@ -278,7 +285,7 @@ const Dashboard = () => {
                 <tr key={c.id}>
                   <td>
                     <div className="contact-name-cell">
-                      <div className="contact-av" style={{ background: '#e85d2422', color: 'var(--vesk-orange)' }}>
+                      <div className="contact-av" style={{ background: 'var(--vesk-accent-soft)', color: 'var(--vesk-accent)' }}>
                         {c.nome
                           .trim()
                           .split(/\s+/)
@@ -287,8 +294,8 @@ const Dashboard = () => {
                           .join('')}
                       </div>
                       <div>
-                        <div style={{ fontSize: 12, fontWeight: 500 }}>{c.nome}</div>
-                        <div style={{ fontSize: 10, color: 'var(--vesk-muted)' }}>{c.email || '—'}</div>
+                        <div style={{ fontSize: 13, fontWeight: 500 }}>{c.nome}</div>
+                        <div style={{ fontSize: 12, color: 'var(--vesk-muted)' }}>{c.email || '—'}</div>
                       </div>
                     </div>
                   </td>
@@ -312,7 +319,7 @@ const Dashboard = () => {
 
         <div className="crm-card">
           <div className="crm-card-header">
-            <i className="ti ti-activity" style={{ color: 'var(--vesk-orange)', fontSize: 16 }} aria-hidden="true" />
+            <i className="ti ti-activity" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
             <div className="crm-card-title">Atividades</div>
             <button type="button" className="crm-card-action" aria-label="Nova atividade" onClick={() => navigate('/admin/agenda')}>
               +
@@ -351,7 +358,7 @@ const Dashboard = () => {
         description="Este protótipo ainda não aplica filtros reais no dashboard."
         onClose={() => setIsFilterOpen(false)}
       >
-        <div style={{ color: 'var(--vesk-muted)', fontSize: 12 }}>
+        <div style={{ color: 'var(--vesk-muted)', fontSize: 13 }}>
           Próximo passo: escolher período, vendedor, status do funil e origem do lead.
         </div>
         <div className="crm-form-actions" style={{ marginTop: 12 }}>

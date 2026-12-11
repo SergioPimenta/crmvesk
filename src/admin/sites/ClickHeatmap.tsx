@@ -176,7 +176,7 @@ const ClickHeatmap = ({ siteId, siteUrl, days }: Props) => {
 
     // Texto em tamanho legível depois da redução do quadro.
     const fs = Math.round(12 / scale);
-    ctx.font = `600 ${fs}px "DM Sans", system-ui, sans-serif`;
+    ctx.font = `600 ${fs}px "Figtree", system-ui, sans-serif`;
     for (const line of foldLines) {
       const y = line.depth * docH - scrollY;
       if (y < 0 || y > dev.viewH) continue;

@@ -134,11 +134,11 @@ const Emails = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">
+          <h1 className="crm-page-title">
             E-mails <span>({unreadCount})</span>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
-            Caixa centralizada: registre conversas vinculadas a contatos e negócios sem sair do CRM
+          </h1>
+          <div className="crm-page-sub">
+            Registre conversas por e-mail ligadas a contatos e negócios
           </div>
         </div>
         <div className="crm-page-actions">
@@ -147,7 +147,7 @@ const Emails = () => {
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar e-mails…" aria-label="Buscar e-mails" />
           </div>
           <button type="button" className="crm-btn-primary" onClick={openCompose}>
-            <i className="ti ti-send" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-send" style={{ fontSize: 14 }} aria-hidden="true" />
             Novo e-mail
           </button>
         </div>
@@ -156,7 +156,7 @@ const Emails = () => {
       <div className="inbox" aria-label="Caixa de e-mails">
         <div className="inbox-list crm-card" aria-label="Lista de e-mails">
           <div className="crm-card-header" style={{ marginBottom: 10 }}>
-            <i className="ti ti-mail" style={{ color: 'var(--vesk-orange)', fontSize: 16 }} aria-hidden="true" />
+            <i className="ti ti-mail" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
             <div className="crm-card-title">Entrada</div>
             <span className="pipeline-badge">{unreadCount} pendentes</span>
           </div>
@@ -192,11 +192,11 @@ const Emails = () => {
                     <div className="inbox-preview">{m.preview}</div>
                     <div className="inbox-meta">
                       <span className="pill-stage">
-                        <i className="ti ti-user" aria-hidden="true" style={{ fontSize: 12 }} />
+                        <i className="ti ti-user" aria-hidden="true" style={{ fontSize: 13 }} />
                         {getContactName(m.contatoId)}
                       </span>
                       <span className="pill-stage">
-                        <i className="ti ti-building" aria-hidden="true" style={{ fontSize: 12 }} />
+                        <i className="ti ti-building" aria-hidden="true" style={{ fontSize: 13 }} />
                         {getCompanyName(m.empresaId)}
                       </span>
                       <span style={{ marginLeft: 'auto' }}>{statusPill(m.status)}</span>
@@ -220,7 +220,7 @@ const Emails = () => {
 
         <div className="inbox-view crm-card" aria-label="Leitura do e-mail selecionado">
           <div className="crm-card-header">
-            <i className="ti ti-message" style={{ color: 'var(--vesk-orange)', fontSize: 16 }} aria-hidden="true" />
+            <i className="ti ti-message" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
             <div className="crm-card-title">Mensagem</div>
             {active ? (
               <button
@@ -254,7 +254,7 @@ const Emails = () => {
               <div className="email-body">
                 <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>{active.preview || '—'}</p>
                 {active.assunto.toLowerCase().includes('formulário') ? (
-                  <p style={{ color: 'var(--vesk-muted)', marginTop: 12, fontSize: 12 }}>
+                  <p style={{ color: 'var(--vesk-muted)', marginTop: 12, fontSize: 13 }}>
                     <i className="ti ti-forms" aria-hidden="true" style={{ marginRight: 4 }} />
                     Recebido via formulário de contato do site
                   </p>
@@ -263,12 +263,12 @@ const Emails = () => {
 
               <div className="email-actions">
                 <button type="button" className="crm-btn-secondary">
-                  <i className="ti ti-reply" style={{ fontSize: 13 }} aria-hidden="true" />
+                  <i className="ti ti-reply" style={{ fontSize: 14 }} aria-hidden="true" />
                   Responder
                 </button>
                 {isEmailUnread(active.status) ? (
                   <button type="button" className="crm-btn-secondary" onClick={() => updateEmail(active.id, { status: 'Lido' })}>
-                    <i className="ti ti-mail-opened" style={{ fontSize: 13 }} aria-hidden="true" />
+                    <i className="ti ti-mail-opened" style={{ fontSize: 14 }} aria-hidden="true" />
                     Marcar como lido
                   </button>
                 ) : null}
@@ -278,7 +278,7 @@ const Emails = () => {
                   style={{ marginLeft: 'auto' }}
                   onClick={() => void handleDelete(active.id)}
                 >
-                  <i className="ti ti-trash" style={{ fontSize: 13 }} aria-hidden="true" />
+                  <i className="ti ti-trash" style={{ fontSize: 14 }} aria-hidden="true" />
                   Excluir
                 </button>
               </div>

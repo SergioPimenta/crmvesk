@@ -160,11 +160,11 @@ const Contatos = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">
+          <h1 className="crm-page-title">
             Contatos <span>({list.total})</span>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
-            {pendingCount} novos/sem follow-up aguardando atenção
+          </h1>
+          <div className="crm-page-sub">
+            {pendingCount === 1 ? '1 contato aguardando retorno' : `${pendingCount} contatos aguardando retorno`}
           </div>
         </div>
         <div className="crm-page-actions">
@@ -178,11 +178,11 @@ const Contatos = () => {
             />
           </div>
           <button type="button" className="crm-btn-secondary" onClick={() => setIsImportOpen(true)}>
-            <i className="ti ti-file-spreadsheet" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-file-spreadsheet" style={{ fontSize: 14 }} aria-hidden="true" />
             Importar planilha
           </button>
           <button type="button" className="crm-btn-primary" onClick={openCreate}>
-            <i className="ti ti-user-plus" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-user-plus" style={{ fontSize: 14 }} aria-hidden="true" />
             Novo contato
           </button>
         </div>

@@ -467,7 +467,7 @@ async function getContactDealStages(req, contactId) {
   const deal = dealRows[0] ? normalizeRow(dealRows[0]) : null;
   if (!deal) return null;
   const [stageRows] = await pool.query(
-    'SELECT stage_key AS stageKey, titulo FROM pipeline_stages WHERE user_id = ? AND pipeline_id = ? ORDER BY pos ASC, id ASC',
+    'SELECT stage_key AS stageKey, titulo, cor FROM pipeline_stages WHERE user_id = ? AND pipeline_id = ? ORDER BY pos ASC, id ASC',
     [req.userId, deal.pipelineId]
   );
   return { dealId: deal.id, pipelineId: deal.pipelineId, stageKey: deal.stageKey, stages: normalizeRows(stageRows) };
