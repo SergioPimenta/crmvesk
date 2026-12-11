@@ -1,3 +1,4 @@
+import WaAudioDownloadButton from './WaAudioDownloadButton';
 import WaAudioPlayer from './WaAudioPlayer';
 import type { WaMessage } from './types';
 
@@ -45,16 +46,7 @@ const MessageContent = ({ message, avatarLabel }: { message: WaMessage; avatarLa
     return (
       <div className="wa-media-block">
         <WaAudioPlayer src={media.url} avatarLabel={avatarLabel} />
-        <a
-          href={downloadHref(media.url)}
-          download={media.name || 'audio.ogg'}
-          className="wa-media-download"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <i className="ti ti-download" aria-hidden="true" />
-          <span>Baixar áudio</span>
-        </a>
+        <WaAudioDownloadButton url={media.url} name={media.name} />
         {media.caption ? <p>{media.caption}</p> : null}
       </div>
     );
