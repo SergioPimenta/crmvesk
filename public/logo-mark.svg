@@ -1,31 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="55 25 315 190" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+  <!-- Marca VESK: a barra e o triângulo do "V", sobre o verde de destaque do CRM. -->
   <defs>
-    <linearGradient id="brownGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#c96d4a" />
-      <stop offset="100%" stop-color="#8a4528" />
+    <linearGradient id="vesk-tile" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#52dbb8" />
+      <stop offset="1" stop-color="#1f9e80" />
     </linearGradient>
-    <linearGradient id="beigeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#d4c3b3" />
-      <stop offset="100%" stop-color="#b8a090" />
-    </linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.18" />
-    </filter>
   </defs>
-  <polygon
-    points="70,35 145,35 255,200 180,200"
-    fill="url(#brownGradient)"
-    filter="url(#shadow)"
-    stroke="#9a4a2e"
-    stroke-width="3"
+  <rect width="64" height="64" rx="16" fill="url(#vesk-tile)" />
+  <path
+    d="M12.6 20.4h10.2l15.4 22.9H28z"
+    fill="#062720"
+    stroke="#062720"
+    stroke-width="1.6"
     stroke-linejoin="round"
   />
-  <polygon
-    points="265,40 355,40 310,110"
-    fill="url(#beigeGradient)"
-    filter="url(#shadow)"
-    stroke="#d4c3b3"
-    stroke-width="2"
-    stroke-linejoin="round"
-  />
+  <path d="M39.6 21h12l-6 9.4z" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
 </svg>
