@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import ChatStageSelect from './ChatStageSelect';
 import { initials, type WaConversation } from './types';
 
@@ -14,6 +13,8 @@ type Props = {
   onFinish: () => void;
   /** Agendar um retorno com este contato (abre o formulário da Agenda já preenchido). */
   onSchedule: () => void;
+  /** Abre o painel de contato/empresa dentro do próprio WhatsApp (sem sair da conversa). */
+  onViewContact: () => void;
 };
 
 /** Cabeçalho da conversa: contato, responsável e ações (transferir, finalizar, ver contato). */
@@ -28,6 +29,7 @@ const ChatHeader = ({
   onTransfer,
   onFinish,
   onSchedule,
+  onViewContact,
 }: Props) => (
   <div className="wa-chat-head">
     <button
@@ -62,18 +64,29 @@ const ChatHeader = ({
     </div>
     <div className="wa-chat-head-actions">
       {active.contatoId ? <ChatStageSelect contactId={String(active.contatoId)} /> : null}
-      <button type="button" className="crm-btn-secondary" onClick={onSchedule}>
+      {active.contatoId ? (
+        <button
+          type="button"
+          className="crm-icon-btn"
+          title="Ver contato"
+          aria-label="Ver contato"
+          onClick={onViewContact}
+        >
+          <i className="ti ti-address-book" aria-hidden="true" />
+        </button>
+      ) : null}
+      <button type="button" className="crm-icon-btn" title="Agendar retorno" aria-label="Agendar retorno" onClick={onSchedule}>
         <i className="ti ti-calendar-plus" aria-hidden="true" />
-        Agendar
       </button>
       <button
         type="button"
-        className="crm-btn-secondary"
+        className="crm-icon-btn"
+        title="Transferir conversa"
+        aria-label="Transferir conversa"
         onClick={() => onTransfer()}
         disabled={isClosed || !canTransfer}
       >
         <i className="ti ti-arrow-forward-up" aria-hidden="true" />
-        Transferir conversa
       </button>
       <button
         type="button"
@@ -84,11 +97,6 @@ const ChatHeader = ({
         <i className="ti ti-circle-check" aria-hidden="true" />
         {finishing ? 'Salvando…' : 'Finalizar atendimento'}
       </button>
-      {active.contatoId ? (
-        <Link to="/admin/contatos" className="crm-btn-secondary" style={{ padding: '6px 10px', fontSize: 11 }}>
-          Ver contato
-        </Link>
-      ) : null}
     </div>
   </div>
 );

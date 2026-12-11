@@ -1,3 +1,4 @@
+import type { PipelineStage } from '../../contexts/CrmDataContext';
 import { initials, type ListTab, type WaConversation } from './types';
 
 type Props = {
@@ -9,6 +10,12 @@ type Props = {
   closedChats: WaConversation[];
   /** Conversas da aba selecionada. */
   tabChats: WaConversation[];
+  /** Etapas do funil ativo, pra filtrar as conversas por etapa. */
+  stages: PipelineStage[];
+  stageFilter: string | null;
+  onStageFilterChange: (stageKey: string | null) => void;
+  /** Quantas conversas (já considerando a busca) estão em cada etapa. */
+  stageCounts: Map<string, number>;
   loading: boolean;
   activeId?: string;
   authUserId?: number | string;
@@ -33,6 +40,10 @@ const ConversationList = ({
   ongoingChats,
   closedChats,
   tabChats,
+  stages,
+  stageFilter,
+  onStageFilterChange,
+  stageCounts,
   loading,
   activeId,
   authUserId,
@@ -131,6 +142,31 @@ const ConversationList = ({
           {closedChats.length > 0 ? <span className="pipeline-badge">{closedChats.length}</span> : null}
         </button>
       </div>
+
+      {stages.length > 0 ? (
+        <div className="crm-tabs wa-list-tabs wa-stage-filter" aria-label="Filtrar por etapa do funil">
+          <button
+            type="button"
+            className={`crm-tab${!stageFilter ? ' active' : ''}`}
+            onClick={() => onStageFilterChange(null)}
+          >
+            Todas as etapas
+          </button>
+          {stages.map((s) => (
+            <button
+              key={s.stageKey}
+              type="button"
+              className={`crm-tab${stageFilter === s.stageKey ? ' active' : ''}`}
+              onClick={() => onStageFilterChange(s.stageKey)}
+            >
+              {s.titulo}
+              {stageCounts.get(s.stageKey) ? (
+                <span className="pipeline-badge">{stageCounts.get(s.stageKey)}</span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {loading ? <div className="kanban-empty">Carregando…</div> : null}
 
