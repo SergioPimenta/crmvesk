@@ -8,11 +8,9 @@ import { AdminHome, RequirePerm } from './components/RequirePerm';
 const AceitarConvite = lazy(() => import('./pages/AceitarConvite'));
 const Dashboard = lazy(() => import('./admin/Dashboard'));
 const Contatos = lazy(() => import('./admin/Contatos'));
-const Empresas = lazy(() => import('./admin/Empresas'));
 const Pipeline = lazy(() => import('./admin/Pipeline'));
 const Agenda = lazy(() => import('./admin/Agenda'));
 const Emails = lazy(() => import('./admin/Emails'));
-const Relatorios = lazy(() => import('./admin/Relatorios'));
 const Sites = lazy(() => import('./admin/Sites'));
 const Propostas = lazy(() => import('./admin/Propostas'));
 const Integracoes = lazy(() => import('./admin/Integracoes'));
@@ -49,7 +47,7 @@ function App() {
           <Route index element={<AdminHome />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="contatos" element={<Contatos />} />
-          <Route path="empresas" element={<Empresas />} />
+          <Route path="empresas" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="pipeline" element={<Pipeline />} />
           <Route path="agenda" element={<Agenda />} />
           <Route path="emails" element={<Emails />} />
@@ -62,7 +60,7 @@ function App() {
             }
           />
           <Route path="botao-whatsapp" element={<BotaoWhatsApp />} />
-          <Route path="relatorios" element={<Relatorios />} />
+          <Route path="relatorios" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="sites" element={<Sites />} />
           <Route path="propostas" element={<Propostas />} />
           <Route path="scraping" element={<Scraping />} />

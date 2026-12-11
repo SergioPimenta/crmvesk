@@ -73,9 +73,7 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
     {
       titulo: 'Relacionamento',
       itens: [
-        { to: '/admin/empresas', icon: 'ti-building', label: 'Empresas' },
         { to: '/admin/emails', icon: 'ti-mail', label: 'E-mails', count: emailsPendentes },
-        { to: '/admin/relatorios', icon: 'ti-chart-bar', label: 'Relatórios' },
       ],
     },
     {
