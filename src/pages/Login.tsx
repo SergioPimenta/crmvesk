@@ -165,7 +165,7 @@ const Login = () => {
                   <span className="vesk-spinner" aria-label="Carregando" />
                 ) : (
                   <>
-                    <i className="ti ti-login" style={{ fontSize: 14 }} aria-hidden="true" />
+                    <i className="ti ti-login" style={{ fontSize: 15 }} aria-hidden="true" />
                     Entrar no painel
                   </>
                 )}

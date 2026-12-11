@@ -71,8 +71,8 @@ const Fluxos = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">Fluxos</div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
+          <h1 className="crm-page-title">Fluxos</h1>
+          <div className="crm-page-sub">
             Automações que disparam sozinhas quando algo acontece no CRM
           </div>
         </div>
@@ -114,8 +114,8 @@ const Fluxos = () => {
                 <i className="ti ti-brand-whatsapp" style={{ fontSize: 20 }} aria-hidden="true" />
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>Mensagem de boas-vindas</div>
-                <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
+                <div style={{ fontWeight: 700, fontSize: 15 }}>Mensagem de boas-vindas</div>
+                <div className="crm-page-sub">
                   Assim que um contato novo manda a primeira mensagem no WhatsApp (ou escreve de novo numa conversa finalizada), ele cai em "Aguardando" e
                   recebe automaticamente esta resposta — sem atribuir a conversa a ninguém.
                 </div>
@@ -136,7 +136,7 @@ const Fluxos = () => {
                 placeholder="Olá {{nome}}! Recebemos sua mensagem e em breve alguém da equipe vai te atender."
                 required={enabled}
               />
-              <div style={{ fontSize: 11, color: 'var(--vesk-muted)', marginTop: 4 }}>
+              <div style={{ fontSize: 12.5, color: 'var(--vesk-muted)', marginTop: 4 }}>
                 Use <code>{'{{nome}}'}</code> para inserir o nome do contato automaticamente.
               </div>
             </div>
@@ -160,8 +160,8 @@ const Fluxos = () => {
       </div>
 
       <div className="crm-card" style={{ padding: 20, marginTop: 16, opacity: 0.6 }}>
-        <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>Mais fluxos em breve</div>
-        <div style={{ fontSize: 12, color: 'var(--vesk-muted)' }}>
+        <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>Mais fluxos em breve</div>
+        <div style={{ fontSize: 13, color: 'var(--vesk-muted)' }}>
           Atribuição automática por etapa do pipeline, follow-up de leads parados e notificações de conversas
           esquecidas na fila estão nos próximos passos.
         </div>

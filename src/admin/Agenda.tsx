@@ -167,8 +167,8 @@ const Agenda = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">Agenda</div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
+          <h1 className="crm-page-title">Agenda</h1>
+          <div className="crm-page-sub">
             Reuniões, ligações, follow-ups e tarefas com data e hora
           </div>
         </div>
@@ -184,7 +184,7 @@ const Agenda = () => {
           </div>
           <GoogleCalendarMenu />
           <button type="button" className="crm-btn-primary" onClick={() => openCreate()}>
-            <i className="ti ti-plus" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-plus" style={{ fontSize: 14 }} aria-hidden="true" />
             Nova atividade
           </button>
         </div>

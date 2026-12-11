@@ -250,10 +250,10 @@ const Usuarios = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">
+          <h1 className="crm-page-title">
             Usuários <span>({filtered.length})</span>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
+          </h1>
+          <div className="crm-page-sub">
             Convide sua equipe para acessar os mesmos leads, pipeline, relatórios e conversas de WhatsApp
           </div>
         </div>
@@ -268,7 +268,7 @@ const Usuarios = () => {
             />
           </div>
           <button type="button" className="crm-btn-primary" onClick={openInvite}>
-            <i className="ti ti-user-plus" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-user-plus" style={{ fontSize: 14 }} aria-hidden="true" />
             Convidar usuário
           </button>
         </div>
@@ -290,7 +290,7 @@ const Usuarios = () => {
 
       {invites.length > 0 ? (
         <div className="crm-card" style={{ marginBottom: 16 }}>
-          <div style={{ padding: '12px 16px', fontWeight: 600, fontSize: 13, borderBottom: '1px solid var(--vesk-border, #26262a)' }}>
+          <div style={{ padding: '12px 16px', fontWeight: 600, fontSize: 14, borderBottom: '1px solid var(--vesk-border, #26262a)' }}>
             Convites pendentes ({invites.length})
           </div>
           <table className="crm-table" aria-label="Convites pendentes">

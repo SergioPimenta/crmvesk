@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import CrmLayout from '../components/crm/CrmLayout';
 import Modal from '../components/crm/Modal';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCrmData, type StageKey } from '../contexts/CrmDataContext';
-import { countOpenDeals, groupDealsByStage } from '../utils/pipelineDeals';
+import { formatBRL, groupDealsByStage, isDealClosed, parseDealValue, withDisplayColors } from '../utils/pipelineDeals';
 
 const Pipeline = () => {
   const navigate = useNavigate();
@@ -11,6 +11,7 @@ const Pipeline = () => {
   const {
     deals,
     companies,
+    getCompanyName,
     pipelines,
     stages,
     activePipelineId,
@@ -27,6 +28,9 @@ const Pipeline = () => {
     updateDealStage,
   } = useCrmData();
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditDealOpen, setIsEditDealOpen] = useState(false);
   const [editingDealId, setEditingDealId] = useState<string | null>(null);
@@ -53,6 +57,8 @@ const Pipeline = () => {
   }, []);
 
   const stagesForActive = useMemo(() => stages.filter((s) => s.pipelineId === activePipelineId).sort((a, b) => a.pos - b.pos), [activePipelineId, stages]);
+  // Só para o quadro: o modal de etapas usa as cores salvas, para não gravar a cor de exibição sem querer.
+  const boardStages = useMemo(() => withDisplayColors(stagesForActive), [stagesForActive]);
   const dealsForActive = useMemo(() => deals.filter((d) => (activePipelineId ? d.pipelineId === activePipelineId : true)), [activePipelineId, deals]);
 
   const dealsByStage = useMemo(
@@ -60,10 +66,30 @@ const Pipeline = () => {
     [dealsForActive, stagesForActive]
   );
 
-  const totalOpen = useMemo(() => {
-    const open = countOpenDeals(dealsForActive, stagesForActive);
-    return `${open} negócios em aberto`;
-  }, [dealsForActive, stagesForActive]);
+  const openDeals = useMemo(() => dealsForActive.filter((d) => !isDealClosed(d, stagesForActive)), [dealsForActive, stagesForActive]);
+  const openCount = openDeals.length;
+  const openValue = useMemo(() => openDeals.reduce((sum, d) => sum + parseDealValue(d.valor), 0), [openDeals]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onPointer = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
+  const runMenu = (action: () => void) => {
+    setMenuOpen(false);
+    action();
+  };
 
   const formatDealPhone = (phone?: string) => {
     if (!phone) return '—';
@@ -77,6 +103,7 @@ const Pipeline = () => {
     if (!draggingId) return;
     updateDealStage(draggingId, stageKey);
     setDraggingId(null);
+    setDropTarget(null);
   };
 
   const resetForm = () =>
@@ -247,143 +274,169 @@ const Pipeline = () => {
 
   return (
     <CrmLayout>
-      <div className="crm-page-header">
-        <div>
-          <div className="crm-page-title">
-            Pipeline <span>(kanban)</span>
+      <div className="crm-page-header pipeline-header">
+        <div className="pipeline-heading">
+          <h1 className="crm-page-title">Funil de vendas</h1>
+          <div className="pipeline-summary">
+            <span>
+              <strong>{openCount}</strong> {openCount === 1 ? 'negócio em aberto' : 'negócios em aberto'}
+            </span>
+            {openValue > 0 ? (
+              <span>
+                <strong>{formatBRL(openValue)}</strong> em negociação
+              </span>
+            ) : null}
           </div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>{totalOpen} · arraste cards entre as etapas</div>
         </div>
         <div className="crm-page-actions">
-          <select
-            value={activePipelineId ?? ''}
-            onChange={(e) => setActivePipelineId(e.target.value || null)}
-            className="crm-btn-secondary"
-            style={{ padding: '8px 10px' }}
-            aria-label="Selecionar funil"
-          >
-            {pipelines.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nome}
-              </option>
-            ))}
-          </select>
+          {pipelines.length > 1 ? (
+            <label className="pipeline-switch">
+              <span className="sr-only">Funil exibido</span>
+              <select value={activePipelineId ?? ''} onChange={(e) => setActivePipelineId(e.target.value || null)}>
+                {pipelines.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome}
+                  </option>
+                ))}
+              </select>
+              <i className="ti ti-chevron-down" aria-hidden="true" />
+            </label>
+          ) : null}
 
-          <button
-            type="button"
-            className="crm-btn-secondary"
-            onClick={openRenamePipeline}
-            disabled={!activePipelineId}
-            title="Editar nome do funil"
-            aria-label="Editar nome do funil"
-          >
-            <i className="ti ti-pencil" style={{ fontSize: 13 }} aria-hidden="true" />
-            Renomear funil
-          </button>
+          <div className="pipeline-menu" ref={menuRef}>
+            <button
+              type="button"
+              className="crm-btn-secondary"
+              aria-haspopup="true"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <i className="ti ti-adjustments-horizontal" aria-hidden="true" />
+              Ajustar funil
+            </button>
+            {menuOpen ? (
+              <div className="pipeline-menu-panel" role="menu">
+                <button type="button" role="menuitem" onClick={() => runMenu(openStages)} disabled={!activePipelineId}>
+                  <i className="ti ti-columns-3" aria-hidden="true" />
+                  Configurar etapas
+                </button>
+                <button type="button" role="menuitem" onClick={() => runMenu(openRenamePipeline)} disabled={!activePipelineId}>
+                  <i className="ti ti-pencil" aria-hidden="true" />
+                  Renomear funil
+                </button>
+                <button type="button" role="menuitem" onClick={() => runMenu(() => setIsNewPipelineOpen(true))}>
+                  <i className="ti ti-plus" aria-hidden="true" />
+                  Criar outro funil
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="danger"
+                  onClick={() => runMenu(() => void handleDeletePipeline())}
+                  disabled={!canDeletePipeline}
+                  title={canDeletePipeline ? undefined : 'É necessário manter pelo menos um funil'}
+                >
+                  <i className="ti ti-trash" aria-hidden="true" />
+                  Excluir este funil
+                </button>
+              </div>
+            ) : null}
+          </div>
 
-          <button type="button" className="crm-btn-secondary" onClick={() => setIsNewPipelineOpen(true)}>
-            <i className="ti ti-plus" style={{ fontSize: 13 }} aria-hidden="true" />
-            Novo funil
-          </button>
-
-          <button
-            type="button"
-            className="crm-btn-secondary crm-btn-danger"
-            onClick={() => void handleDeletePipeline()}
-            disabled={!canDeletePipeline}
-            title={canDeletePipeline ? 'Excluir funil selecionado' : 'É necessário manter pelo menos um funil'}
-          >
-            <i className="ti ti-trash" style={{ fontSize: 13 }} aria-hidden="true" />
-            Excluir funil
-          </button>
-
-          <button type="button" className="crm-btn-secondary" onClick={openStages} disabled={!activePipelineId}>
-            <i className="ti ti-adjustments" style={{ fontSize: 13 }} aria-hidden="true" />
-            Configurar etapas
-          </button>
           <button type="button" className="crm-btn-primary" onClick={openCreate}>
-            <i className="ti ti-plus" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-plus" aria-hidden="true" />
             Novo negócio
           </button>
         </div>
       </div>
 
       <div className="kanban-board" aria-label="Funil de vendas em kanban">
-        {stagesForActive.map((s) => {
+        {boardStages.map((s) => {
           const items = dealsByStage.get(s.stageKey) ?? [];
+          const total = items.reduce((sum, d) => sum + parseDealValue(d.valor), 0);
           return (
             <section
               key={s.stageKey}
-              className="kanban-col"
-              onDragOver={(e) => e.preventDefault()}
+              className={`kanban-col${dropTarget === s.stageKey ? ' drop-target' : ''}`}
+              style={{ ['--stage' as string]: s.cor }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (dropTarget !== s.stageKey) setDropTarget(s.stageKey);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropTarget(null);
+              }}
               onDrop={() => onDropStage(s.stageKey)}
               aria-label={`Etapa ${s.titulo}`}
             >
               <div className="kanban-col-head">
-                <span className="pipeline-dot" style={{ background: s.cor }} />
-                <span>{s.titulo}</span>
-                <span className="kanban-count">{items.length}</span>
+                <div className="kanban-col-title">
+                  <span className="pipeline-dot" aria-hidden="true" />
+                  <span>{s.titulo}</span>
+                  <span className="kanban-count">{items.length}</span>
+                </div>
+                {total > 0 ? <div className="kanban-col-total">{formatBRL(total, { compact: true })}</div> : null}
               </div>
 
-              <div className="kanban-col-body">
-                {items.map((d) => (
-                  <div
-                    key={d.id}
-                    className={`pipeline-deal kanban-card${draggingId === d.id ? ' dragging' : ''}`}
-                    draggable
-                    onDragStart={() => setDraggingId(d.id)}
-                    onDragEnd={() => setDraggingId(null)}
-                    role="listitem"
-                    aria-label={`${d.contatoNome || d.titulo} — ${d.contatoEmail || 'sem e-mail'}`}
-                  >
-                    <div className="pipeline-deal-top">
-                      <div className="pipeline-deal-name">{d.contatoNome || d.titulo}</div>
-                      <div className="pipeline-deal-actions">
-                        <button
-                          type="button"
-                          className="pipeline-deal-action"
-                          onMouseDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openEditDeal(d.id);
-                          }}
-                          aria-label={`Editar ${d.titulo}`}
-                          title="Editar"
-                        >
-                          <i className="ti ti-pencil" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          className="pipeline-deal-action danger"
-                          onMouseDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            void handleDeleteDeal(d.id);
-                          }}
-                          aria-label={`Excluir ${d.titulo}`}
-                          title="Excluir"
-                        >
-                          <i className="ti ti-trash" aria-hidden="true" />
-                        </button>
+              <div className="kanban-col-body" role="list">
+                {items.map((d) => {
+                  const empresa = d.empresaId ? getCompanyName(d.empresaId) : '';
+                  const nome = d.contatoNome || d.titulo;
+                  const valor = parseDealValue(d.valor);
+                  const subtitulo = d.contatoNome && d.titulo && d.titulo !== d.contatoNome ? d.titulo : empresa && empresa !== '—' ? empresa : '';
+                  return (
+                    <article
+                      key={d.id}
+                      className={`kanban-card deal-card${draggingId === d.id ? ' dragging' : ''}`}
+                      draggable
+                      onDragStart={() => setDraggingId(d.id)}
+                      onDragEnd={() => {
+                        setDraggingId(null);
+                        setDropTarget(null);
+                      }}
+                      role="listitem"
+                      aria-label={nome}
+                    >
+                      <div className="deal-card-name">{nome}</div>
+                      {subtitulo ? <div className="deal-card-sub">{subtitulo}</div> : null}
+                      {d.contatoTelefone ? (
+                        <div className="deal-card-phone">
+                          <i className="ti ti-phone" aria-hidden="true" />
+                          {formatDealPhone(d.contatoTelefone)}
+                        </div>
+                      ) : null}
+                      <div className="deal-card-foot">
+                        {valor > 0 ? <span className="deal-card-value">{formatBRL(valor)}</span> : null}
+                        {d.prob ? <span className="deal-card-prob">{d.prob}</span> : null}
+                        <div className="deal-card-actions">
+                          {d.contatoId ? (
+                            <button
+                              type="button"
+                              className="deal-card-action chat"
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onClick={() => navigate(`/admin/whatsapp?contato=${d.contatoId}`)}
+                              aria-label={`Abrir conversa com ${nome}`}
+                              title="Abrir conversa"
+                            >
+                              <i className="ti ti-brand-whatsapp" aria-hidden="true" />
+                            </button>
+                          ) : null}
+                          <button
+                            type="button"
+                            className="deal-card-action"
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onClick={() => openEditDeal(d.id)}
+                            aria-label={`Editar ${d.titulo}`}
+                            title="Editar negócio"
+                          >
+                            <i className="ti ti-pencil" aria-hidden="true" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                    <div className="pipeline-deal-meta">
-                      <div className="pipeline-deal-meta-row">
-                        <i className="ti ti-mail" aria-hidden="true" />
-                        <span>{d.contatoEmail?.trim() || '—'}</span>
-                      </div>
-                      <div className="pipeline-deal-meta-row">
-                        <i className="ti ti-phone" aria-hidden="true" />
-                        <span>{formatDealPhone(d.contatoTelefone)}</span>
-                      </div>
-                    </div>
-                    <div className="pipeline-deal-bottom">
-                      <span className="pipeline-deal-val">{d.valor}</span>
-                      <span className="pipeline-deal-prob">{d.prob}</span>
-                    </div>
-                  </div>
-                ))}
-                {items.length === 0 ? <div className="kanban-empty">Solte um card aqui</div> : null}
+                    </article>
+                  );
+                })}
+                {items.length === 0 ? <div className="kanban-empty">Arraste um negócio para cá</div> : null}
               </div>
             </section>
           );
@@ -546,7 +599,7 @@ const Pipeline = () => {
                 aria-label={`Excluir etapa ${s.titulo}`}
                 title={canDeleteStage ? 'Excluir etapa' : 'O funil precisa ter pelo menos uma etapa'}
               >
-                <i className="ti ti-trash" style={{ fontSize: 14 }} aria-hidden="true" />
+                <i className="ti ti-trash" style={{ fontSize: 15 }} aria-hidden="true" />
               </button>
             </div>
           ))}

@@ -144,9 +144,9 @@ const Sites = () => {
       <div className="sa-root">
         <div className="crm-page-header">
           <div>
-            <div className="crm-page-title">
-              Sites <span>monitoramento</span>
-            </div>
+            <h1 className="crm-page-title">
+              Sites
+            </h1>
             <div className="sa-subtitle">
               Acessos, origem, regiões, cliques e o caminho até o contato nos sites integrados
             </div>

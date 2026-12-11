@@ -41,7 +41,7 @@ const LeadOwnerField = ({ id, value, onChange }: Props) => {
           </option>
         ))}
       </select>
-      <small style={{ color: 'var(--vesk-muted)', fontSize: 11 }}>
+      <small style={{ color: 'var(--vesk-muted)', fontSize: 12.5 }}>
         Usuários comuns só enxergam os leads que são deles. No rodízio, cada novo lead vai para o usuário comum que
         está há mais tempo sem receber um.
       </small>

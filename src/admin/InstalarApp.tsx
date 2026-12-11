@@ -81,10 +81,10 @@ const InstalarApp = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">
-            Baixar <span>app</span>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
+          <h1 className="crm-page-title">
+            Baixar o app
+          </h1>
+          <div className="crm-page-sub">
             Instale o VESK CRM no seu dispositivo para acesso rápido e notificações
           </div>
         </div>
@@ -122,7 +122,7 @@ const InstalarApp = () => {
       <div className="install-cols">
         <div className="crm-card">
           <div className="crm-card-header">
-            <i className="ti ti-star" style={{ color: 'var(--vesk-orange)' }} aria-hidden="true" />
+            <i className="ti ti-star" style={{ color: 'var(--vesk-accent)' }} aria-hidden="true" />
             <div className="crm-card-title">Vantagens</div>
           </div>
           <ul className="install-benefits">
@@ -137,7 +137,7 @@ const InstalarApp = () => {
 
         <div className="crm-card">
           <div className="crm-card-header">
-            <i className="ti ti-list-check" style={{ color: 'var(--vesk-orange)' }} aria-hidden="true" />
+            <i className="ti ti-list-check" style={{ color: 'var(--vesk-accent)' }} aria-hidden="true" />
             <div className="crm-card-title">{instructions.title}</div>
           </div>
           <ol className="install-steps">

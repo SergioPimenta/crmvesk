@@ -27,20 +27,20 @@ const Relatorios = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">
-            Relatórios <span>analytics</span>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
+          <h1 className="crm-page-title">
+            Relatórios
+          </h1>
+          <div className="crm-page-sub">
             Indicadores de desempenho para decisões baseadas em dados
           </div>
         </div>
         <div className="crm-page-actions">
           <button type="button" className="crm-btn-secondary">
-            <i className="ti ti-download" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-download" style={{ fontSize: 14 }} aria-hidden="true" />
             Exportar
           </button>
           <button type="button" className="crm-btn-primary">
-            <i className="ti ti-calendar" style={{ fontSize: 13 }} aria-hidden="true" />
+            <i className="ti ti-calendar" style={{ fontSize: 14 }} aria-hidden="true" />
             Período
           </button>
         </div>
@@ -80,7 +80,7 @@ const Relatorios = () => {
       <div className="crm-two-col">
         <div className="crm-card">
           <div className="crm-card-header">
-            <i className="ti ti-chart-bar" style={{ color: 'var(--vesk-orange)', fontSize: 16 }} aria-hidden="true" />
+            <i className="ti ti-chart-bar" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
             <div className="crm-card-title">Performance por vendedor</div>
             <span className="pipeline-badge">fechados · conversão</span>
           </div>
@@ -102,7 +102,7 @@ const Relatorios = () => {
 
         <div className="crm-card">
           <div className="crm-card-header">
-            <i className="ti ti-radar" style={{ color: 'var(--vesk-orange)', fontSize: 16 }} aria-hidden="true" />
+            <i className="ti ti-radar" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
             <div className="crm-card-title">Origem dos leads</div>
             <button type="button" className="crm-card-action">
               Ver detalhes →

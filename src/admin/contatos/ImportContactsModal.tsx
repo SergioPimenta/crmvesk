@@ -132,7 +132,7 @@ const ImportContactsModal = ({ open, onClose, onImported }: Props) => {
       onClose={close}
     >
       <div className="crm-form" style={{ display: 'grid', gap: 12 }}>
-        <div style={{ fontSize: 12, color: 'var(--vesk-muted)', lineHeight: 1.5 }}>
+        <div style={{ fontSize: 13, color: 'var(--vesk-muted)', lineHeight: 1.5 }}>
           Colunas: NOME, E-MAIL, TELEFONE, SITE, EMPRESA, TIPO (Lead, Cliente ou Prospect), FUNIL e ETAPA DO FUNIL.
           Só o nome é obrigatório; funil e etapa vazios usam o funil padrão e a primeira etapa. Contatos com telefone
           já cadastrado são ignorados.{' '}
@@ -178,7 +178,7 @@ const ImportContactsModal = ({ open, onClose, onImported }: Props) => {
               {result.errors.length > 0 ? ` · ${result.errors.length} com problema` : ''}.
             </div>
             {result.errors.length > 0 ? (
-              <ul style={{ margin: '8px 0 0', paddingLeft: 18, maxHeight: 160, overflow: 'auto', fontSize: 12 }}>
+              <ul style={{ margin: '8px 0 0', paddingLeft: 18, maxHeight: 160, overflow: 'auto', fontSize: 13 }}>
                 {result.errors.map((e) => (
                   <li key={`${e.linha}-${e.nome}`}>
                     Linha {e.linha} ({e.nome}): {e.motivo}

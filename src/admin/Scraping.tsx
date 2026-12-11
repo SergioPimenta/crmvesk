@@ -241,10 +241,10 @@ const Scraping = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">Google Maps Scraping</div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
-            Busque empresas e visualize nome, telefone e site em uma tabela — gratuito via Python + Playwright.
-            Cada busca traz apenas empresas novas: repetir o mesmo termo nunca devolve resultados já trazidos.
+          <h1 className="crm-page-title">Buscar leads</h1>
+          <div className="crm-page-sub">
+            Encontre empresas no Google Maps com nome, telefone e site.
+            Cada busca traz só empresas que você ainda não tem.
           </div>
         </div>
       </div>
@@ -346,7 +346,7 @@ const Scraping = () => {
 
       <div className="crm-card scrape-results-card">
         <div className="crm-card-header scrape-results-header">
-          <i className="ti ti-list" style={{ color: 'var(--vesk-orange)', fontSize: 16 }} aria-hidden="true" />
+          <i className="ti ti-list" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
           <div className="crm-card-title">Resultados</div>
           {results.length > 0 ? <span className="pipeline-badge">{results.length}</span> : null}
           {results.length > 0 ? (

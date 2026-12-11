@@ -224,10 +224,10 @@ const Integracoes = () => {
     <CrmLayout>
       <div className="crm-page-header">
         <div>
-          <div className="crm-page-title">Integrações</div>
-          <div style={{ fontSize: 12, color: 'var(--vesk-muted)', marginTop: 2 }}>
+          <h1 className="crm-page-title">Integrações</h1>
+          <div className="crm-page-sub">
             Conecte canais externos ao CRM ·{' '}
-            <Link to="/admin/whatsapp" style={{ color: 'var(--vesk-orange)' }}>
+            <Link to="/admin/whatsapp" style={{ color: 'var(--vesk-accent)' }}>
               Abrir chat WhatsApp
             </Link>
           </div>
