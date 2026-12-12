@@ -129,6 +129,7 @@ export async function filterNewResults(userId, query, results, limit, filters) {
 
   // O que não passa nos filtros nem é marcado como visto: pode aparecer numa busca sem eles.
   const entries = list.filter((item) => matchesFilters(item, rules)).map((item) => ({ item, keys: resultKeys(item) }));
+  skipped.filtered = list.length - entries.length;
   const allKeys = [...new Set(entries.flatMap((e) => e.keys))];
 
   const seen = new Set();

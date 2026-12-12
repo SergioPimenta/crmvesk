@@ -5045,6 +5045,15 @@ body.vesk-app {
   color: var(--vesk-accent);
 }
 
+.scrape-status-warn {
+  border-color: #e6b04a55;
+  color: #e6b04a;
+}
+
+:root[data-theme='light'] .scrape-status-warn {
+  color: #a86b14;
+}
+
 .scrape-status-error {
   border-color: #e0525240;
   color: #e05252;

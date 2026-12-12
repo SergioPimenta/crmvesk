@@ -25,7 +25,7 @@ test('descarta já salvos, já com conversa no WhatsApp, já vistos (qualquer te
   install({ seen: ['site:clinicaa.com.br'] });
   const data = await filterNewResults(1, 'dentistas em curitiba', results, 10);
   assert.deepEqual(data.results.map((r) => r.nome), ['Clínica D', 'Clínica E']);
-  assert.deepEqual(data.skipped, { seen: 1, contact: 1, whatsapp: 1, batch: 1 });
+  assert.deepEqual(data.skipped, { seen: 1, contact: 1, whatsapp: 1, batch: 1, filtered: 0 });
 });
 
 test('marca como vistos só os devolvidos, com todas as chaves', async () => {
