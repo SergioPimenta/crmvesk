@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import CrmLayout from '../components/crm/CrmLayout';
+import { useNavigate } from 'react-router-dom';
 import { useCrmData } from '../contexts/CrmDataContext';
 import { useAuth } from '../contexts/AuthContext';
 import { stageToContactEtapa } from '../utils/crmStage';
@@ -7,9 +8,10 @@ import ActivityModal, { type ActivityDefaults } from './agenda/ActivityModal';
 import { useTeamMembers } from './agenda/useTeamMembers';
 import { CreateContactModal, EditContactModal } from './contatos/ContactModals';
 import ContactsTable from './contatos/ContactsTable';
+import ContactsToolbar from './contatos/ContactsToolbar';
 import ImportContactsModal from './contatos/ImportContactsModal';
 import OwnerAssignBar from './contatos/OwnerAssignBar';
-import type { ContactTab } from './contatos/types';
+import { DEFAULT_FILTERS, type ContactFilters, type ContactTab } from './contatos/types';
 import { useContactForm } from './contatos/useContactForm';
 import { useContactsPage } from './contatos/useContactsPage';
 import { useOwnerAssignment } from './contatos/useOwnerAssignment';
@@ -26,13 +28,11 @@ const TAB_LABEL: Record<ContactTab, string> = {
 const Contatos = () => {
   const {
     contacts,
-    companies,
     pipelines,
     activePipelineId,
     addContact,
     updateContact,
     deleteContact,
-    getCompanyName,
     refreshCrmData,
   } = useCrmData();
   const { user: authUser, can } = useAuth();
@@ -42,6 +42,8 @@ const Contatos = () => {
   const [activeTab, setActiveTab] = useState<ContactTab>('Todos');
   const [query, setQuery] = useState('');
   const [onlyUnowned, setOnlyUnowned] = useState(false);
+  const [filters, setFilters] = useState<ContactFilters>(DEFAULT_FILTERS);
+  const navigate = useNavigate();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -50,7 +52,7 @@ const Contatos = () => {
   const members = useTeamMembers();
 
   // Lista paginada no servidor; recarrega quando o contexto muda (contato criado, editado, excluído, atribuído).
-  const list = useContactsPage({ query, tab: activeTab, onlyUnowned, refreshKey: contacts });
+  const list = useContactsPage({ query, tab: activeTab, onlyUnowned, filters, refreshKey: contacts });
   const owners = useOwnerAssignment(isAdmin, refreshCrmData);
   const { clearSelection } = owners;
   const { form, setForm, formStages, sortedFormStages, stagesStatus, reloadStages, resetForm, loadForEdit } = useContactForm({
@@ -60,11 +62,22 @@ const Contatos = () => {
   });
 
   const pendingCount = useMemo(() => contacts.filter((c) => c.precisaFollowUp).length, [contacts]);
+  // Só as etapas que existem nos contatos (funis podem ter nomes próprios).
+  const etapas = useMemo(
+    () => [...new Set(contacts.map((c) => c.etapa).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
+    [contacts]
+  );
+  const hasFilters = Boolean(query.trim() || filters.etapa || filters.origem || onlyUnowned);
+  const clearFilters = () => {
+    setQuery('');
+    setOnlyUnowned(false);
+    setFilters((f) => ({ ...DEFAULT_FILTERS, ordem: f.ordem }));
+  };
 
   // Mudou a busca ou um filtro: a seleção de contatos é descartada.
   useEffect(() => {
     clearSelection();
-  }, [activeTab, list.debouncedQuery, onlyUnowned, clearSelection]);
+  }, [activeTab, list.debouncedQuery, onlyUnowned, filters.etapa, filters.origem, clearSelection]);
 
   const openCreate = () => {
     resetForm();
@@ -89,7 +102,6 @@ const Contatos = () => {
         email: form.email.trim(),
         telefone: form.telefone.trim(),
         site: form.site.trim(),
-        empresaId: form.empresaId || undefined,
         tipo: form.tipo,
         etapa,
         precisaFollowUp: true,
@@ -147,7 +159,6 @@ const Contatos = () => {
       email: form.email.trim(),
       telefone: form.telefone.trim(),
       site: form.site.trim(),
-      empresaId: form.empresaId || undefined,
       tipo: form.tipo,
       etapa: form.etapa,
       ultimaInteracao: current.ultimaInteracao || 'Atualizado',
@@ -169,15 +180,6 @@ const Contatos = () => {
           </div>
         </div>
         <div className="crm-page-actions">
-          <div className="crm-inline-search" role="search">
-            <i className="ti ti-search si" aria-hidden="true" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por nome, e-mail ou empresa…"
-              aria-label="Buscar contatos"
-            />
-          </div>
           {can('crm.import') ? (
             <button type="button" className="crm-btn-secondary" onClick={() => setIsImportOpen(true)}>
               <i className="ti ti-file-spreadsheet" style={{ fontSize: 14 }} aria-hidden="true" />
@@ -192,7 +194,7 @@ const Contatos = () => {
       </div>
 
       <div className="crm-card">
-        <div className="crm-tabs" aria-label="Filtro de contatos">
+        <div className="crm-tabs contacts-tabs" aria-label="Filtro de contatos">
           {TABS.map((tab) => (
             <button
               key={tab}
@@ -205,7 +207,17 @@ const Contatos = () => {
           ))}
         </div>
 
-        {isAdmin ? (
+        <ContactsToolbar
+          query={query}
+          onQueryChange={setQuery}
+          filters={filters}
+          onFiltersChange={setFilters}
+          etapas={etapas}
+          hasFilters={hasFilters}
+          onClear={clearFilters}
+        />
+
+        {isAdmin && (list.unownedTotal > 0 || onlyUnowned || owners.selectedIds.size > 0 || owners.assignError) ? (
           <OwnerAssignBar
             unownedCount={list.unownedTotal}
             onlyUnowned={onlyUnowned}
@@ -229,8 +241,10 @@ const Contatos = () => {
           onToggleSelected={owners.toggleSelected}
           onSelectAll={owners.selectAll}
           ownerName={owners.ownerName}
-          getCompanyName={getCompanyName}
+          hasFilters={hasFilters}
+          onClearFilters={clearFilters}
           onEdit={openEdit}
+          onOpenChat={can('whatsapp.access') ? (id) => navigate(`/admin/whatsapp?contato=${id}`) : undefined}
           onDelete={can('crm.delete') ? (id) => void handleDelete(id) : undefined}
           page={list.page}
           totalPages={list.totalPages}
@@ -249,7 +263,6 @@ const Contatos = () => {
         open={isCreateOpen}
         form={form}
         setForm={setForm}
-        companies={companies}
         pipelines={pipelines}
         sortedFormStages={sortedFormStages}
         stagesStatus={stagesStatus}
@@ -262,7 +275,6 @@ const Contatos = () => {
         open={isEditOpen}
         form={form}
         setForm={setForm}
-        companies={companies}
         contactId={editingId}
         onSchedule={scheduleForContact}
         onClose={() => setIsEditOpen(false)}

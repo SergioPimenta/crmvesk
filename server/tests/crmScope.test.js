@@ -232,3 +232,29 @@ test('GET /contacts?contatados=nao|sim: "Todos" exclui os contatados e "Contatad
   assert.match(sql, /EXISTS \(SELECT 1 FROM whatsapp_chats/);
   assert.doesNotMatch(sql, /NOT \(\s*EXISTS/);
 });
+
+test('GET /contacts: filtra por etapa e origem, e ordena só pelas opções conhecidas', async () => {
+  await request(ADMIN, 'GET', `/contacts?page=1&etapa=${encodeURIComponent('Em contato')}&origem=maps&ordem=nome`, null, pagedHandler);
+  const q = findCall(/LIMIT \? OFFSET \?/);
+  assert.match(q.sql, /c\.etapa = \?/);
+  assert.match(q.sql, /c\.ultima_interacao LIKE \? OR c\.ultima_interacao LIKE \?/);
+  assert.match(q.sql, /ORDER BY LOWER\(c\.nome\) ASC/);
+  assert.deepEqual(q.params.slice(0, 4), [1, 'Em contato', 'Google Maps%', 'Importado do Google Maps%']);
+
+  await request(ADMIN, 'GET', '/contacts?page=1&origem=toString&ordem=c.nome;DROP', null, pagedHandler);
+  const safe = findCall(/LIMIT \? OFFSET \?/);
+  assert.doesNotMatch(safe.sql, /ultima_interacao LIKE|DROP/);
+  assert.match(safe.sql, /ORDER BY c\.id DESC/);
+});
+
+// A tela não manda mais "empresa": editar não pode apagar um vínculo já gravado.
+test('PUT de contato, negócio e proposta sem empresa preserva a que está no banco', async () => {
+  await request(ADMIN, 'PUT', '/contacts/5', { nome: 'Ana' });
+  assert.match(findCall(/^UPDATE contacts SET/).sql, /company_id = COALESCE\(\?, company_id\)/);
+  await request(ADMIN, 'PUT', '/deals/5', { titulo: 'Negócio', pipelineId: 1 }, (sql) =>
+    /FROM deals/.test(sql) ? [{ id: 5, pipelineId: 1, stageKey: 'prospeccao' }] : undefined
+  );
+  assert.match(findCall(/^UPDATE deals SET/).sql, /company_id = COALESCE\(\?, company_id\)/);
+  await request(ADMIN, 'PUT', '/proposals/5', { titulo: 'Proposta' });
+  assert.match(findCall(/^UPDATE proposals SET/).sql, /company_id = COALESCE\(\?, company_id\)/);
+});

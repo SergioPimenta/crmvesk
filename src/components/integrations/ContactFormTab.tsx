@@ -4,7 +4,7 @@ import { useCrmData } from '../../contexts/CrmDataContext';
 import { api } from '../../services/api';
 import LeadOwnerField, { ownerPayload, ownerValueFrom } from './LeadOwnerField';
 
-type CrmField = 'nome' | 'email' | 'telefone' | 'mensagem' | 'empresa';
+type CrmField = 'nome' | 'email' | 'telefone' | 'mensagem';
 
 type FieldMapping = {
   crmField: CrmField;
@@ -90,13 +90,6 @@ const CRM_FIELD_DEFS: {
     hint: 'Texto livre ou observações do formulário',
     defaultEnabled: true,
   },
-  {
-    crmField: 'empresa',
-    label: 'Empresa',
-    icon: 'ti-building',
-    hint: 'Nome da empresa ou organização',
-    defaultEnabled: false,
-  },
 ];
 
 const FORM_SELECTOR_PRESETS = [
@@ -119,7 +112,6 @@ const DEFAULT_FIELD_MAPPINGS: FieldMapping[] = [
     selector: "textarea[name='mensagem'], textarea[name='message'], textarea",
     label: 'Mensagem',
   },
-  { crmField: 'empresa', selector: "input[name='empresa'], input[name='company']", label: 'Empresa' },
 ];
 
 const CRM_FIELD_LABEL: Record<CrmField, string> = {
@@ -127,7 +119,6 @@ const CRM_FIELD_LABEL: Record<CrmField, string> = {
   email: 'E-mail',
   telefone: 'Telefone',
   mensagem: 'Mensagem',
-  empresa: 'Empresa',
 };
 
 function defaultFieldConfig(def: (typeof CRM_FIELD_DEFS)[number]): FieldConfig {

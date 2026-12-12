@@ -149,7 +149,7 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
         <div className="crm-badge">Beta</div>
         <div className="crm-search">
           <i className="ti ti-search si" aria-hidden="true" />
-          <input type="text" placeholder="Buscar contato, empresa…" aria-label="Buscar" />
+          <input type="text" placeholder="Buscar contato…" aria-label="Buscar" />
         </div>
         <div className="crm-topbar-actions">
           <NotificationMenu />

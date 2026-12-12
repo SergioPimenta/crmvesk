@@ -7,7 +7,6 @@ type SheetRow = {
   email: string;
   telefone: string;
   site: string;
-  empresa: string;
   tipo: string;
   funil: string;
   etapa: string;
@@ -36,7 +35,6 @@ const COLUMNS: Record<string, keyof SheetRow> = {
   email: 'email',
   telefone: 'telefone',
   site: 'site',
-  empresa: 'empresa',
   tipo: 'tipo',
   funil: 'funil',
   'etapa do funil': 'etapa',
@@ -67,7 +65,7 @@ async function parseSpreadsheet(file: File): Promise<SheetRow[]> {
   }
   return body
     .map((line) => {
-      const row: SheetRow = { nome: '', email: '', telefone: '', site: '', empresa: '', tipo: '', funil: '', etapa: '' };
+      const row: SheetRow = { nome: '', email: '', telefone: '', site: '', tipo: '', funil: '', etapa: '' };
       fields.forEach((field, i) => {
         if (field) row[field] = cell(line[i]);
       });
@@ -134,7 +132,7 @@ const ImportContactsModal = ({ open, onClose, onImported }: Props) => {
     >
       <div className="crm-form" style={{ display: 'grid', gap: 12 }}>
         <div style={{ fontSize: 13, color: 'var(--vesk-muted)', lineHeight: 1.5 }}>
-          Colunas: NOME, E-MAIL, TELEFONE, SITE, EMPRESA, TIPO (Lead, Cliente ou Prospect), FUNIL e ETAPA DO FUNIL.
+          Colunas: NOME, E-MAIL, TELEFONE, SITE, TIPO (Lead, Cliente ou Prospect), FUNIL e ETAPA DO FUNIL.
           Só o nome é obrigatório; funil e etapa vazios usam o funil padrão e a primeira etapa. Contatos com telefone
           já cadastrado são ignorados.{' '}
           <a href={MODEL_URL} download="modelo-importacao-contatos.xlsx">

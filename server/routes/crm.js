@@ -318,7 +318,22 @@ const CONTACTED_SQL = `(
 )`;
 const likeEscape = (v) => String(v).replace(/[\\%_]/g, (m) => `\\${m}`);
 
-// Listagem paginada com busca no servidor (?page=1&pageSize=50&q=texto&tipo=Lead&unowned=1).
+// Origem do contato, gravada no começo de "ultima_interacao" (ver src/utils/contactOrigin.ts).
+const ORIGIN_PATTERNS = {
+  maps: ['Google Maps%', 'Importado do Google Maps%'],
+  planilha: ['Planilha%'],
+  formulario: ['Formulário de contato%'],
+  botao: ['Lead via botão%'],
+  whatsapp: ['Cadastrado pelo WhatsApp%'],
+  manual: ['Criado agora', 'Atualizado'],
+};
+const CONTACT_ORDER = {
+  recentes: 'c.id DESC',
+  antigos: 'c.id ASC',
+  nome: 'LOWER(c.nome) ASC, c.id DESC',
+};
+
+// Listagem paginada com busca no servidor (?page=1&pageSize=50&q=texto&tipo=Lead&etapa=...&origem=maps&ordem=nome&unowned=1).
 // Sem "page" a rota devolve a lista completa (usada pelo contexto do CRM: dashboard, funil, seletores).
 async function listContactsPage(req, res) {
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
@@ -337,6 +352,17 @@ async function listContactsPage(req, res) {
     params.push(req.query.tipo);
   }
 
+  const etapa = String(req.query.etapa ?? '').trim().slice(0, 100);
+  if (etapa) {
+    where.push('c.etapa = ?');
+    params.push(etapa);
+  }
+  const origin = Object.hasOwn(ORIGIN_PATTERNS, req.query.origem) ? ORIGIN_PATTERNS[req.query.origem] : null;
+  if (origin) {
+    where.push(`(${origin.map(() => 'c.ultima_interacao LIKE ?').join(' OR ')})`);
+    params.push(...origin);
+  }
+
   // ?contatados=sim lista só os já contatados; ?contatados=nao os exclui (aba "Todos").
   if (req.query.contatados === 'sim') where.push(CONTACTED_SQL);
   else if (req.query.contatados === 'nao') where.push(`NOT ${CONTACTED_SQL}`);
@@ -349,9 +375,8 @@ async function listContactsPage(req, res) {
       "c.email ILIKE ? ESCAPE '\\'",
       "c.site ILIKE ? ESCAPE '\\'",
       "c.telefone ILIKE ? ESCAPE '\\'",
-      "EXISTS (SELECT 1 FROM companies co WHERE co.id = c.company_id AND co.nome ILIKE ? ESCAPE '\\')",
     ];
-    params.push(like, like, like, like, like);
+    params.push(like, like, like, like);
     const digits = q.replace(/\D/g, '');
     if (digits.length >= 3) {
       clauses.push("REGEXP_REPLACE(c.telefone, '\\D', '', 'g') LIKE ?");
@@ -361,13 +386,14 @@ async function listContactsPage(req, res) {
   }
 
   const whereSql = where.join(' AND ');
+  const orderSql = Object.hasOwn(CONTACT_ORDER, req.query.ordem) ? CONTACT_ORDER[req.query.ordem] : CONTACT_ORDER.recentes;
   const [countRows] = await pool.query(`SELECT COUNT(*)::int AS total FROM contacts c WHERE ${whereSql}`, params);
   const total = Number(countRows[0]?.total) || 0;
 
   const [rows] = await pool.query(
     `SELECT c.id, c.company_id AS empresaId, c.nome, c.email, c.telefone, c.site, c.tipo, c.etapa,
             c.ultima_interacao AS ultimaInteracao, c.precisa_followup AS precisaFollowUp, c.created_by AS ownerId
-     FROM contacts c WHERE ${whereSql} ORDER BY c.id DESC LIMIT ? OFFSET ?`,
+     FROM contacts c WHERE ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
     [...params, pageSize, (page - 1) * pageSize]
   );
   // Administradores também recebem quantos contatos do workspace estão sem responsável (não depende dos filtros).
@@ -668,7 +694,7 @@ router.put('/contacts/:id', async (req, res) => {
 
   await pool.query(
     `UPDATE contacts
-     SET company_id = ?, nome = ?, email = ?, telefone = ?, site = ?, tipo = ?, etapa = ?, ultima_interacao = ?, precisa_followup = ?
+     SET company_id = COALESCE(?, company_id), nome = ?, email = ?, telefone = ?, site = ?, tipo = ?, etapa = ?, ultima_interacao = ?, precisa_followup = ?
      WHERE id = ? AND user_id = ?${ownSql(req)}`,
     [asId(empresaId), nome, email, telefone, site, tipo, etapa, ultimaInteracao, !!precisaFollowUp, id, req.userId, ...ownParams(req)]
   );
@@ -756,7 +782,7 @@ router.put('/deals/:id', async (req, res) => {
 
   const pipeId = asId(pipelineId) ?? (await ensureDefaultPipeline(req.userId)).id;
   const [result] = await pool.query(
-    `UPDATE deals SET pipeline_id = ?, company_id = ?, titulo = ?, valor = ?, prob = ?, stage_key = ? WHERE id = ? AND user_id = ?${ownSql(req)}`,
+    `UPDATE deals SET pipeline_id = ?, company_id = COALESCE(?, company_id), titulo = ?, valor = ?, prob = ?, stage_key = ? WHERE id = ? AND user_id = ?${ownSql(req)}`,
     [pipeId, asId(empresaId), titulo, valor, prob, stageKey, id, req.userId, ...ownParams(req)]
   );
   if (result.affectedRows === 0) return res.status(404).json({ message: 'Negócio não encontrado' });
@@ -920,7 +946,7 @@ router.put('/proposals/:id', async (req, res) => {
   if (!titulo) return res.status(400).json({ message: 'Título é obrigatório' });
 
   await pool.query(
-    `UPDATE proposals SET contact_id = ?, company_id = ?, deal_id = ?, titulo = ?, valor = ?, status = ?, enviada_em = ?,
+    `UPDATE proposals SET contact_id = ?, company_id = COALESCE(?, company_id), deal_id = ?, titulo = ?, valor = ?, status = ?, enviada_em = ?,
             template_id = ?, field_values = ?
      WHERE id = ? AND user_id = ?${ownSql(req)}`,
     [

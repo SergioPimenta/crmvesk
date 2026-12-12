@@ -4,7 +4,6 @@ import { initials, type WaConversation } from './types';
 type Props = {
   active: WaConversation;
   isClosed: boolean;
-  contactCompany: string | null;
   authUserId?: number | string;
   canTransfer: boolean;
   finishing: boolean;
@@ -13,7 +12,7 @@ type Props = {
   onFinish: () => void;
   /** Agendar um retorno com este contato (abre o formulário da Agenda já preenchido). */
   onSchedule: () => void;
-  /** Abre o painel de contato/empresa dentro do próprio WhatsApp (sem sair da conversa). */
+  /** Abre o painel do contato dentro do próprio WhatsApp (sem sair da conversa). */
   onViewContact: () => void;
   pinned: boolean;
   onTogglePin: () => void;
@@ -25,7 +24,6 @@ type Props = {
 const ChatHeader = ({
   active,
   isClosed,
-  contactCompany,
   authUserId,
   canTransfer,
   finishing,
@@ -61,12 +59,6 @@ const ChatHeader = ({
               <i className="ti ti-phone" aria-hidden="true" />
               {active.phone}
             </span>
-            {contactCompany && contactCompany !== '—' ? (
-              <span>
-                <i className="ti ti-building" aria-hidden="true" />
-                {contactCompany}
-              </span>
-            ) : null}
             <span>
               <i className="ti ti-user-circle" aria-hidden="true" />
               {responsavel}

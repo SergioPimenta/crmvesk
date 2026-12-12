@@ -18,7 +18,6 @@ export const DEFAULT_FIELD_MAPPINGS = [
     selector: "textarea[name='mensagem'], textarea[name='message'], textarea",
     label: 'Mensagem',
   },
-  { crmField: 'empresa', selector: "input[name='empresa'], input[name='company']", label: 'Empresa' },
 ];
 
 function digitsOnly(phone) {

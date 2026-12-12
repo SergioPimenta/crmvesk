@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import type { Contact } from '../../contexts/CrmDataContext';
 import { api } from '../../services/api';
-import { PAGE_SIZE, type ContactTab } from './types';
+import { PAGE_SIZE, type ContactFilters, type ContactTab } from './types';
 
 type Options = {
   query: string;
   tab: ContactTab;
   onlyUnowned: boolean;
+  filters: ContactFilters;
   /** Muda quando um contato é criado, editado, excluído ou atribuído: recarrega a página atual. */
   refreshKey: unknown;
 };
 
 /**
- * Lista de contatos paginada no servidor: a busca (com espera de 300 ms após digitar), o filtro por tipo e
- * "sem responsável" são aplicados no banco.
+ * Lista de contatos paginada no servidor: a busca (com espera de 300 ms após digitar), os filtros, a ordem
+ * e "sem responsável" são aplicados no banco.
  */
-export function useContactsPage({ query, tab, onlyUnowned, refreshKey }: Options) {
+export function useContactsPage({ query, tab, onlyUnowned, filters, refreshKey }: Options) {
+  const { etapa, origem, ordem } = filters;
   const [page, setPage] = useState(1);
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [items, setItems] = useState<Contact[]>([]);
@@ -31,7 +33,7 @@ export function useContactsPage({ query, tab, onlyUnowned, refreshKey }: Options
   // Mudou a busca ou um filtro: volta para a primeira página.
   useEffect(() => {
     setPage(1);
-  }, [tab, debouncedQuery, onlyUnowned]);
+  }, [tab, debouncedQuery, onlyUnowned, etapa, origem, ordem]);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +45,9 @@ export function useContactsPage({ query, tab, onlyUnowned, refreshKey }: Options
     else if (tab === 'Contatados') params.set('contatados', 'sim');
     else params.set('tipo', tab);
     if (onlyUnowned) params.set('unowned', '1');
+    if (etapa) params.set('etapa', etapa);
+    if (origem) params.set('origem', origem);
+    if (ordem !== 'recentes') params.set('ordem', ordem);
     api
       .get<{ items: Contact[]; total: number; unownedTotal?: number }>(`/crm/contacts?${params.toString()}`)
       .then((data) => {
@@ -56,7 +61,6 @@ export function useContactsPage({ query, tab, onlyUnowned, refreshKey }: Options
           data.items.map((c) => ({
             ...c,
             id: String((c as { id: unknown }).id),
-            empresaId: c.empresaId ? String(c.empresaId) : undefined,
           }))
         );
         setTotal(data.total);
@@ -71,7 +75,7 @@ export function useContactsPage({ query, tab, onlyUnowned, refreshKey }: Options
     return () => {
       cancelled = true;
     };
-  }, [page, debouncedQuery, tab, onlyUnowned, refreshKey]);
+  }, [page, debouncedQuery, tab, onlyUnowned, etapa, origem, ordem, refreshKey]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 

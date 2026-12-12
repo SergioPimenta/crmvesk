@@ -10134,3 +10134,325 @@ input[type='checkbox']:disabled {
     order: 3;
   }
 }
+
+/* ── Contatos: barra de filtros e lista ──────────────────────────────────────────────────────────────── */
+.contacts-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.contacts-toolbar__search {
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+
+.contacts-toolbar select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vesk-border);
+  background: var(--vesk-surface2);
+  color: var(--vesk-text);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.contacts-toolbar select.contacts-toolbar__order {
+  margin-left: auto;
+}
+
+.contacts-table-wrap {
+  overflow-x: auto;
+  container-type: inline-size;
+}
+
+.crm-table.contacts-table tbody tr:not(.row-empty) {
+  cursor: pointer;
+}
+
+.crm-table.contacts-table tr.selected td {
+  background: var(--vesk-accent-soft);
+}
+
+.crm-table.contacts-table td {
+  padding-top: 9px;
+  padding-bottom: 9px;
+  vertical-align: middle;
+}
+
+.contacts-table .contact-name-cell {
+  gap: 10px;
+  max-width: 380px;
+}
+
+.contacts-table .contact-av {
+  width: 34px;
+  height: 34px;
+  background: var(--vesk-surface3);
+}
+
+.contacts-open {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vesk-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.contacts-open:hover {
+  color: var(--vesk-accent);
+}
+
+.contacts-table .pill-attention {
+  background: var(--vesk-accent-soft);
+  color: var(--vesk-accent);
+}
+
+.contacts-table .cell-origin,
+.contacts-table .cell-owner {
+  white-space: nowrap;
+}
+
+.contacts-table .cell-phone {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.contacts-table .cell-site a {
+  display: inline-block;
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.contacts-table .cell-origin,
+.contacts-table .cell-empty {
+  color: var(--vesk-muted);
+}
+
+.contacts-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.contacts-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--vesk-muted);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.contacts-icon-btn:hover {
+  background: var(--vesk-surface3);
+  color: var(--vesk-text);
+}
+
+.contacts-icon-btn.chat {
+  color: var(--vesk-accent);
+}
+
+.contacts-icon-btn.danger:hover {
+  color: var(--vesk-danger);
+}
+
+.contacts-open:focus-visible,
+.contacts-icon-btn:focus-visible {
+  outline: 2px solid var(--vesk-accent);
+  outline-offset: 2px;
+}
+
+.crm-table.contacts-table .row-empty td {
+  padding: 28px 14px;
+  text-align: center;
+  color: var(--vesk-muted);
+  white-space: normal;
+}
+
+/* A tabela se ajusta ao espaço dela: primeiro encurta nome e site, depois recolhe colunas. */
+@container (max-width: 1360px) {
+  .contacts-table .contact-name-cell {
+    max-width: 320px;
+  }
+
+  .contacts-table .cell-site a {
+    max-width: 190px;
+  }
+
+  .crm-table.contacts-table th,
+  .crm-table.contacts-table td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+@container (max-width: 1200px) {
+  .contacts-table .contact-name-cell {
+    max-width: 250px;
+  }
+
+  .contacts-table .cell-site a {
+    max-width: 160px;
+  }
+}
+
+@container (max-width: 1060px) {
+  .contacts-table .cell-origin {
+    display: none;
+  }
+}
+
+@container (max-width: 900px) {
+  .contacts-table .cell-owner {
+    display: none;
+  }
+}
+
+/* Telas estreitas: cada contato vira um cartão, sem rolagem lateral. */
+@media (max-width: 768px) {
+  .contacts-toolbar__search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .contacts-toolbar select,
+  .contacts-toolbar select.contacts-toolbar__order {
+    flex: 1 1 140px;
+    margin-left: 0;
+  }
+
+  .crm-table.contacts-table {
+    display: block;
+    white-space: normal;
+  }
+
+  .contacts-table thead {
+    display: flex;
+  }
+
+  .contacts-table thead th:not(.col-check) {
+    display: none;
+  }
+
+  .contacts-table thead tr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .contacts-table thead tr::after {
+    content: 'Selecionar todos';
+    font-size: 13px;
+    color: var(--vesk-muted);
+  }
+
+  .crm-table.contacts-table thead th.col-check {
+    padding-top: 0;
+    padding-bottom: 0;
+    border: 0;
+  }
+
+  /* Sem coluna de seleção (quem não vê a equipe), não há o que mostrar no cabeçalho. */
+  .contacts-table thead:not(:has(.col-check)) {
+    display: none;
+  }
+
+  .contacts-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .contacts-tabs .crm-tab {
+    flex-shrink: 0;
+  }
+
+  .contacts-table tbody,
+  .contacts-table .row-empty,
+  .contacts-table .row-empty td {
+    display: block;
+  }
+
+  .contacts-table tbody tr:not(.row-empty) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'check name name'
+      '. phone phone'
+      '. site site'
+      '. stage actions';
+    column-gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--vesk-border);
+  }
+
+  .crm-table.contacts-table tbody tr:not(.row-empty) td {
+    display: block;
+    width: auto;
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .contacts-table td.col-check {
+    grid-area: check;
+    align-self: center;
+  }
+
+  .contacts-table .cell-name {
+    grid-area: name;
+    min-width: 0;
+  }
+
+  .contacts-table .cell-phone {
+    grid-area: phone;
+  }
+
+  .contacts-table .cell-site {
+    grid-area: site;
+    min-width: 0;
+  }
+
+  .contacts-table .contact-name-cell,
+  .contacts-table .cell-site a {
+    max-width: 100%;
+  }
+
+  .contacts-table .cell-stage {
+    grid-area: stage;
+    align-self: center;
+  }
+
+  .contacts-table .cell-actions {
+    grid-area: actions;
+  }
+
+  .contacts-table .cell-origin,
+  .contacts-table .cell-owner {
+    display: none !important;
+  }
+
+  .contacts-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+}

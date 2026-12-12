@@ -8,7 +8,6 @@ import { api } from '../services/api';
 type ProposalForm = {
   titulo: string;
   contatoId: string;
-  empresaId: string;
   dealId: string;
   valor: string;
   templateId: string;
@@ -18,7 +17,6 @@ type ProposalForm = {
 const emptyForm: ProposalForm = {
   titulo: '',
   contatoId: '',
-  empresaId: '',
   dealId: '',
   valor: '',
   templateId: '',
@@ -26,7 +24,7 @@ const emptyForm: ProposalForm = {
 };
 
 const Propostas = () => {
-  const { proposals, contacts, companies, deals, addProposal, updateProposal, getContactName, getCompanyName, getDealTitle } = useCrmData();
+  const { proposals, contacts, deals, addProposal, updateProposal, getContactName, getDealTitle } = useCrmData();
   const [query, setQuery] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -73,13 +71,6 @@ const Propostas = () => {
     setForm((p) => ({ ...p, fieldValues: { ...p.fieldValues, [field]: value } }));
   };
 
-  const selectedContact = useMemo(() => contacts.find((c) => c.id === form.contatoId) ?? null, [contacts, form.contatoId]);
-  const allowedCompanies = useMemo(() => {
-    if (!form.contatoId) return companies;
-    if (!selectedContact?.empresaId) return [];
-    return companies.filter((co) => co.id === selectedContact.empresaId);
-  }, [companies, form.contatoId, selectedContact?.empresaId]);
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return proposals;
@@ -87,10 +78,9 @@ const Propostas = () => {
       (p) =>
         p.titulo.toLowerCase().includes(q) ||
         getContactName(p.contatoId).toLowerCase().includes(q) ||
-        getCompanyName(p.empresaId).toLowerCase().includes(q) ||
         getDealTitle(p.dealId).toLowerCase().includes(q)
     );
-  }, [getCompanyName, getContactName, getDealTitle, proposals, query]);
+  }, [getContactName, getDealTitle, proposals, query]);
 
   const statusPill = (s: (typeof proposals)[number]['status']) => {
     if (s === 'Aceita') return <span className="pill-status ok">Aceita</span>;
@@ -111,7 +101,6 @@ const Propostas = () => {
     setForm({
       titulo: p.titulo,
       contatoId: p.contatoId ?? '',
-      empresaId: p.empresaId ?? '',
       dealId: p.dealId ?? '',
       valor: p.valor ?? '',
       templateId: p.templateId ?? '',
@@ -125,7 +114,6 @@ const Propostas = () => {
     addProposal({
       titulo: form.titulo.trim(),
       contatoId: form.contatoId || undefined,
-      empresaId: form.empresaId || undefined,
       dealId: form.dealId || undefined,
       valor: form.valor.trim() || 'R$0',
       status: 'Enviada',
@@ -145,7 +133,6 @@ const Propostas = () => {
       ...current,
       titulo: form.titulo.trim(),
       contatoId: form.contatoId || undefined,
-      empresaId: form.empresaId || undefined,
       dealId: form.dealId || undefined,
       valor: form.valor.trim() || 'R$0',
       templateId: form.templateId || undefined,
@@ -214,7 +201,7 @@ const Propostas = () => {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por proposta, contato, empresa ou negócio…"
+              placeholder="Buscar por proposta, contato ou negócio…"
               aria-label="Buscar propostas"
             />
           </div>
@@ -240,7 +227,6 @@ const Propostas = () => {
             <tr>
               <th>Proposta</th>
               <th>Contato</th>
-              <th>Empresa</th>
               <th>Negócio</th>
               <th>Valor</th>
               <th>Status</th>
@@ -283,7 +269,6 @@ const Propostas = () => {
                     ) : null}
                   </td>
                   <td style={{ color: 'var(--vesk-muted)' }}>{getContactName(p.contatoId)}</td>
-                  <td style={{ color: 'var(--vesk-muted)' }}>{getCompanyName(p.empresaId)}</td>
                   <td style={{ color: 'var(--vesk-muted)' }}>{p.dealId ? getDealTitle(p.dealId) : '—'}</td>
                   <td style={{ fontFamily: 'var(--font-head)', color: 'var(--vesk-accent)' }}>{p.valor}</td>
                   <td>{statusPill(p.status)}</td>
@@ -352,12 +337,7 @@ const Propostas = () => {
               value={form.contatoId}
               onChange={(e) => {
                 const contatoId = e.target.value;
-                const c = contacts.find((x) => x.id === contatoId);
-                setForm((p) => ({
-                  ...p,
-                  contatoId,
-                  empresaId: contatoId ? c?.empresaId ?? '' : p.empresaId,
-                }));
+                setForm((p) => ({ ...p, contatoId }));
               }}
             >
               <option value="">— Selecione —</option>
@@ -368,24 +348,13 @@ const Propostas = () => {
               ))}
             </select>
           </div>
-          <div className="crm-field">
-            <label htmlFor="p_emp">Empresa</label>
-            <select id="p_emp" value={form.empresaId} onChange={(e) => setForm((p) => ({ ...p, empresaId: e.target.value }))}>
-              <option value="">— Selecione —</option>
-              {allowedCompanies.map((co) => (
-                <option key={co.id} value={co.id}>
-                  {co.nome}
-                </option>
-              ))}
-            </select>
-          </div>
           <div className="crm-field" style={{ gridColumn: '1 / -1' }}>
             <label htmlFor="p_neg">Negócio (pipeline)</label>
             <select id="p_neg" value={form.dealId} onChange={(e) => setForm((p) => ({ ...p, dealId: e.target.value }))}>
               <option value="">— Selecione —</option>
               {deals.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.titulo} · {getCompanyName(d.empresaId)}
+                  {d.contatoNome && d.contatoNome !== d.titulo ? `${d.titulo} · ${d.contatoNome}` : d.titulo}
                 </option>
               ))}
             </select>
@@ -437,12 +406,7 @@ const Propostas = () => {
               value={form.contatoId}
               onChange={(e) => {
                 const contatoId = e.target.value;
-                const c = contacts.find((x) => x.id === contatoId);
-                setForm((p) => ({
-                  ...p,
-                  contatoId,
-                  empresaId: contatoId ? c?.empresaId ?? '' : p.empresaId,
-                }));
+                setForm((p) => ({ ...p, contatoId }));
               }}
             >
               <option value="">— Selecione —</option>
@@ -453,24 +417,13 @@ const Propostas = () => {
               ))}
             </select>
           </div>
-          <div className="crm-field">
-            <label htmlFor="ep_emp">Empresa</label>
-            <select id="ep_emp" value={form.empresaId} onChange={(e) => setForm((p) => ({ ...p, empresaId: e.target.value }))}>
-              <option value="">— Selecione —</option>
-              {allowedCompanies.map((co) => (
-                <option key={co.id} value={co.id}>
-                  {co.nome}
-                </option>
-              ))}
-            </select>
-          </div>
           <div className="crm-field" style={{ gridColumn: '1 / -1' }}>
             <label htmlFor="ep_neg">Negócio (pipeline)</label>
             <select id="ep_neg" value={form.dealId} onChange={(e) => setForm((p) => ({ ...p, dealId: e.target.value }))}>
               <option value="">— Selecione —</option>
               {deals.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.titulo} · {getCompanyName(d.empresaId)}
+                  {d.contatoNome && d.contatoNome !== d.titulo ? `${d.titulo} · ${d.contatoNome}` : d.titulo}
                 </option>
               ))}
             </select>

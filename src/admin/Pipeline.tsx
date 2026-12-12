@@ -12,8 +12,6 @@ const Pipeline = () => {
   const [searchParams] = useSearchParams();
   const {
     deals,
-    companies,
-    getCompanyName,
     pipelines,
     stages,
     activePipelineId,
@@ -44,7 +42,6 @@ const Pipeline = () => {
   const [newStage, setNewStage] = useState({ titulo: '', cor: '#7a7880' });
   const [form, setForm] = useState({
     titulo: '',
-    empresaId: '',
     valor: '',
     prob: '20%',
     stageKey: 'prospeccao' as StageKey,
@@ -111,7 +108,6 @@ const Pipeline = () => {
   const resetForm = () =>
     setForm({
       titulo: '',
-      empresaId: '',
       valor: '',
       prob: '20%',
       stageKey: stagesForActive[0]?.stageKey ?? 'prospeccao',
@@ -128,7 +124,6 @@ const Pipeline = () => {
       await addDeal({
         pipelineId: activePipelineId || undefined,
         titulo: form.titulo.trim(),
-        empresaId: form.empresaId || undefined,
         valor: form.valor.trim() || 'R$0',
         prob: form.prob.trim() || '20%',
         stageKey: form.stageKey,
@@ -145,7 +140,6 @@ const Pipeline = () => {
     setEditingDealId(dealId);
     setForm({
       titulo: d.titulo,
-      empresaId: d.empresaId ?? '',
       valor: d.valor,
       prob: d.prob,
       stageKey: d.stageKey,
@@ -159,9 +153,9 @@ const Pipeline = () => {
     const current = deals.find((x) => x.id === editingDealId);
     if (!current) return;
     updateDeal(editingDealId, {
+      ...current,
       pipelineId: current.pipelineId ?? activePipelineId ?? undefined,
       titulo: form.titulo.trim(),
-      empresaId: form.empresaId || undefined,
       valor: form.valor.trim() || 'R$0',
       prob: form.prob.trim() || '20%',
       stageKey: form.stageKey,
@@ -384,10 +378,9 @@ const Pipeline = () => {
 
               <div className="kanban-col-body" role="list">
                 {items.map((d) => {
-                  const empresa = d.empresaId ? getCompanyName(d.empresaId) : '';
                   const nome = d.contatoNome || d.titulo;
                   const valor = parseDealValue(d.valor);
-                  const subtitulo = d.contatoNome && d.titulo && d.titulo !== d.contatoNome ? d.titulo : empresa && empresa !== '—' ? empresa : '';
+                  const subtitulo = d.contatoNome && d.titulo && d.titulo !== d.contatoNome ? d.titulo : '';
                   return (
                     <article
                       key={d.id}
@@ -465,17 +458,6 @@ const Pipeline = () => {
             />
           </div>
           <div className="crm-field">
-            <label htmlFor="d_empresa">Empresa</label>
-            <select id="d_empresa" value={form.empresaId} onChange={(e) => setForm((p) => ({ ...p, empresaId: e.target.value }))} required>
-              <option value="">— Selecione —</option>
-              {companies.map((co) => (
-                <option key={co.id} value={co.id}>
-                  {co.nome}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="crm-field">
             <label htmlFor="d_valor">Valor</label>
             <input id="d_valor" value={form.valor} onChange={(e) => setForm((p) => ({ ...p, valor: e.target.value }))} placeholder="Ex: R$45k" />
           </div>
@@ -523,17 +505,6 @@ const Pipeline = () => {
               onChange={(e) => setForm((p) => ({ ...p, titulo: e.target.value }))}
               required
             />
-          </div>
-          <div className="crm-field">
-            <label htmlFor="ed_empresa">Empresa</label>
-            <select id="ed_empresa" value={form.empresaId} onChange={(e) => setForm((p) => ({ ...p, empresaId: e.target.value }))}>
-              <option value="">— Selecione —</option>
-              {companies.map((co) => (
-                <option key={co.id} value={co.id}>
-                  {co.nome}
-                </option>
-              ))}
-            </select>
           </div>
           <div className="crm-field">
             <label htmlFor="ed_valor">Valor</label>

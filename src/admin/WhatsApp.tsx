@@ -39,7 +39,7 @@ import { usePendingAttachments } from './whatsapp/usePendingAttachments';
 import { useWaitingAlert } from './whatsapp/useWaitingAlert';
 
 const WhatsApp = () => {
-  const { contacts, companies, deals, stages, activePipelineId, getCompanyName, updateContact, setWhatsappUnread } =
+  const { contacts, deals, stages, activePipelineId, updateContact, setWhatsappUnread } =
     useCrmData();
   const { user: authUser, can } = useAuth();
   const navigate = useNavigate();
@@ -502,10 +502,6 @@ const WhatsApp = () => {
     }
   };
 
-  const contactCompany = active?.contatoId
-    ? getCompanyName(contacts.find((c) => c.id === active.contatoId)?.empresaId)
-    : null;
-
   // Painel de contato embutido no WhatsApp: ver/editar o contato sem sair da conversa.
   const [contactPanelOpen, setContactPanelOpen] = useState(false);
   const { form: contactForm, setForm: setContactForm, loadForEdit: loadContactForEdit } = useContactForm({
@@ -533,7 +529,6 @@ const WhatsApp = () => {
       email: contactForm.email.trim(),
       telefone: contactForm.telefone.trim(),
       site: contactForm.site.trim(),
-      empresaId: contactForm.empresaId || undefined,
       tipo: contactForm.tipo,
       etapa: contactForm.etapa,
       ultimaInteracao: current.ultimaInteracao || 'Atualizado',
@@ -688,7 +683,6 @@ const WhatsApp = () => {
                 <ChatHeader
                   active={active}
                   isClosed={isClosed}
-                  contactCompany={contactCompany}
                   authUserId={authUser?.id}
                   canTransfer={teamMembers.length > 0}
                   finishing={finishing}
@@ -795,7 +789,6 @@ const WhatsApp = () => {
         open={contactPanelOpen}
         form={contactForm}
         setForm={setContactForm}
-        companies={companies}
         contactId={active?.contatoId ?? null}
         onSchedule={scheduleFromContactPanel}
         onClose={() => setContactPanelOpen(false)}

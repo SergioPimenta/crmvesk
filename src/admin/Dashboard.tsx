@@ -52,7 +52,6 @@ const Dashboard = () => {
   const { user, can } = useAuth();
   const {
     contacts,
-    companies,
     deals,
     activities,
     emails,
@@ -60,7 +59,6 @@ const Dashboard = () => {
     stages,
     activePipelineId,
     setActivePipelineId,
-    getCompanyName,
     whatsappUnread,
   } = useCrmData();
   const navigate = useNavigate();
@@ -397,13 +395,7 @@ const Dashboard = () => {
           </div>
           <div className="dash-people" role="list">
             {contactList.slice(0, 5).map((c) => {
-              const company = getCompanyName(c.empresaId);
-              const sub = [
-                company && company !== '—' && company.trim() !== c.nome.trim() ? company : null,
-                c.telefone || c.email || null,
-              ]
-                .filter(Boolean)
-                .join(' · ');
+              const sub = c.telefone || c.email;
               return (
                 <button
                   key={c.id}
@@ -432,7 +424,7 @@ const Dashboard = () => {
           </div>
           {contacts.length > 0 ? (
             <div className="dash-foot">
-              {plural(contacts.length, 'contato', 'contatos')} · {plural(companies.length, 'empresa', 'empresas')}
+              {plural(contacts.length, 'contato', 'contatos')}
             </div>
           ) : null}
         </div>
