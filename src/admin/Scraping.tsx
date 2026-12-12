@@ -60,7 +60,7 @@ const Scraping = () => {
       return [...batch, ...prev.filter((r) => !ids.has(r.id))].slice(0, 500);
     });
   }, []);
-  const { run, stop, running, progress, message, error } = useLeadSearch(addRows);
+  const { run, stop, running, progress, message, attention, error } = useLeadSearch(addRows);
 
   const loadHistory = useCallback(async () => {
     try {
@@ -165,6 +165,7 @@ const Scraping = () => {
   const percent = progress ? Math.min(100, Math.round((progress.found / form.quantity) * 100)) : 0;
   const failure = error || saveError;
   const notice = saveMessage || message;
+  const warn = !saveMessage && attention;
 
   return (
     <CrmLayout>
@@ -316,8 +317,8 @@ const Scraping = () => {
           </div>
         ) : null}
         {notice && !failure && !running ? (
-          <div className="integration-hint scrape-status scrape-status-ok" role="status">
-            <i className="ti ti-check" aria-hidden="true" />
+          <div className={`integration-hint scrape-status scrape-status-${warn ? 'warn' : 'ok'}`} role="status">
+            <i className={`ti ${warn ? 'ti-alert-circle' : 'ti-check'}`} aria-hidden="true" />
             <span>{notice}</span>
           </div>
         ) : null}
@@ -332,11 +333,11 @@ const Scraping = () => {
               type="button"
               className="lead-chip"
               disabled={running}
-              title={`${item.total} empresa(s) trazida(s). Clique para pesquisar de novo.`}
+              title={`${item.total ? `${item.total} empresa(s) trazida(s). ` : ''}Clique para pesquisar de novo.`}
               onClick={() => setForm((prev) => ({ ...prev, segment: item.term, places: '' }))}
             >
               {item.term}
-              <small>{item.total}</small>
+              {item.total ? <small>{item.total}</small> : null}
             </button>
           ))}
           <button type="button" className="crm-card-action lead-forget" onClick={() => setForgetOpen(true)} disabled={running}>

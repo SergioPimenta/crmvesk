@@ -61,6 +61,7 @@ test('o que não passa nos filtros não é marcado como visto', async () => {
     { website: 'without' }
   );
   assert.deepEqual(data.results.map((r) => r.nome), ['Sem site']);
+  assert.equal(data.skipped.filtered, 1);
   const insert = findCall(/INSERT INTO scraping_seen/);
   assert.ok(insert.params.includes('place:0x1:0x2'));
   assert.ok(!insert.params.includes('place:0x1:0x1'));
