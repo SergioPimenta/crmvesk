@@ -23,6 +23,7 @@ const KEY_ALIASES = {
   verifytoken: 'verifyToken',
   graphversion: 'graphVersion',
   appsecret: 'appSecret',
+  connectionmethod: 'connectionMethod',
   wabaid: 'wabaId',
   metaappid: 'metaAppId',
   remotejid: 'remoteJid',

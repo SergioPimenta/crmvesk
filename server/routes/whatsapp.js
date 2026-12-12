@@ -14,6 +14,7 @@ import {
   openChatFromContact,
   startNewAttendance,
   processWebhook,
+  processPlatformWebhook,
   refreshConnectionStatus,
   saveSettings,
   sendChatMessage,
@@ -32,6 +33,11 @@ import {
   getCachedConnectionStatus,
   invalidateConnectionStatus,
 } from '../services/whatsappService.js';
+import {
+  connectEmbeddedSignup,
+  disconnectEmbedded,
+  embeddedSignupConfig,
+} from '../services/whatsappOnboardingService.js';
 import pool from '../db.js';
 import { normalizeRow } from '../utils/rows.js';
 import { listTeamMembers } from '../services/userService.js';
@@ -62,6 +68,30 @@ const MEDIA_BYTES_LIMITS = {
 function maxMediaBytesFor(mimeType) {
   return MEDIA_BYTES_LIMITS[detectMediaKind(mimeType)] ?? MEDIA_BYTES_LIMITS.document;
 }
+
+// Webhook geral do app do CRM na Meta (conexão pelo botão). A Meta manda para cá o que não respeita o
+// endereço por conta, como o cliente desconectar pelo celular, e as mensagens se o endereço por conta faltar.
+router.get('/webhook/meta', (req, res) => {
+  const expected = String(process.env.META_WEBHOOK_VERIFY_TOKEN || '').trim();
+  if (expected && req.query['hub.mode'] === 'subscribe' && req.query['hub.verify_token'] === expected) {
+    return res.status(200).send(String(req.query['hub.challenge'] || ''));
+  }
+  return res.status(403).send('Verificação do webhook falhou');
+});
+
+router.post('/webhook/meta', async (req, res) => {
+  try {
+    const result = await processPlatformWebhook(req.body, {
+      rawBody: req.rawBody || JSON.stringify(req.body ?? {}),
+      signature: req.get('x-hub-signature-256') || '',
+    });
+    res.json(result);
+  } catch (err) {
+    console.error('WhatsApp webhook (app):', err.message);
+    if (err.statusCode === 401) return res.status(401).json({ message: err.message });
+    res.json({ ok: false, error: err.message });
+  }
+});
 
 router.get('/webhook/:userId/:secret', async (req, res) => {
   try {
@@ -104,7 +134,15 @@ router.post('/webhook/:userId/:secret', async (req, res) => {
 router.use(verifyToken);
 
 // Quem configura o WhatsApp (whatsapp.manage) acessa estas rotas mesmo sem atender conversas.
-const MANAGE_PATHS = new Set(['/diagnostics', '/config', '/status', '/connect', '/sync']);
+const MANAGE_PATHS = new Set([
+  '/diagnostics',
+  '/config',
+  '/status',
+  '/connect',
+  '/sync',
+  '/embedded/config',
+  '/embedded/connect',
+]);
 router.use((req, res, next) => {
   if (can(req, 'whatsapp.access')) return next();
   if (MANAGE_PATHS.has(req.path) && can(req, 'whatsapp.manage')) return next();
@@ -173,8 +211,22 @@ router.put('/config', requirePerm('whatsapp.manage'), async (req, res) => {
   }
 });
 
+router.get('/embedded/config', requirePerm('whatsapp.manage'), (req, res) => {
+  res.json(embeddedSignupConfig());
+});
+
+router.post('/embedded/connect', requirePerm('whatsapp.manage'), async (req, res) => {
+  try {
+    res.json(await connectEmbeddedSignup(req.userId, req.body ?? {}));
+  } catch (err) {
+    console.error('WhatsApp conexão em um clique:', err.message);
+    res.status(err.statusCode || 400).json({ message: err.message });
+  }
+});
+
 router.delete('/config', requirePerm('whatsapp.manage'), async (req, res) => {
   invalidateConnectionStatus(req.userId);
+  await disconnectEmbedded(req.userId);
   await deleteSettings(req.userId);
   res.status(204).send();
 });

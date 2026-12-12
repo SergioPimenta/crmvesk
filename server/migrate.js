@@ -164,6 +164,7 @@ async function runAllMigrations() {
   await migrateUsersActive();
   await migrateEnsureAdminUser();
   await migrateWhatsappWabaId();
+  await migrateWhatsappEmbedded();
   await migrateAccounts();
   await migrateRateLimits();
   await migrateDeletedRecords();
@@ -430,6 +431,27 @@ async function migrateWhatsappWabaId() {
   if (!(await tableExists('whatsapp_settings'))) return;
   await pool.query(`ALTER TABLE whatsapp_settings ADD COLUMN IF NOT EXISTS waba_id VARCHAR(64) DEFAULT ''`);
   await pool.query(`ALTER TABLE whatsapp_settings ADD COLUMN IF NOT EXISTS meta_app_id VARCHAR(64) DEFAULT ''`);
+}
+
+// Conexão em um clique (app do CRM na Meta) e número que continua no app do celular.
+async function migrateWhatsappEmbedded() {
+  if (!(await tableExists('whatsapp_settings'))) return;
+  for (const column of [
+    "connection_method VARCHAR(20) DEFAULT 'manual'",
+    'coexistence BOOLEAN DEFAULT FALSE',
+    "sync_contacts_request_id VARCHAR(120) DEFAULT ''",
+    "sync_history_request_id VARCHAR(120) DEFAULT ''",
+  ]) {
+    await pool.query(`ALTER TABLE whatsapp_settings ADD COLUMN IF NOT EXISTS ${column}`);
+  }
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS whatsapp_phone_contacts (
+      user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      phone VARCHAR(32) NOT NULL,
+      name VARCHAR(160) NOT NULL,
+      PRIMARY KEY (user_id, phone)
+    )
+  `);
 }
 
 async function migrateEnsureAdminUser() {

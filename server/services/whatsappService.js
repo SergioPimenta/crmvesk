@@ -32,6 +32,12 @@ import {
   resolveWabaId,
 } from './metaWhatsAppClient.js';
 import { sendPushToUser } from './pushService.js';
+import {
+  handleAccountUpdate,
+  hasCoexistenceEvents,
+  importCoexistenceEvents,
+  summarizeCoexistence,
+} from './whatsappCoexistenceService.js';
 import { getAutomationSettings, renderWelcomeMessage } from './automationService.js';
 import { computeMessagingWindow } from '../utils/whatsappWindow.js';
 import { canonicalWhatsAppPhone, phoneToCanonicalJid, phonesMatch } from '../utils/whatsappPhone.js';
@@ -235,7 +241,8 @@ export async function getSettings(userId) {
   const [rows] = await pool.query(
     `SELECT user_id AS userId, provider, base_url AS baseUrl, instance_name AS instanceName,
             api_key AS apiKey, phone, status, webhook_secret AS webhookSecret,
-            app_secret AS appSecret, waba_id AS wabaId, meta_app_id AS metaAppId
+            app_secret AS appSecret, waba_id AS wabaId, meta_app_id AS metaAppId,
+            connection_method AS connectionMethod, coexistence
      FROM whatsapp_settings WHERE user_id = ?`,
     [userId]
   );
@@ -300,6 +307,8 @@ export async function saveSettings(userId, payload) {
          app_secret = EXCLUDED.app_secret,
          waba_id = EXCLUDED.waba_id,
          meta_app_id = EXCLUDED.meta_app_id,
+         connection_method = 'manual',
+         coexistence = FALSE,
          status = CASE WHEN whatsapp_settings.status = 'connected' THEN whatsapp_settings.status ELSE 'disconnected' END`,
       [userId, phoneNumberId, accessToken, phone, webhookSecret, appSecret, wabaId, metaAppId]
     );
@@ -324,6 +333,8 @@ export async function saveSettings(userId, payload) {
          api_key = EXCLUDED.api_key,
          phone = EXCLUDED.phone,
          app_secret = '',
+         connection_method = 'manual',
+         coexistence = FALSE,
          status = CASE WHEN whatsapp_settings.status = 'connected' THEN whatsapp_settings.status ELSE 'disconnected' END`,
       [userId, baseUrl, instanceName, apiKey, phone, webhookSecret]
     );
@@ -367,6 +378,11 @@ export async function getCachedConnectionStatus(userId) {
 export async function refreshConnectionStatus(userId) {
   const settings = await getSettings(userId);
   if (!settings) return { configured: false, status: 'disconnected' };
+
+  // O cliente removeu o CRM pelo celular: só volta conectando de novo (ou com o aviso de reconexão da Meta).
+  if (settings.status === 'offboarded') {
+    return { configured: true, status: 'disconnected', provider: 'meta', settings: maskSettings(settings) };
+  }
 
   if (settings.provider === 'meta') {
     try {
@@ -422,6 +438,8 @@ export function maskSettings(settings) {
   if (!settings) return null;
   return {
     provider: settings.provider || 'evolution',
+    connectionMethod: settings.connectionMethod || 'manual',
+    coexistence: Boolean(settings.coexistence),
     baseUrl: settings.baseUrl || '',
     instanceName: settings.instanceName,
     phoneNumberId: settings.provider === 'meta' ? settings.instanceName : undefined,
@@ -680,7 +698,42 @@ export async function verifyMetaWebhook(userId, webhookSecret, query) {
   throw new Error('Verificação do webhook falhou');
 }
 
-export async function processWebhook(userId, webhookSecret, payload, { rawBody, signature, rawBodyTrusted = false } = {}) {
+/** Baixa a mídia de uma mensagem e devolve o que vai gravado nela; se falhar, fica o texto/aviso. */
+async function buildMediaBody(userId, settings, { media, text, waMessageId }) {
+  try {
+    const { buffer, mimeType } = await downloadMetaMedia(settings.apiKey, media.id);
+    const normalizedMime = normalizeMetaMime(media.filename, mimeType || media.mimeType, buffer);
+    const kind = media.kind === 'document' ? 'document' : detectMediaKind(normalizedMime) || media.kind;
+    const safeName = safeMediaFilename(media.filename || `${kind}-${waMessageId || Date.now()}`, normalizedMime);
+    const previewUrl = await resolveMediaPreviewUrl(userId, buffer, safeName, normalizedMime, kind);
+    return {
+      body: serializeMediaMessage({ kind, name: safeName, caption: media.caption, url: previewUrl }),
+      preview: media.caption?.trim() || mediaLabel({ kind, name: safeName }),
+    };
+  } catch (mediaErr) {
+    console.error('WhatsApp webhook media download:', mediaErr.message);
+    const fallback = text || `[Mídia recebida — falha ao baixar: ${mediaErr.message}]`;
+    return { body: fallback, preview: fallback };
+  }
+}
+
+// Número que também está no celular: quem já estava conversando nas últimas 24 h não é "primeiro contato".
+async function talkedRecentlyBefore(userId, chatId, currentMessageId) {
+  const [rows] = await pool.query(
+    `SELECT 1 FROM whatsapp_messages
+     WHERE user_id = ? AND chat_id = ? AND COALESCE(wa_message_id, '') <> ? AND COALESCE(kind, 'message') = 'message'
+       AND message_at > NOW() - INTERVAL '24 hours' LIMIT 1`,
+    [userId, chatId, currentMessageId || '']
+  );
+  return rows.length > 0;
+}
+
+export async function processWebhook(
+  userId,
+  webhookSecret,
+  payload,
+  { rawBody, signature, rawBodyTrusted = false, preVerified = false } = {}
+) {
   const settings = await getSettings(userId);
   if (!settings || settings.webhookSecret !== webhookSecret) {
     throw new Error('Webhook não autorizado');
@@ -693,8 +746,11 @@ export async function processWebhook(userId, webhookSecret, payload, { rawBody, 
     // A Meta assina todo webhook (X-Hub-Signature-256) com o App Secret. Com o segredo cadastrado, assinatura
     // ausente ou inválida é rejeitada. WHATSAPP_SIGNATURE_MODE=warn mantém o comportamento antigo (só avisa),
     // útil se o App Secret cadastrado estiver errado e for preciso destravar as mensagens.
-    if (settings.appSecret) {
-      const signatureOk = rawBodyTrusted ? verifySignature(settings.appSecret, rawBody, signature) : true;
+    // Conexão pelo botão: quem assina é o app do CRM, não um app do cliente.
+    const signingSecret =
+      settings.appSecret || (settings.connectionMethod === 'embedded' ? process.env.META_APP_SECRET : '');
+    if (signingSecret && !preVerified) {
+      const signatureOk = rawBodyTrusted ? verifySignature(signingSecret, rawBody, signature) : true;
       if (!rawBodyTrusted) {
         console.warn('WhatsApp webhook: corpo bruto indisponível — assinatura não pôde ser verificada');
       }
@@ -722,9 +778,10 @@ export async function processWebhook(userId, webhookSecret, payload, { rawBody, 
     const fields = (payload?.entry || [])
       .flatMap((e) => (e.changes || []).map((c) => c.field))
       .filter(Boolean);
+    const coexistenceEvents = hasCoexistenceEvents(payload);
     await logWebhookEvent(userId, {
       eventType: fields.join(',') || payload?.object || 'unknown',
-      payload,
+      payload: coexistenceEvents ? summarizeCoexistence(payload) : payload,
       processed: items.length,
     });
     console.log(`WhatsApp webhook Meta: ${items.length} mensagem(ns) para user ${userId}`);
@@ -732,6 +789,14 @@ export async function processWebhook(userId, webhookSecret, payload, { rawBody, 
     const statuses = parseWebhookStatuses(payload);
     for (const st of statuses) {
       await updateMessageStatus(userId, st.waMessageId, st.status, st.errorMessage);
+    }
+
+    if (coexistenceEvents) {
+      await importCoexistenceEvents(userId, payload, {
+        upsertChat,
+        insertMessage,
+        buildMediaBody: (item) => buildMediaBody(userId, settings, item),
+      });
     }
 
     for (const item of items) {
@@ -752,22 +817,11 @@ export async function processWebhook(userId, webhookSecret, payload, { rawBody, 
         let preview = item.text;
 
         if (item.media) {
-          try {
-            const { buffer, mimeType } = await downloadMetaMedia(settings.apiKey, item.media.id);
-            const normalizedMime = normalizeMetaMime(item.media.filename, mimeType || item.media.mimeType, buffer);
-            const kind = item.media.kind === 'document' ? 'document' : detectMediaKind(normalizedMime) || item.media.kind;
-            const safeName = safeMediaFilename(
-              item.media.filename || `${kind}-${item.waMessageId || Date.now()}`,
-              normalizedMime
-            );
-            const previewUrl = await resolveMediaPreviewUrl(userId, buffer, safeName, normalizedMime, kind);
-            body = serializeMediaMessage({ kind, name: safeName, caption: item.media.caption, url: previewUrl });
-            preview = item.media.caption?.trim() || mediaLabel({ kind, name: safeName });
-          } catch (mediaErr) {
-            console.error('WhatsApp webhook media download:', mediaErr.message);
-            body = item.text || `[Mídia recebida — falha ao baixar: ${mediaErr.message}]`;
-            preview = body;
-          }
+          ({ body, preview } = await buildMediaBody(userId, settings, {
+            media: item.media,
+            text: item.text,
+            waMessageId: item.waMessageId,
+          }));
         }
 
         const remoteJid = phoneToCanonicalJid(item.from);
@@ -790,7 +844,8 @@ export async function processWebhook(userId, webhookSecret, payload, { rawBody, 
           messageAt: item.messageAt,
         });
 
-        if (isNew || reopened) {
+        const skipWelcome = settings.coexistence && reopened && (await talkedRecentlyBefore(userId, chatId, item.waMessageId));
+        if ((isNew || reopened) && !skipWelcome) {
           void sendWelcomeMessageIfEnabled(userId, chatId, senderName).catch((welcomeErr) =>
             console.warn('Mensagem de boas-vindas:', welcomeErr.message)
           );
@@ -813,7 +868,7 @@ export async function processWebhook(userId, webhookSecret, payload, { rawBody, 
       }
     }
 
-    if (items.length > 0 || isMetaPayload) {
+    if (items.length > 0 || (isMetaPayload && !fields.includes('account_update'))) {
       await pool.query('UPDATE whatsapp_settings SET status = ? WHERE user_id = ?', ['connected', userId]);
     }
     return { ok: true, processed: items.length };
@@ -874,6 +929,42 @@ export async function processWebhook(userId, webhookSecret, payload, { rawBody, 
     }
   }
 
+  return { ok: true };
+}
+
+/** Webhook geral do app do CRM: descobre a conta pela conta do WhatsApp (WABA) e pelo número. */
+export async function processPlatformWebhook(payload, { rawBody, signature } = {}) {
+  const appSecret = String(process.env.META_APP_SECRET || '').trim();
+  if (!appSecret || !verifySignature(appSecret, rawBody, signature)) {
+    const err = new Error('Assinatura do webhook inválida');
+    err.statusCode = 401;
+    throw err;
+  }
+  if (payload?.object !== 'whatsapp_business_account') return { ok: true };
+
+  for (const entry of payload.entry || []) {
+    for (const change of entry.changes || []) {
+      if (change.field === 'account_update') {
+        if (await handleAccountUpdate(change.value, entry.id)) invalidateConnectionStatus();
+        continue;
+      }
+      const phoneNumberId = String(change.value?.metadata?.phone_number_id || '');
+      if (!phoneNumberId) continue;
+      const [rows] = await pool.query(
+        `SELECT user_id AS userId, webhook_secret AS webhookSecret FROM whatsapp_settings
+         WHERE connection_method = 'embedded' AND instance_name = ?`,
+        [phoneNumberId]
+      );
+      const account = normalizeRow(rows[0]);
+      if (!account) continue;
+      await processWebhook(
+        account.userId,
+        account.webhookSecret,
+        { object: payload.object, entry: [{ ...entry, changes: [change] }] },
+        { preVerified: true }
+      );
+    }
+  }
   return { ok: true };
 }
 
