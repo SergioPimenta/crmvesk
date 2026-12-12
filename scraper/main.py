@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from maps_scraper import MAX_RESULTS, scrape_google_maps
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 JOB_TTL_SECONDS = 30 * 60
 TIME_BUDGET_SECONDS = 150
 
