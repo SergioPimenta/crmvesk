@@ -4,7 +4,6 @@ import { activityToInput, genId, normalizeActivity } from './mappers';
 import type {
   Activity,
   ActivityStatus,
-  Company,
   Contact,
   CrmDataContextType,
   Deal,
@@ -23,7 +22,6 @@ type Options = {
   stages: PipelineStage[];
   setPipelines: Dispatch<SetStateAction<Pipeline[]>>;
   setStages: Dispatch<SetStateAction<PipelineStage[]>>;
-  setCompanies: Dispatch<SetStateAction<Company[]>>;
   setContacts: Dispatch<SetStateAction<Contact[]>>;
   setDeals: Dispatch<SetStateAction<Deal[]>>;
   setActivities: Dispatch<SetStateAction<Activity[]>>;
@@ -42,27 +40,12 @@ export function useCrmMutations({
   stages,
   setPipelines,
   setStages,
-  setCompanies,
   setContacts,
   setDeals,
   setActivities,
   setEmails,
   setProposals,
 }: Options) {
-  const addCompany: CrmDataContextType['addCompany'] = (company) => {
-    const tempId = company.id ?? genId('e');
-    const optimistic: Company = { ...company, id: tempId };
-    setCompanies((prev) => [optimistic, ...prev]);
-
-    void (async () => {
-      const result = await api.post<{ id: number }>('/crm/companies', company);
-      const id = String(result.id);
-      setCompanies((prev) => prev.map((c) => (c.id === tempId ? { ...c, id } : c)));
-    })();
-
-    return tempId;
-  };
-
   const addContact: CrmDataContextType['addContact'] = async (contact) => {
     const { pipelineId, stageKey, ...contactData } = contact;
     if (!stageKey) throw new Error('Selecione a etapa do funil.');
@@ -352,14 +335,6 @@ export function useCrmMutations({
     }
   };
 
-  const updateCompany: CrmDataContextType['updateCompany'] = (id, patch) => {
-    setCompanies((prev) => prev.map((c) => (c.id === id ? { ...patch, id } : c)));
-    const numericId = Number(id);
-    if (Number.isFinite(numericId)) {
-      void api.put(`/crm/companies/${numericId}`, patch);
-    }
-  };
-
   const updateContact: CrmDataContextType['updateContact'] = (id, patch) => {
     setContacts((prev) => prev.map((c) => (c.id === id ? { ...patch, id } : c)));
     const numericId = Number(id);
@@ -448,7 +423,6 @@ export function useCrmMutations({
   };
 
   return {
-    addCompany,
     addContact,
     addDeal,
     addActivity,
@@ -468,7 +442,6 @@ export function useCrmMutations({
     addStage,
     updateStage,
     deleteStage,
-    updateCompany,
     updateContact,
     deleteContact,
     updateActivity,

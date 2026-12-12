@@ -7,7 +7,6 @@ import {
   LEGACY_ACTIVE_PIPELINE_KEY,
   mapStageRow,
   normalizeActivity,
-  normalizeCompany,
   normalizeContact,
   normalizeEmail,
   normalizeProposal,
@@ -16,7 +15,6 @@ import { useCrmMutations } from './crm/useCrmMutations';
 import { useCrmNotifications } from './crm/useCrmNotifications';
 import {
   type Activity,
-  type Company,
   type Contact,
   type CrmDataContextType,
   type Deal,
@@ -54,7 +52,6 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const stagesData = await api.get<Record<string, unknown>[]>(`/crm/pipelines/${pipelineId}/stages`);
     setStages(stagesData.map(mapStageRow));
   };
-  const [companies, setCompanies] = useState<Company[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [activities, setActivities] = useState<Activity[]>([]);
@@ -66,7 +63,6 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setPipelines([]);
     setStages([]);
     setActivePipelineIdState(null);
-    setCompanies([]);
     setContacts([]);
     setDeals([]);
     setActivities([]);
@@ -85,10 +81,9 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   const loadCrmData = useCallback(async (userId: number) => {
-    const [pipelinesData, companiesData, contactsData, dealsData, activitiesData, emailsData, proposalsData] =
+    const [pipelinesData, contactsData, dealsData, activitiesData, emailsData, proposalsData] =
       await Promise.all([
         api.get<any[]>('/crm/pipelines'),
-        api.get<Company[]>('/crm/companies'),
         api.get<Contact[]>('/crm/contacts'),
         api.get<Deal[]>('/crm/deals'),
         api.get<Activity[]>('/crm/activities'),
@@ -113,7 +108,6 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setActivePipelineIdState(defaultId);
     if (defaultId) localStorage.setItem(activePipelineKey(userId), defaultId);
 
-    setCompanies(companiesData.map(normalizeCompany));
     const normalizedContacts = contactsData.map(normalizeContact);
     setContacts(normalizedContacts);
     setDeals(
@@ -166,7 +160,6 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     })();
   }, [activePipelineId, user?.id]);
 
-  const getCompanyName = (id?: string) => (id ? companies.find((c) => c.id === String(id))?.nome ?? '—' : '—');
   const getContactName = (id?: string) => (id ? contacts.find((c) => c.id === String(id))?.nome ?? '—' : '—');
   const getDealTitle = (id?: string) => (id ? deals.find((d) => d.id === String(id))?.titulo ?? '—' : '—');
 
@@ -209,7 +202,6 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     stages,
     setPipelines,
     setStages,
-    setCompanies,
     setContacts,
     setDeals,
     setActivities,
@@ -222,7 +214,6 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     stages,
     activePipelineId,
     setActivePipelineId,
-    companies,
     contacts,
     deals,
     activities,
@@ -235,7 +226,6 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     ...mutations,
     refreshEmails,
     refreshCrmData,
-    getCompanyName,
     getContactName,
     getDealTitle,
   };

@@ -1,7 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import Modal from '../../components/crm/Modal';
 import type {
-  Company,
   ContactStage,
   Pipeline,
   PipelineStage,
@@ -15,7 +14,6 @@ type BaseProps = {
   open: boolean;
   form: ContactFormState;
   setForm: Dispatch<SetStateAction<ContactFormState>>;
-  companies: Company[];
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void | Promise<void>;
 };
@@ -32,7 +30,6 @@ export const CreateContactModal = ({
   open,
   form,
   setForm,
-  companies,
   pipelines,
   sortedFormStages,
   stagesStatus,
@@ -47,7 +44,7 @@ export const CreateContactModal = ({
     onClose={onClose}
   >
     <form className="crm-form" onSubmit={onSubmit}>
-      <ContactFormFields idPrefix="c" form={form} setForm={setForm} companies={companies} />
+      <ContactFormFields idPrefix="c" form={form} setForm={setForm} />
 
       <div className="crm-field">
         <label htmlFor="c_pipeline">Funil</label>
@@ -130,10 +127,10 @@ type EditProps = BaseProps & {
 };
 
 /** "Editar contato": dados do contato, a etapa exibida na lista e as atividades dele. */
-export const EditContactModal = ({ open, form, setForm, companies, contactId, onSchedule, onClose, onSubmit }: EditProps) => (
+export const EditContactModal = ({ open, form, setForm, contactId, onSchedule, onClose, onSubmit }: EditProps) => (
   <Modal open={open} title="Editar contato" description="Atualize as informações do contato." onClose={onClose}>
     <form className="crm-form" onSubmit={onSubmit}>
-      <ContactFormFields idPrefix="ec" form={form} setForm={setForm} companies={companies} />
+      <ContactFormFields idPrefix="ec" form={form} setForm={setForm} />
 
       <div className="crm-field">
         <label htmlFor="ec_etapa">Etapa (lista)</label>
@@ -142,6 +139,10 @@ export const EditContactModal = ({ open, form, setForm, companies, contactId, on
           value={form.etapa}
           onChange={(e) => setForm((p) => ({ ...p, etapa: e.target.value as ContactStage }))}
         >
+          {/* Etapa com nome próprio do funil (ex.: vinda de planilha): continua como está. */}
+          {['Prospecção', 'Qualificação', 'Proposta', 'Negociação', 'Fechado'].includes(form.etapa) ? null : (
+            <option value={form.etapa}>{form.etapa}</option>
+          )}
           <option value="Prospecção">Prospecção</option>
           <option value="Qualificação">Qualificação</option>
           <option value="Proposta">Proposta</option>

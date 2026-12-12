@@ -20,13 +20,11 @@ const Emails = () => {
   const {
     emails,
     contacts,
-    companies,
     addEmail,
     updateEmail,
     deleteEmail,
     refreshEmails,
     getContactName,
-    getCompanyName,
   } = useCrmData();
   const [query, setQuery] = useState('');
   const [readFilter, setReadFilter] = useState<ReadFilter>('all');
@@ -37,19 +35,11 @@ const Emails = () => {
     assunto: '',
     mensagem: '',
     contatoId: '',
-    empresaId: '',
   });
 
   useEffect(() => {
     void refreshEmails().catch(() => {});
   }, [refreshEmails]);
-
-  const selectedContact = useMemo(() => contacts.find((c) => c.id === compose.contatoId) ?? null, [compose.contatoId, contacts]);
-  const allowedCompanies = useMemo(() => {
-    if (!compose.contatoId) return companies;
-    if (!selectedContact?.empresaId) return [];
-    return companies.filter((co) => co.id === selectedContact.empresaId);
-  }, [companies, compose.contatoId, selectedContact?.empresaId]);
 
   const unreadCount = useMemo(() => emails.filter((m) => isEmailUnread(m.status)).length, [emails]);
 
@@ -65,10 +55,9 @@ const Emails = () => {
         m.de.toLowerCase().includes(q) ||
         m.assunto.toLowerCase().includes(q) ||
         m.preview.toLowerCase().includes(q) ||
-        getContactName(m.contatoId).toLowerCase().includes(q) ||
-        getCompanyName(m.empresaId).toLowerCase().includes(q)
+        getContactName(m.contatoId).toLowerCase().includes(q)
     );
-  }, [emails, getCompanyName, getContactName, query, readFilter]);
+  }, [emails, getContactName, query, readFilter]);
 
   const active = useMemo(() => filtered.find((m) => m.id === activeId) ?? null, [activeId, filtered]);
 
@@ -107,7 +96,6 @@ const Emails = () => {
       assunto: '',
       mensagem: '',
       contatoId: '',
-      empresaId: '',
     });
 
   const openCompose = () => {
@@ -123,7 +111,6 @@ const Emails = () => {
       preview: (compose.mensagem.trim() || 'Mensagem enviada pelo CRM…').slice(0, 80),
       quando: 'Agora',
       contatoId: compose.contatoId || undefined,
-      empresaId: compose.empresaId || undefined,
       status: 'Aguardando resposta',
     });
     setActiveId(id);
@@ -195,10 +182,6 @@ const Emails = () => {
                         <i className="ti ti-user" aria-hidden="true" style={{ fontSize: 13 }} />
                         {getContactName(m.contatoId)}
                       </span>
-                      <span className="pill-stage">
-                        <i className="ti ti-building" aria-hidden="true" style={{ fontSize: 13 }} />
-                        {getCompanyName(m.empresaId)}
-                      </span>
                       <span style={{ marginLeft: 'auto' }}>{statusPill(m.status)}</span>
                     </div>
                   </button>
@@ -243,8 +226,7 @@ const Emails = () => {
                   <span className="email-k">De</span> {active.de} · <span className="email-k">Quando</span> {active.quando}
                 </div>
                 <div className="email-line">
-                  <span className="email-k">Contato</span> {getContactName(active.contatoId)} · <span className="email-k">Empresa</span>{' '}
-                  {getCompanyName(active.empresaId)}
+                  <span className="email-k">Contato</span> {getContactName(active.contatoId)}
                 </div>
                 <div className="email-line" style={{ marginTop: 6 }}>
                   {statusPill(active.status)}
@@ -311,29 +293,13 @@ const Emails = () => {
               value={compose.contatoId}
               onChange={(e) => {
                 const contatoId = e.target.value;
-                const c = contacts.find((x) => x.id === contatoId);
-                setCompose((p) => ({
-                  ...p,
-                  contatoId,
-                  empresaId: contatoId ? c?.empresaId ?? '' : p.empresaId,
-                }));
+                setCompose((p) => ({ ...p, contatoId }));
               }}
             >
               <option value="">— Selecione —</option>
               {contacts.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="crm-field">
-            <label htmlFor="m_emp">Empresa</label>
-            <select id="m_emp" value={compose.empresaId} onChange={(e) => setCompose((p) => ({ ...p, empresaId: e.target.value }))}>
-              <option value="">— Selecione —</option>
-              {allowedCompanies.map((co) => (
-                <option key={co.id} value={co.id}>
-                  {co.nome}
                 </option>
               ))}
             </select>

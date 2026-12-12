@@ -68,9 +68,10 @@ export function useContactForm({ isCreateOpen, pipelines, activePipelineId }: Op
     };
   }, [form.pipelineId, reloadTick]);
 
-  // Se a etapa escolhida não existe no funil, seleciona a primeira.
+  // Ao criar: se a etapa escolhida não existe no funil, seleciona a primeira.
+  // Ao editar não mexe em nada, para não trocar a etapa gravada no contato.
   useEffect(() => {
-    if (formStages.length === 0) return;
+    if (!isCreateOpen || formStages.length === 0) return;
     const hasStage = formStages.some((s) => s.stageKey === form.stageKey);
     if (!hasStage) {
       const first = [...formStages].sort((a, b) => a.pos - b.pos)[0];
@@ -82,13 +83,15 @@ export function useContactForm({ isCreateOpen, pipelines, activePipelineId }: Op
         }));
       }
     }
-  }, [formStages, form.stageKey]);
+  }, [isCreateOpen, formStages, form.stageKey]);
 
   const sortedFormStages = useMemo(() => [...formStages].sort((a, b) => a.pos - b.pos), [formStages]);
 
   const resetForm = () => {
     setForm(emptyContactForm(activePipelineId ?? defaultPipelineId));
     setFormStages([]);
+    // Mesmo funil de antes (ex.: criar depois de editar): sem isto as etapas não seriam buscadas de novo.
+    reloadStages();
   };
 
   const loadForEdit = (c: Contact) =>
@@ -97,7 +100,6 @@ export function useContactForm({ isCreateOpen, pipelines, activePipelineId }: Op
       email: c.email ?? '',
       telefone: c.telefone ?? '',
       site: c.site ?? '',
-      empresaId: c.empresaId ?? '',
       tipo: c.tipo,
       etapa: c.etapa,
       pipelineId: activePipelineId ?? defaultPipelineId,

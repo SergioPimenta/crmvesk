@@ -1,4 +1,4 @@
-import type { Activity, ActivityInput, Company, Contact, EmailItem, Proposal } from './types';
+import type { Activity, ActivityInput, Contact, EmailItem, Proposal } from './types';
 
 export const activePipelineKey = (userId: number | string) => `crm_active_pipeline_id_${userId}`;
 export const LEGACY_ACTIVE_PIPELINE_KEY = 'crm_active_pipeline_id';
@@ -20,7 +20,6 @@ export const genId = (prefix: string) =>
 // A API devolve ids numéricos (e null nos vínculos); a interface trabalha com ids em texto.
 const optionalId = (value: unknown) => (value ? String(value) : undefined);
 
-export const normalizeCompany = (c: Company): Company => ({ ...c, id: String((c as any).id) });
 
 export const normalizeContact = (c: Contact): Contact => ({
   ...c,

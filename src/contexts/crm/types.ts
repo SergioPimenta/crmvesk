@@ -16,18 +16,6 @@ export type Contact = {
   ownerId?: number | null;
 };
 
-export type CompanyStage = 'Prospecção' | 'Qualificação' | 'Proposta' | 'Negociação' | 'Fechado';
-
-export type Company = {
-  id: string;
-  nome: string;
-  segmento: string;
-  contatos: number;
-  etapa: CompanyStage;
-  proximaAcao: string;
-  prioridade?: 'Alta' | 'Média' | 'Baixa';
-};
-
 export type StageKey = string;
 
 export type Pipeline = {
@@ -165,7 +153,6 @@ export type CrmDataContextType = {
   activePipelineId: string | null;
   setActivePipelineId: (id: string | null) => void;
 
-  companies: Company[];
   contacts: Contact[];
   deals: Deal[];
   activities: Activity[];
@@ -185,7 +172,6 @@ export type CrmDataContextType = {
   pushSupported: boolean;
   togglePush: () => Promise<void>;
 
-  addCompany: (company: Omit<Company, 'id'> & { id?: string }) => string;
   addContact: (
     contact: Omit<Contact, 'id' | 'ultimaInteracao'> & {
       id?: string;
@@ -212,7 +198,6 @@ export type CrmDataContextType = {
   updateStage: (pipelineId: string, stageId: string, patch: Omit<PipelineStage, 'id' | 'pipelineId'>) => void;
   deleteStage: (pipelineId: string, stageId: string) => Promise<void>;
 
-  updateCompany: (id: string, patch: Omit<Company, 'id'>) => void;
   updateContact: (id: string, patch: Omit<Contact, 'id'>) => void;
   deleteContact: (id: string) => Promise<void>;
   updateActivity: (id: string, activity: ActivityInput) => Promise<SavedActivity>;
@@ -225,7 +210,6 @@ export type CrmDataContextType = {
 
   updateDealStage: (dealId: string, stageKey: StageKey) => void;
 
-  getCompanyName: (id?: string) => string;
   getContactName: (id?: string) => string;
   getDealTitle: (id?: string) => string;
 };

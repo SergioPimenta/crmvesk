@@ -19,7 +19,7 @@ const phoneId = (telefone) => {
 };
 
 /**
- * Importa contatos da planilha padrão (NOME, E-MAIL, TELEFONE, SITE, EMPRESA, TIPO, FUNIL, ETAPA DO FUNIL).
+ * Importa contatos da planilha padrão (NOME, E-MAIL, TELEFONE, SITE, TIPO, FUNIL, ETAPA DO FUNIL).
  * Cada contato entra no funil/etapa indicados (vazio = funil padrão / primeira etapa) com a tag "Novo".
  * Linhas inválidas voltam em `errors`; duplicados (mesmo telefone ou mesmo nome+telefone) são ignorados.
  */
@@ -46,10 +46,8 @@ export async function importContactsFromRows({ userId, authUserId, rows, ensureD
   }
 
   const [contactRows] = await pool.query('SELECT nome, telefone FROM contacts WHERE user_id = ?', [userId]);
-  const [companyRows] = await pool.query('SELECT id, nome FROM companies WHERE user_id = ?', [userId]);
   const seenNamePhone = new Set(contactRows.map((c) => `${norm(c.nome)}|${phoneId(c.telefone)}`));
   const seenPhone = new Set(contactRows.map((c) => phoneId(c.telefone)).filter(Boolean));
-  const companyByName = new Map(companyRows.map((c) => [norm(c.nome), Number(c.id)]));
 
   // Valida e resolve tudo antes de gravar, para a transação só conter linhas boas.
   const ready = [];
@@ -91,7 +89,6 @@ export async function importContactsFromRows({ userId, authUserId, rows, ensureD
       email: text(raw?.email, 160),
       telefone,
       site: text(raw?.site, 512),
-      empresa: text(raw?.empresa, 160),
       tipo,
       pipelineId: Number(pipeline.id),
       stageKey: stage.stageKey,
@@ -102,29 +99,15 @@ export async function importContactsFromRows({ userId, authUserId, rows, ensureD
   if (ready.length) {
     await pool.transaction(async (conn) => {
       for (const r of ready) {
-        let companyId = null;
-        if (r.empresa) {
-          const k = norm(r.empresa);
-          companyId = companyByName.get(k) ?? null;
-          if (!companyId) {
-            const [ins] = await conn.query(
-              'INSERT INTO companies (user_id, created_by, nome, segmento, etapa, proxima_acao, prioridade) VALUES (?, ?, ?, ?, ?, ?, ?)',
-              [userId, authUserId, r.empresa, '', 'Prospecção', '', 'Média']
-            );
-            companyId = Number(ins.insertId);
-            companyByName.set(k, companyId);
-          }
-        }
-
         const [contact] = await conn.query(
-          `INSERT INTO contacts (user_id, created_by, company_id, nome, email, telefone, site, tipo, etapa, ultima_interacao, precisa_followup)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Planilha', TRUE)`,
-          [userId, authUserId, companyId, r.nome, r.email, r.telefone, r.site, r.tipo, r.etapa]
+          `INSERT INTO contacts (user_id, created_by, nome, email, telefone, site, tipo, etapa, ultima_interacao, precisa_followup)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Planilha', TRUE)`,
+          [userId, authUserId, r.nome, r.email, r.telefone, r.site, r.tipo, r.etapa]
         );
         const [deal] = await conn.query(
-          `INSERT INTO deals (user_id, created_by, pipeline_id, company_id, contact_id, titulo, valor, prob, stage_key)
-           VALUES (?, ?, ?, ?, ?, ?, '', '20%', ?)`,
-          [userId, authUserId, r.pipelineId, companyId, contact.insertId, r.nome, r.stageKey]
+          `INSERT INTO deals (user_id, created_by, pipeline_id, contact_id, titulo, valor, prob, stage_key)
+           VALUES (?, ?, ?, ?, ?, '', '20%', ?)`,
+          [userId, authUserId, r.pipelineId, contact.insertId, r.nome, r.stageKey]
         );
         saved.push({ contactId: contact.insertId, dealId: deal.insertId, nome: r.nome });
       }

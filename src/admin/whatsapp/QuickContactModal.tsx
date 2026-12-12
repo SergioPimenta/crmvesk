@@ -22,12 +22,11 @@ const suggestedName = (chat: WaConversation) => {
 
 /** Cadastro rápido de quem está conversando e ainda não está na base de contatos. */
 const QuickContactModal = ({ chat, onClose, onLinked }: Props) => {
-  const { contacts, companies, stages, activePipelineId, addContact } = useCrmData();
+  const { contacts, stages, activePipelineId, addContact } = useCrmData();
   const sortedStages = useMemo(() => [...stages].sort((a, b) => a.pos - b.pos), [stages]);
 
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
-  const [empresaId, setEmpresaId] = useState('');
   const [stageKey, setStageKey] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -36,7 +35,6 @@ const QuickContactModal = ({ chat, onClose, onLinked }: Props) => {
     if (!chat) return;
     setNome(suggestedName(chat));
     setEmail('');
-    setEmpresaId('');
     // Quem já está conversando passou da entrada: começa na segunda etapa, se houver.
     setStageKey((sortedStages[1] ?? sortedStages[0])?.stageKey ?? '');
     setError('');
@@ -85,7 +83,6 @@ const QuickContactModal = ({ chat, onClose, onLinked }: Props) => {
         nome: nomeFinal,
         email: email.trim(),
         telefone: `+${onlyDigits(chat.phone)}`,
-        empresaId: empresaId || undefined,
         tipo: 'Lead',
         etapa: stage ? stageToContactEtapa(stage.stageKey, stage.titulo) : 'Prospecção',
         precisaFollowUp: false,
@@ -121,18 +118,7 @@ const QuickContactModal = ({ chat, onClose, onLinked }: Props) => {
         </div>
         <div className="crm-field">
           <label htmlFor="qc_email">E-mail (opcional)</label>
-          <input id="qc_email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@empresa.com" />
-        </div>
-        <div className="crm-field">
-          <label htmlFor="qc_empresa">Empresa (opcional)</label>
-          <select id="qc_empresa" value={empresaId} onChange={(e) => setEmpresaId(e.target.value)}>
-            <option value="">Sem empresa</option>
-            {companies.map((co) => (
-              <option key={co.id} value={co.id}>
-                {co.nome}
-              </option>
-            ))}
-          </select>
+          <input id="qc_email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@exemplo.com" />
         </div>
         {sortedStages.length > 0 ? (
           <div className="crm-field" style={{ gridColumn: '1 / -1' }}>

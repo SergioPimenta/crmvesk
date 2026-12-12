@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { Company, ContactType } from '../../contexts/CrmDataContext';
+import type { ContactType } from '../../contexts/CrmDataContext';
 import type { ContactFormState } from './types';
 
 type Props = {
@@ -7,11 +7,10 @@ type Props = {
   idPrefix: string;
   form: ContactFormState;
   setForm: Dispatch<SetStateAction<ContactFormState>>;
-  companies: Company[];
 };
 
-/** Campos comuns do contato: nome, e-mail, telefone, site, empresa e tipo. */
-const ContactFormFields = ({ idPrefix, form, setForm, companies }: Props) => (
+/** Campos comuns do contato: nome, e-mail, telefone, site e tipo. */
+const ContactFormFields = ({ idPrefix, form, setForm }: Props) => (
   <>
     <div className="crm-field" style={{ gridColumn: '1 / -1' }}>
       <label htmlFor={`${idPrefix}_nome`}>Nome</label>
@@ -51,22 +50,6 @@ const ContactFormFields = ({ idPrefix, form, setForm, companies }: Props) => (
         value={form.site}
         onChange={(e) => setForm((p) => ({ ...p, site: e.target.value }))}
       />
-    </div>
-
-    <div className="crm-field" style={{ gridColumn: '1 / -1' }}>
-      <label htmlFor={`${idPrefix}_emp`}>Empresa</label>
-      <select
-        id={`${idPrefix}_emp`}
-        value={form.empresaId}
-        onChange={(e) => setForm((p) => ({ ...p, empresaId: e.target.value }))}
-      >
-        <option value="">— Selecione —</option>
-        {companies.map((co) => (
-          <option key={co.id} value={co.id}>
-            {co.nome}
-          </option>
-        ))}
-      </select>
     </div>
 
     <div className="crm-field">

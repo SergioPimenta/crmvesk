@@ -17,7 +17,6 @@ function install() {
     if (/FROM pipelines/.test(sql)) return [{ id: 1, nome: 'Principal', isDefault: true }];
     if (/FROM pipeline_stages/.test(sql)) return stages;
     if (/FROM contacts/.test(sql)) return [{ nome: 'Já Existe', telefone: '+55 41 90000-0001' }];
-    if (/FROM companies/.test(sql)) return [{ id: 5, nome: 'Empresa Antiga' }];
     if (/^INSERT/.test(sql)) return [{ id: (id += 1) }];
     return undefined;
   });
@@ -26,7 +25,7 @@ function install() {
 
 const base = { email: '', site: '', tipo: 'Lead', funil: 'Principal', etapa: 'Entrada' };
 
-test('importa a planilha padrão: funil/etapa por nome, empresa nova criada, duplicados e erros reportados', async () => {
+test('importa a planilha padrão: funil/etapa por nome, coluna de empresa ignorada, duplicados e erros reportados', async () => {
   install();
   const data = await importContactsFromRows({
     userId: 1,
@@ -50,6 +49,7 @@ test('importa a planilha padrão: funil/etapa por nome, empresa nova criada, dup
   const deals = findCalls(/INSERT INTO deals/);
   assert.equal(deals[0].params.at(-1), 'entrada');
   assert.equal(deals[1].params.at(-1), 'em_contato');
-  assert.equal(findCalls(/INSERT INTO companies/).length, 1); // só a "ZAP"; a outra reaproveita a existente
+  // Planilhas antigas ainda trazem a coluna EMPRESA: não cria nem vincula empresa.
+  assert.equal(findCalls(/companies|company_id/).length, 0);
   assert.ok(findCalls(/INSERT INTO contacts/)[0].sql.includes('precisa_followup'));
 });
