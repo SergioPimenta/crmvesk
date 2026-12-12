@@ -61,7 +61,14 @@ function App() {
           />
           <Route path="botao-whatsapp" element={<BotaoWhatsApp />} />
           <Route path="relatorios" element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="sites" element={<Sites />} />
+          <Route
+            path="sites"
+            element={
+              <RequirePerm perm="settings.integrations">
+                <Sites />
+              </RequirePerm>
+            }
+          />
           <Route path="propostas" element={<Propostas />} />
           <Route
             path="scraping"
