@@ -63,7 +63,14 @@ function App() {
           <Route path="relatorios" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="sites" element={<Sites />} />
           <Route path="propostas" element={<Propostas />} />
-          <Route path="scraping" element={<Scraping />} />
+          <Route
+            path="scraping"
+            element={
+              <RequirePerm perm="crm.import">
+                <Scraping />
+              </RequirePerm>
+            }
+          />
           <Route path="integracoes" element={<Integracoes />} />
           <Route path="equipe" element={<Equipe />} />
           <Route path="usuarios" element={<Navigate to="/admin/equipe" replace />} />

@@ -79,7 +79,7 @@ const CrmLayout = ({ children }: CrmLayoutProps) => {
     {
       titulo: 'Ferramentas',
       itens: [
-        { to: '/admin/scraping', icon: 'ti-map-pin', label: 'Buscar leads' },
+        { to: '/admin/scraping', icon: 'ti-map-pin', label: 'Buscar leads', perm: 'crm.import' },
         { to: '/admin/fluxos', icon: 'ti-robot', label: 'Fluxos', perm: 'settings.integrations' },
         { to: '/admin/integracoes', icon: 'ti-plug-connected', label: 'Integrações', perm: 'whatsapp.manage' },
         { to: '/admin/equipe', icon: 'ti-user-cog', label: 'Equipe', perm: 'team.manage' },
