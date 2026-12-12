@@ -31,3 +31,5 @@ Teste: `GET https://sua-url.onrender.com/health`
 |----------|------|-----------|
 | `MAPS_SCRAPER_URL` | Vercel / server/.env | URL do serviço Python |
 | `GOOGLE_MAPS_API_KEY` | Vercel (opcional) | Fallback pago via Places API |
+| `SCRAPER_TOKEN` | serviço Python (opcional) | Exige o token em toda busca: impede que terceiros usem o seu serviço |
+| `MAPS_SCRAPER_TOKEN` | Vercel / server/.env (opcional) | Mesmo valor de `SCRAPER_TOKEN` |

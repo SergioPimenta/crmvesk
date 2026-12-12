@@ -1,408 +1,380 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import CrmLayout from '../components/crm/CrmLayout';
-import { useCrmData, type PipelineStage } from '../contexts/CrmDataContext';
+import Modal from '../components/crm/Modal';
+import { useAuth } from '../contexts/AuthContext';
+import { useCrmData } from '../contexts/CrmDataContext';
 import { api } from '../services/api';
 import { stageToContactEtapa } from '../utils/crmStage';
+import LeadResults from './leads/LeadResults';
+import { DEFAULT_FORM, buildQueries, leadPhone, type LeadFilters, type LeadForm, type LeadRow } from './leads/types';
+import { useLeadSearch } from './leads/useLeadSearch';
 
-type ScrapeResult = {
-  nome: string;
-  telefone: string;
-  site: string;
-  endereco?: string;
+type Term = { term: string; total: number };
+type Stage = { stageKey: string; titulo: string; pos: number };
+
+const readStored = <T,>(key: string, fallback: T): T => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
 };
 
-type StartResponse = {
-  mode?: 'async' | 'sync';
-  jobId?: string;
-  status?: string;
-  total?: number;
-  results?: ScrapeResult[];
-  source?: string;
-  message?: string;
-};
-
-type JobStatus = {
-  status: 'running' | 'done' | 'error';
-  total?: number;
-  results?: ScrapeResult[];
-  source?: string;
-  message?: string;
-};
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const normalizePhone = (phone: string) => {
-  const value = (phone || '').trim();
-  return value === '—' || value === '-' ? '' : value;
+const store = (key: string, value: unknown) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* armazenamento cheio ou bloqueado: a tela continua funcionando */
+  }
 };
 
 const Scraping = () => {
-  const { refreshCrmData, pipelines, activePipelineId, stages } = useCrmData();
-  const [query, setQuery] = useState('');
-  const [limit, setLimit] = useState(10);
-  const [headless, setHeadless] = useState(true);
-  const [onlyWithPhone, setOnlyWithPhone] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [savingContacts, setSavingContacts] = useState(false);
-  const [error, setError] = useState('');
-  const [status, setStatus] = useState('');
-  const [results, setResults] = useState<ScrapeResult[]>([]);
+  const { user, can } = useAuth();
+  const { refreshCrmData, pipelines, activePipelineId } = useCrmData();
+  const formKey = `leadForm:${user?.id}`;
+  const rowsKey = `leadRows:${user?.id}`;
 
-  const defaultPipelineId = activePipelineId ?? pipelines.find((p) => p.isDefault)?.id ?? pipelines[0]?.id ?? '';
+  const [form, setForm] = useState<LeadForm>(() => {
+    const saved = readStored<Partial<LeadForm>>(formKey, {});
+    return { ...DEFAULT_FORM, ...saved, filters: { ...DEFAULT_FORM.filters, ...saved.filters } };
+  });
+  // Os resultados ficam na tela mesmo saindo da página: o que já foi trazido não volta numa nova busca.
+  const [rows, setRows] = useState<LeadRow[]>(() => readStored<LeadRow[]>(rowsKey, []));
+  const [history, setHistory] = useState<Term[]>([]);
+  const [forgetOpen, setForgetOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [chosenPipeline, setChosenPipeline] = useState('');
+  const [stages, setStages] = useState<Stage[]>([]);
+  const [stageKey, setStageKey] = useState('');
 
-  const resolveFirstStage = async (): Promise<{ pipelineId: string; stage: PipelineStage }> => {
-    if (!defaultPipelineId) {
-      throw new Error('Nenhum funil configurado. Crie um funil antes de salvar contatos.');
+  useEffect(() => store(formKey, form), [formKey, form]);
+  useEffect(() => store(rowsKey, rows), [rowsKey, rows]);
+
+  const addRows = useCallback((batch: LeadRow[]) => {
+    setRows((prev) => {
+      const ids = new Set(batch.map((r) => r.id));
+      // Novos primeiro.
+      return [...batch, ...prev.filter((r) => !ids.has(r.id))].slice(0, 500);
+    });
+  }, []);
+  const { run, stop, running, progress, message, error } = useLeadSearch(addRows);
+
+  const loadHistory = useCallback(async () => {
+    try {
+      const data = await api.get<{ terms: Term[] }>('/scraping/maps/history');
+      setHistory(data.terms ?? []);
+    } catch {
+      /* o histórico é só um atalho */
     }
+  }, []);
 
-    let pipelineStages = stages.filter((s) => s.pipelineId === defaultPipelineId);
-    if (pipelineStages.length === 0) {
-      const rows = await api.get<Array<{ id: number; pipelineId: number; stageKey: string; titulo: string; cor: string; pos: number }>>(
-        `/crm/pipelines/${defaultPipelineId}/stages`
-      );
-      pipelineStages = rows.map((s) => ({
-        id: String(s.id),
-        pipelineId: String(s.pipelineId),
-        stageKey: String(s.stageKey),
-        titulo: s.titulo,
-        cor: s.cor,
-        pos: s.pos,
-      }));
-    }
+  useEffect(() => {
+    if (!running) void loadHistory();
+  }, [running, loadHistory]);
 
-    const firstStage = [...pipelineStages].sort((a, b) => a.pos - b.pos)[0];
-    if (!firstStage) {
-      throw new Error('O funil não possui etapas. Configure etapas no pipeline antes de salvar.');
-    }
+  const pipelineId =
+    chosenPipeline || activePipelineId || pipelines.find((p) => p.isDefault)?.id || pipelines[0]?.id || '';
 
-    return { pipelineId: defaultPipelineId, stage: firstStage };
+  useEffect(() => {
+    if (!pipelineId) return undefined;
+    let cancelled = false;
+    api
+      .get<Stage[]>(`/crm/pipelines/${pipelineId}/stages`)
+      .then((list) => {
+        if (cancelled) return;
+        const sorted = [...list].sort((a, b) => a.pos - b.pos);
+        setStages(sorted);
+        setStageKey((current) => (sorted.some((s) => s.stageKey === current) ? current : sorted[0]?.stageKey ?? ''));
+      })
+      .catch(() => {
+        if (!cancelled) setStages([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pipelineId]);
+
+  const setFilter = <K extends keyof LeadFilters>(key: K, value: LeadFilters[K]) =>
+    setForm((prev) => ({ ...prev, filters: { ...prev.filters, [key]: value } }));
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    setSaveMessage('');
+    setSaveError('');
+    void run(form);
   };
 
-  const saveResultsToContacts = async () => {
-    if (results.length === 0 || savingContacts) return;
-
-    setSavingContacts(true);
-    setError('');
-
+  const save = async (targets: LeadRow[]) => {
+    const stage = stages.find((s) => s.stageKey === stageKey);
+    if (!stage || saving) return;
+    setSaving(true);
+    setSaveMessage('');
+    setSaveError('');
     try {
-      const { pipelineId, stage } = await resolveFirstStage();
       const etapa = stageToContactEtapa(stage.stageKey, stage.titulo);
-
-      const items = results
-        .map((row) => {
-          const nome = row.nome.trim();
-          if (!nome) return null;
-
-          return {
-            nome,
-            telefone: normalizePhone(row.telefone),
-            site: (row.site || '').trim(),
+      const data = await api.post<{ saved: number; skipped: number; items: { contactId: number; nome: string }[] }>(
+        '/crm/contacts/bulk-import',
+        {
+          pipelineId,
+          stageKey: stage.stageKey,
+          etapa,
+          items: targets.map((lead) => ({
+            nome: lead.nome.trim(),
+            telefone: leadPhone(lead),
+            site: lead.site.trim(),
             etapa,
             ultimaInteracao: 'Google Maps',
-          };
+          })),
+        }
+      );
+      const created = new Map((data.items ?? []).map((item) => [item.nome, String(item.contactId)]));
+      const ids = new Set(targets.map((t) => t.id));
+      setRows((prev) =>
+        prev.map((row) => {
+          if (!ids.has(row.id)) return row;
+          const contactId = created.get(row.nome.trim());
+          return { ...row, saved: contactId ? { status: 'saved', contactId } : { status: 'duplicate' } };
         })
-        .filter(Boolean);
-
-      if (items.length === 0) {
-        setStatus('Nenhum contato válido para salvar.');
-        return;
-      }
-
-      const data = await api.post<{ saved: number; skipped: number }>('/crm/contacts/bulk-import', {
-        pipelineId,
-        stageKey: stage.stageKey,
-        etapa,
-        items,
-      });
-
+      );
+      setSaveMessage(
+        `${data.saved} ${data.saved === 1 ? 'contato salvo' : 'contatos salvos'} em “${stage.titulo}”.` +
+          (data.skipped ? ` ${data.skipped} já existia(m).` : '')
+      );
       await refreshCrmData();
-
-      if (data.saved === 0) {
-        setStatus(
-          data.skipped > 0
-            ? 'Nenhum contato novo para salvar (todos já existiam ou estavam vazios).'
-            : 'Nenhum contato foi salvo.'
-        );
-      } else {
-        setStatus(
-          `${data.saved} contato(s) salvo(s) em Contatos${data.skipped > 0 ? ` · ${data.skipped} ignorado(s) (duplicados ou vazios)` : ''}.`
-        );
-      }
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Não foi possível salvar os contatos.');
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Não foi possível salvar os contatos.');
     } finally {
-      setSavingContacts(false);
+      setSaving(false);
     }
   };
 
-  // Aplica a deduplicação: guarda o que já foi trazido para o termo e devolve
-  // apenas resultados novos (buscas repetidas do mesmo termo trazem inéditos).
-  const finishWithDedupe = async (rawResults: ScrapeResult[], source?: string) => {
-    const desired = Number(limit) || 10;
-    const via = source === 'python-playwright' ? ' (scraper Python)' : '';
+  const forgetHistory = async () => {
+    setForgetOpen(false);
     try {
-      const data = await api.post<{
-        results: ScrapeResult[];
-        newAvailable: number;
-        totalFetched: number;
-        skipped?: { seen: number; contact: number; whatsapp: number; batch: number };
-      }>('/scraping/maps/dedupe', { query: query.trim(), results: rawResults, limit: desired });
-      const novos = data.results || [];
-      setResults(novos);
-
-      const sk = data.skipped;
-      const removed = sk
-        ? [
-            sk.seen ? `${sk.seen} já trazido(s) em buscas anteriores` : '',
-            sk.contact ? `${sk.contact} já salvo(s) em Contatos` : '',
-            sk.whatsapp ? `${sk.whatsapp} já com conversa no WhatsApp` : '',
-          ].filter(Boolean)
-        : [];
-      const detail = removed.length ? ` Descartados: ${removed.join(', ')}.` : '';
-
-      if (novos.length === 0) {
-        setStatus(
-          rawResults.length === 0
-            ? `Nenhuma empresa encontrada para "${query.trim()}".`
-            : `Nenhum resultado novo para "${query.trim()}".${detail} Refine o termo (ex.: um bairro ou cidade específica) para achar novas empresas.`
-        );
-      } else if (novos.length < desired) {
-        setStatus(`Concluído: só ${novos.length} resultado(s) novo(s) de ${desired} pedidos${via}.${detail}`);
-      } else {
-        setStatus(`Concluído: ${novos.length} resultado(s) novo(s)${via}.${detail}`);
-      }
-    } catch {
-      // Sem a verificação não dá para garantir que são inéditos: não mostra nada para evitar reenvio.
-      setResults([]);
-      setError('Não foi possível verificar duplicados (contatos, WhatsApp e buscas anteriores). Rode a busca novamente.');
+      await api.delete('/scraping/maps/history');
+      await loadHistory();
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Não foi possível limpar o histórico.');
     }
   };
 
-  const runSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setStatus('');
-    setLoading(true);
-    setResults([]);
-
-    // Como o filtro descarta o que já temos, busca sempre o máximo do scraper (30) para sobrar resultados novos.
-    const poolLimit = 30;
-
-    try {
-      const started = await api.post<StartResponse>('/scraping/maps/start', {
-        query: query.trim(),
-        limit: poolLimit,
-        headless,
-        onlyWithPhone,
-      });
-
-      if (started.mode === 'sync' || started.status === 'done') {
-        await finishWithDedupe(started.results || [], started.source);
-        return;
-      }
-
-      setStatus('Buscando no Google Maps… pode levar 1–3 min (serviço acordando no Render).');
-
-      const jobId = started.jobId;
-      if (!jobId) throw new Error('Não foi possível iniciar a busca.');
-
-      for (let attempt = 0; attempt < 120; attempt += 1) {
-        await sleep(3000);
-        const job = await api.get<JobStatus>(`/scraping/maps/status/${jobId}`);
-
-        if (job.status === 'running') {
-          setStatus(`Coletando empresas… (${Math.floor((attempt + 1) * 3 / 60)} min)`);
-          continue;
-        }
-
-        if (job.status === 'error') {
-          throw new Error(job.message || 'Erro ao executar busca');
-        }
-
-        await finishWithDedupe(job.results || [], job.source);
-        return;
-      }
-
-      throw new Error('A busca excedeu o tempo limite. Tente com menos resultados.');
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erro ao executar busca');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const showPythonSetup =
-    error.includes('MAPS_SCRAPER_URL') ||
-    error.includes('Scraper Python') ||
-    error.includes('Python não encontrado') ||
-    error.includes('Playwright');
+  const queries = buildQueries(form.segment, form.places);
+  const percent = progress ? Math.min(100, Math.round((progress.found / form.quantity) * 100)) : 0;
+  const failure = error || saveError;
+  const notice = saveMessage || message;
 
   return (
     <CrmLayout>
       <div className="crm-page-header">
         <div>
           <h1 className="crm-page-title">Buscar leads</h1>
-          <div className="crm-page-sub">
-            Encontre empresas no Google Maps com nome, telefone e site.
-            Cada busca traz só empresas que você ainda não tem.
-          </div>
+          <div className="crm-page-sub">Empresas do Google Maps que ainda não estão no seu CRM.</div>
         </div>
       </div>
 
-      <div className="crm-card scrape-search-card">
-        <form className="scrape-search-form" onSubmit={(e) => void runSearch(e)}>
-          <div className="scrape-search-fields">
-            <div className="crm-field scrape-field-query">
-              <label htmlFor="scrape_query">Termo de busca</label>
-              <input
-                id="scrape_query"
-                type="text"
-                required
-                placeholder="Ex.: dentistas em Curitiba"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                disabled={loading}
-              />
-            </div>
-            <div className="crm-field scrape-field-limit">
-              <label htmlFor="scrape_limit">Quantidade</label>
-              <input
-                id="scrape_limit"
-                type="number"
-                min={1}
-                max={30}
-                value={limit}
-                onChange={(e) => setLimit(Number(e.target.value))}
-                disabled={loading}
-              />
-            </div>
+      <form className="crm-card lead-search" onSubmit={submit}>
+        <div className="lead-search-main">
+          <div className="crm-field">
+            <label htmlFor="lead_segment">O que você procura</label>
+            <input
+              id="lead_segment"
+              type="text"
+              required
+              placeholder="Ex.: dentistas, academias, pet shop"
+              value={form.segment}
+              onChange={(e) => setForm({ ...form, segment: e.target.value })}
+              disabled={running}
+            />
           </div>
-
-          <div className="scrape-search-actions">
-            <button type="submit" className="crm-btn-primary scrape-run-btn" disabled={loading}>
-              <i className="ti ti-search" aria-hidden="true" />
-              {loading ? 'Buscando…' : 'Rodar busca'}
-            </button>
-            <label className="crm-checkbox-label scrape-headless">
-              <input
-                type="checkbox"
-                checked={headless}
-                onChange={(e) => setHeadless(e.target.checked)}
-                disabled={loading}
-              />
-              Rodar sem abrir janela do Chrome
-            </label>
-            <label className="crm-checkbox-label scrape-headless">
-              <input
-                type="checkbox"
-                checked={onlyWithPhone}
-                onChange={(e) => setOnlyWithPhone(e.target.checked)}
-                disabled={loading}
-              />
-              Somente com telefone
-            </label>
+          <div className="crm-field">
+            <label htmlFor="lead_places">Onde</label>
+            <input
+              id="lead_places"
+              type="text"
+              placeholder="Ex.: Batel Curitiba, Centro de Marília"
+              aria-describedby="lead_places_hint"
+              value={form.places}
+              onChange={(e) => setForm({ ...form, places: e.target.value })}
+              disabled={running}
+            />
           </div>
-
-          {error ? (
-            <div className="integration-hint scrape-status scrape-status-error">
-              <i className="ti ti-alert-circle" aria-hidden="true" />
-              <div>
-                <span>{error}</span>
-                {showPythonSetup ? (
-                  <ol className="scrape-setup-steps">
-                    <li>
-                      Instale Python 3.10+ e no terminal do projeto execute:
-                      <br />
-                      <code>pip install -r scraper/requirements.txt</code>
-                      <br />
-                      <code>playwright install chromium</code>
-                    </li>
-                    <li>
-                      Inicie o serviço scraper:
-                      <br />
-                      <code>npm run scraper</code>
-                    </li>
-                    <li>
-                      No <code>server/.env</code> (ou Vercel) adicione:
-                      <br />
-                      <code>MAPS_SCRAPER_URL=http://localhost:8765</code>
-                    </li>
-                    <li>Reinicie o servidor da API e rode a busca novamente.</li>
-                  </ol>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
-
-          {status && !error ? (
-            <div className="integration-hint scrape-status scrape-status-ok">
-              <i className="ti ti-check" aria-hidden="true" />
-              <span>{status}</span>
-            </div>
-          ) : null}
-
-        </form>
-      </div>
-
-      <div className="crm-card scrape-results-card">
-        <div className="crm-card-header scrape-results-header">
-          <i className="ti ti-list" style={{ color: 'var(--vesk-accent)', fontSize: 17 }} aria-hidden="true" />
-          <div className="crm-card-title">Resultados</div>
-          {results.length > 0 ? <span className="pipeline-badge">{results.length}</span> : null}
-          {results.length > 0 ? (
-            <button
-              type="button"
-              className="crm-btn-primary scrape-save-contacts-btn"
-              disabled={savingContacts || loading}
-              onClick={() => void saveResultsToContacts()}
+          <div className="crm-field">
+            <label htmlFor="lead_quantity">Quantidade</label>
+            <select
+              id="lead_quantity"
+              value={form.quantity}
+              onChange={(e) => setForm({ ...form, quantity: Number(e.target.value) })}
+              disabled={running}
             >
-              <i className="ti ti-user-plus" aria-hidden="true" />
-              {savingContacts ? 'Salvando…' : 'Salvar em contatos'}
+              {[10, 20, 40, 60].map((n) => (
+                <option key={n} value={n}>
+                  {n} leads
+                </option>
+              ))}
+            </select>
+          </div>
+          {running ? (
+            <button type="button" className="crm-btn-secondary lead-run" onClick={stop}>
+              <i className="ti ti-player-stop" aria-hidden="true" />
+              Parar
             </button>
-          ) : null}
+          ) : (
+            <button type="submit" className="crm-btn-primary lead-run">
+              <i className="ti ti-search" aria-hidden="true" />
+              Buscar
+            </button>
+          )}
+        </div>
+        <div className="lead-hint" id="lead_places_hint">
+          Separe vários bairros ou cidades por vírgula: cada um é uma busca e traz empresas diferentes.
+          {queries.length > 1 ? ` ${queries.length} buscas.` : ''}
         </div>
 
-        {results.length === 0 ? (
-          <div className="kanban-empty">
-            {loading ? 'Aguarde, coletando empresas no Maps (pode levar alguns minutos)…' : 'Nenhum resultado ainda. Execute uma busca acima.'}
+        <div className="lead-filters">
+          <label>
+            <span>Telefone</span>
+            <select
+              className="lead-select"
+              value={form.filters.phone}
+              onChange={(e) => setFilter('phone', e.target.value as LeadFilters['phone'])}
+              disabled={running}
+            >
+              <option value="any">Tanto faz</option>
+              <option value="with">Com telefone</option>
+              <option value="mobile">Só celular (WhatsApp provável)</option>
+            </select>
+          </label>
+          <label>
+            <span>Site</span>
+            <select
+              className="lead-select"
+              value={form.filters.website}
+              onChange={(e) => setFilter('website', e.target.value as LeadFilters['website'])}
+              disabled={running}
+            >
+              <option value="any">Tanto faz</option>
+              <option value="without">Sem site próprio</option>
+              <option value="with">Com site próprio</option>
+            </select>
+          </label>
+          <label>
+            <span>Nota mínima</span>
+            <select
+              className="lead-select"
+              value={form.filters.minRating}
+              onChange={(e) => setFilter('minRating', Number(e.target.value))}
+              disabled={running}
+            >
+              <option value={0}>Qualquer</option>
+              <option value={4}>4,0 ou mais</option>
+              <option value={4.5}>4,5 ou mais</option>
+              <option value={4.8}>4,8 ou mais</option>
+            </select>
+          </label>
+          <label>
+            <span>Avaliações</span>
+            <select
+              className="lead-select"
+              value={form.filters.minReviews}
+              onChange={(e) => setFilter('minReviews', Number(e.target.value))}
+              disabled={running}
+            >
+              <option value={0}>Qualquer</option>
+              <option value={10}>10 ou mais</option>
+              <option value={50}>50 ou mais</option>
+              <option value={200}>200 ou mais</option>
+            </select>
+          </label>
+        </div>
+
+        {progress ? (
+          <div className="lead-progress" role="status">
+            <div className="lead-progress-text">
+              <span>
+                <i className="ti ti-loader-2 lead-spin" aria-hidden="true" />
+                {progress.queued ? 'Na fila do serviço de busca…' : `Buscando: ${progress.place}`}
+                {progress.steps > 1 ? ` (${progress.step} de ${progress.steps})` : ''}
+              </span>
+              <span>
+                {progress.found} de {form.quantity}
+                {progress.scanned ? ` · ${progress.scanned} analisadas` : ''}
+              </span>
+            </div>
+            <div className="lead-progress-bar" aria-hidden="true">
+              <span style={{ width: `${Math.max(percent, 4)}%` }} />
+            </div>
           </div>
-        ) : (
-          <div className="scrape-table-wrap">
-            <table className="crm-table scrape-table" aria-label="Resultados do Google Maps">
-              <thead>
-                <tr>
-                  <th className="scrape-col-num">#</th>
-                  <th>Nome</th>
-                  <th>Telefone</th>
-                  <th>Site</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((row, index) => (
-                  <tr key={`${row.nome}-${index}`}>
-                    <td className="scrape-col-num">{index + 1}</td>
-                    <td>
-                      <div className="scrape-name">{row.nome}</div>
-                      {row.endereco ? <div className="scrape-address">{row.endereco}</div> : null}
-                    </td>
-                    <td>{row.telefone || '—'}</td>
-                    <td>
-                      {row.site ? (
-                        <a href={row.site} target="_blank" rel="noopener noreferrer" className="scrape-site-link">
-                          {row.site.replace(/^https?:\/\//, '').slice(0, 48)}
-                          {row.site.length > 56 ? '…' : ''}
-                        </a>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        ) : null}
+
+        {failure ? (
+          <div className="integration-hint scrape-status scrape-status-error" role="alert">
+            <i className="ti ti-alert-circle" aria-hidden="true" />
+            <span>{failure}</span>
           </div>
-        )}
-      </div>
+        ) : null}
+        {notice && !failure && !running ? (
+          <div className="integration-hint scrape-status scrape-status-ok" role="status">
+            <i className="ti ti-check" aria-hidden="true" />
+            <span>{notice}</span>
+          </div>
+        ) : null}
+      </form>
+
+      {history.length > 0 ? (
+        <div className="lead-history">
+          <span>Já pesquisado:</span>
+          {history.slice(0, 8).map((item) => (
+            <button
+              key={item.term}
+              type="button"
+              className="lead-chip"
+              disabled={running}
+              title={`${item.total} empresa(s) trazida(s). Clique para pesquisar de novo.`}
+              onClick={() => setForm((prev) => ({ ...prev, segment: item.term, places: '' }))}
+            >
+              {item.term}
+              <small>{item.total}</small>
+            </button>
+          ))}
+          <button type="button" className="crm-card-action lead-forget" onClick={() => setForgetOpen(true)} disabled={running}>
+            Esquecer histórico
+          </button>
+        </div>
+      ) : null}
+
+      <LeadResults
+        rows={rows}
+        searching={running}
+        saving={saving}
+        canChat={can('whatsapp.access')}
+        pipelines={pipelines.map((p) => ({ id: p.id, label: p.nome }))}
+        stages={stages.map((s) => ({ id: s.stageKey, label: s.titulo }))}
+        pipelineId={pipelineId}
+        stageKey={stageKey}
+        onPipeline={setChosenPipeline}
+        onStage={setStageKey}
+        onSave={save}
+        onClear={() => setRows([])}
+      />
+
+      <Modal
+        open={forgetOpen}
+        title="Esquecer o histórico de buscas?"
+        description="As empresas já trazidas voltam a poder aparecer. Quem já está em Contatos ou no WhatsApp continua de fora."
+        onClose={() => setForgetOpen(false)}
+      >
+        <div className="crm-form-actions">
+          <button type="button" className="crm-btn-secondary" onClick={() => setForgetOpen(false)}>
+            Cancelar
+          </button>
+          <button type="button" className="crm-btn-primary" style={{ marginLeft: 'auto' }} onClick={() => void forgetHistory()}>
+            Esquecer histórico
+          </button>
+        </div>
+      </Modal>
     </CrmLayout>
   );
 };

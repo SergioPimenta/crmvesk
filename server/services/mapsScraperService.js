@@ -2,21 +2,30 @@ import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { MAX_LEADS_PER_SEARCH, cleanPhone, matchesFilters, sanitizeFilters, siteType } from '../utils/leads.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PLACES_URL = 'https://places.googleapis.com/v1/places:searchText';
-const FIELD_MASK =
-  'places.displayName,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.formattedAddress,nextPageToken';
+const FIELD_MASK = [
+  'places.id',
+  'places.displayName',
+  'places.nationalPhoneNumber',
+  'places.internationalPhoneNumber',
+  'places.websiteUri',
+  'places.formattedAddress',
+  'places.primaryTypeDisplayName',
+  'places.rating',
+  'places.userRatingCount',
+  'places.googleMapsUri',
+  'places.businessStatus',
+  'nextPageToken',
+].join(',');
 const SCRAPER_CLI = path.join(__dirname, '../../scraper/scrape_cli.py');
 const PYTHON_TIMEOUT_MS = 300000;
 
-function digitsOnly(phone) {
-  return String(phone || '').replace(/\D/g, '');
-}
-
 export function formatPhoneBR(phone) {
   if (!phone) return '—';
-  const d = digitsOnly(phone);
+  const d = cleanPhone(phone);
   if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
   if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
   return phone;
@@ -29,22 +38,23 @@ function mapPlace(place) {
   return {
     nome: String(nome).trim(),
     telefone: formatPhoneBR(rawPhone),
-    telefoneRaw: digitsOnly(rawPhone),
+    telefoneRaw: cleanPhone(rawPhone),
     site: site.trim(),
+    siteType: siteType(site),
     endereco: place.formattedAddress || '',
+    categoria: place.primaryTypeDisplayName?.text || '',
+    rating: place.rating ?? null,
+    avaliacoes: place.userRatingCount ?? null,
+    mapsUrl: place.googleMapsUri || '',
+    mapsId: place.id || '',
   };
-}
-
-function filterResults(results, onlyWithPhone) {
-  if (!onlyWithPhone) return results;
-  return results.filter((r) => digitsOnly(r.telefoneRaw || r.telefone).length >= 10);
 }
 
 function pythonAvailable() {
   return fs.existsSync(SCRAPER_CLI);
 }
 
-function runPythonCli({ query, limit, headless, onlyWithPhone }) {
+function runPythonCli({ query, limit, headless, filters, exclude }) {
   return new Promise((resolve, reject) => {
     const pythonBin = process.env.PYTHON_PATH || process.env.PYTHON || 'python';
     const args = [
@@ -53,8 +63,8 @@ function runPythonCli({ query, limit, headless, onlyWithPhone }) {
       query,
       '--limit',
       String(limit),
-      onlyWithPhone ? '--only-with-phone' : '',
-    ].filter(Boolean);
+      '--stdin',
+    ];
 
     if (headless) args.push('--headless');
     else args.push('--no-headless');
@@ -62,7 +72,10 @@ function runPythonCli({ query, limit, headless, onlyWithPhone }) {
     const proc = spawn(pythonBin, args, {
       cwd: path.join(__dirname, '../..'),
       windowsHide: true,
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
     });
+    proc.stdin.on('error', () => {});
+    proc.stdin.end(JSON.stringify({ filters, exclude }));
 
     let stdout = '';
     let stderr = '';
@@ -120,13 +133,19 @@ function scraperBaseUrl() {
   return String(process.env.MAPS_SCRAPER_URL || '').replace(/\/$/, '');
 }
 
+/** Token opcional: o mesmo valor em SCRAPER_TOKEN no serviço Python impede que terceiros usem a busca. */
+function scraperHeaders() {
+  const token = process.env.MAPS_SCRAPER_TOKEN;
+  return { 'Content-Type': 'application/json', ...(token ? { 'X-Scraper-Token': token } : {}) };
+}
+
 async function postScraperJson(base, path, body, timeoutMs = 30000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(`${base}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: scraperHeaders(),
       body: JSON.stringify(body),
       signal: controller.signal,
     });
@@ -151,7 +170,7 @@ async function getScraperJson(base, path, timeoutMs = 15000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`${base}${path}`, { signal: controller.signal });
+    const res = await fetch(`${base}${path}`, { headers: scraperHeaders(), signal: controller.signal });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data?.message || data?.detail || `Erro no serviço scraper (${res.status})`);
@@ -162,31 +181,36 @@ async function getScraperJson(base, path, timeoutMs = 15000) {
   }
 }
 
-export async function startGoogleMapsSearch({
-  query,
-  limit = 10,
-  headless = true,
-  onlyWithPhone = false,
-}) {
-  const textQuery = String(query || '').trim();
+export async function startGoogleMapsSearch({ query, limit = 20, filters, exclude }) {
+  const textQuery = String(query || '').trim().slice(0, 200);
   if (!textQuery) throw new Error('Informe o termo de busca');
 
-  const maxResults = Math.min(Math.max(Number(limit) || 10, 1), 30);
-  const opts = { query: textQuery, limit: maxResults, headless: headless !== false, onlyWithPhone };
+  const rules = sanitizeFilters(filters);
+  const maxResults = Math.min(Math.max(Number(limit) || 20, 1), MAX_LEADS_PER_SEARCH);
+  // `onlyWithPhone` vai repetido fora de `filters` para o serviço Python antigo continuar entendendo.
+  const opts = {
+    query: textQuery,
+    limit: maxResults,
+    headless: true,
+    onlyWithPhone: rules.onlyWithPhone,
+    filters: rules,
+    exclude: exclude || {},
+  };
   const base = scraperBaseUrl();
 
   if (base) {
     await warmUpScraper(base);
+    const start = () => postScraperJson(base, '/search/async', opts);
+    let data;
     try {
-      const data = await postScraperJson(base, '/search/async', opts);
-      return { mode: 'async', jobId: data.jobId, status: data.status || 'running' };
+      data = await start();
     } catch (err) {
       if (!String(err.message || '').includes('502')) throw err;
       await new Promise((r) => setTimeout(r, 12000));
       await warmUpScraper(base);
-      const data = await postScraperJson(base, '/search/async', opts);
-      return { mode: 'async', jobId: data.jobId, status: data.status || 'running' };
+      data = await start();
     }
+    return { mode: 'async', jobId: data.jobId, status: data.status || 'running', version: data.version || '1' };
   }
 
   const onVercel = Boolean(process.env.VERCEL);
@@ -206,6 +230,21 @@ export async function startGoogleMapsSearch({
   );
 }
 
+/** Libera o coletor quando a pessoa interrompe a busca. Serviço antigo não tem a rota: ignora. */
+export async function cancelGoogleMapsSearch(jobId) {
+  const base = scraperBaseUrl();
+  if (!base || !/^[\w-]{1,64}$/.test(String(jobId))) return;
+  try {
+    await fetch(`${base}/search/cancel/${jobId}`, {
+      method: 'POST',
+      headers: scraperHeaders(),
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch {
+    /* sem resposta: a busca termina sozinha pelo tempo limite */
+  }
+}
+
 export async function getGoogleMapsSearchStatus(jobId) {
   const base = scraperBaseUrl();
   if (!base) throw new Error('MAPS_SCRAPER_URL não configurado');
@@ -213,42 +252,18 @@ export async function getGoogleMapsSearchStatus(jobId) {
   return getScraperJson(base, `/search/status/${encodeURIComponent(jobId)}`);
 }
 
-async function searchViaHttpService({ query, limit, headless, onlyWithPhone }) {
-  const base = scraperBaseUrl();
-  if (!base) return null;
-
-  await warmUpScraper(base);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), PYTHON_TIMEOUT_MS);
-
-  try {
-    const res = await fetch(`${base}/search`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, limit, headless, onlyWithPhone }),
-      signal: controller.signal,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data?.message || data?.detail || `Erro no serviço scraper (${res.status})`);
-    }
-    return data;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function searchViaPlacesApi({ query, limit, onlyWithPhone }) {
+async function searchViaPlacesApi({ query, limit, filters, exclude }) {
   const apiKey = process.env.GOOGLE_MAPS_API_KEY || process.env.GOOGLE_PLACES_API_KEY;
   if (!apiKey) return null;
 
-  const maxResults = Math.min(Math.max(Number(limit) || 20, 1), 60);
+  const maxResults = limit;
+  const known = new Set(exclude?.places || []);
   const results = [];
   const seen = new Set();
   let pageToken;
 
   while (results.length < maxResults) {
-    const pageSize = Math.min(20, maxResults - results.length);
+    const pageSize = 20;
     const body = {
       textQuery: query,
       languageCode: 'pt-BR',
@@ -274,7 +289,8 @@ async function searchViaPlacesApi({ query, limit, onlyWithPhone }) {
 
     for (const place of data.places || []) {
       const item = mapPlace(place);
-      if (!item.nome) continue;
+      if (!item.nome || place.businessStatus === 'CLOSED_PERMANENTLY') continue;
+      if (known.has(item.mapsId) || !matchesFilters(item, filters)) continue;
       const key = `${item.nome}|${item.telefoneRaw}|${item.site}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -287,46 +303,5 @@ async function searchViaPlacesApi({ query, limit, onlyWithPhone }) {
     await new Promise((r) => setTimeout(r, 1200));
   }
 
-  return {
-    query,
-    total: filterResults(results, onlyWithPhone).length,
-    results: filterResults(results, onlyWithPhone),
-    source: 'google-places-api',
-  };
-}
-
-export async function searchGoogleMaps({
-  query,
-  limit = 20,
-  headless = true,
-  onlyWithPhone = false,
-}) {
-  const textQuery = String(query || '').trim();
-  if (!textQuery) throw new Error('Informe o termo de busca');
-
-  const maxResults = Math.min(Math.max(Number(limit) || 20, 1), 60);
-  const opts = { query: textQuery, limit: maxResults, headless: headless !== false, onlyWithPhone };
-
-  // 1) Serviço Python HTTP (produção ou local com uvicorn)
-  const httpResult = await searchViaHttpService(opts);
-  if (httpResult) return httpResult;
-
-  // 2) Subprocess Python local (dev) — não roda na Vercel
-  const onVercel = Boolean(process.env.VERCEL);
-  const preferPython = process.env.MAPS_SCRAPER_MODE !== 'api';
-  if (!onVercel && preferPython && pythonAvailable()) {
-    return runPythonCli(opts);
-  }
-
-  // 3) Google Places API (opcional, pago)
-  const apiResult = await searchViaPlacesApi(opts);
-  if (apiResult) return apiResult;
-
-  throw new Error(
-    onVercel
-      ? 'Configure MAPS_SCRAPER_URL apontando para o serviço Python (scraper/main.py). ' +
-          'Na Vercel o scraper gratuito roda em servidor separado; veja scraper/requirements.txt.'
-      : 'Scraper Python não configurado. No terminal: pip install -r scraper/requirements.txt && playwright install chromium && ' +
-          'uvicorn main:app --app-dir scraper --port 8765. Depois defina MAPS_SCRAPER_URL=http://localhost:8765 no server/.env'
-  );
+  return { query, total: results.length, results, source: 'google-places-api' };
 }

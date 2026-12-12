@@ -1,9 +1,6 @@
 import pool from '../db.js';
 import { canonicalWhatsAppPhone } from '../utils/whatsappPhone.js';
-
-function digitsOnly(s) {
-  return String(s || '').replace(/\D/g, '');
-}
+import { digitsOnly, matchesFilters, phoneKey, sanitizeFilters, siteKey } from '../utils/leads.js';
 
 function stripAccents(s) {
   return String(s || '')
@@ -17,14 +14,6 @@ export function normalizeTerm(query) {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 255);
-}
-
-function normalizeSite(site) {
-  return stripAccents(String(site || '').toLowerCase())
-    .replace(/^https?:\/\//, '')
-    .replace(/^www\./, '')
-    .replace(/[/?#].*$/, '')
-    .trim();
 }
 
 function normalizeName(nome) {
@@ -44,7 +33,8 @@ function phoneKeys(phone) {
  */
 function resultKeys(r) {
   const keys = [];
-  const site = normalizeSite(r.site);
+  if (r.mapsId) keys.push(`place:${r.mapsId}`.slice(0, 512));
+  const site = siteKey(r.site);
   if (site) keys.push(`site:${site}`.slice(0, 512));
   keys.push(...phoneKeys(r.telefoneRaw || r.telefone));
   const nome = normalizeName(r.nome);
@@ -63,7 +53,7 @@ async function loadKnownIdentities(userId) {
   const contactNames = new Set();
   for (const c of contactRows) {
     for (const k of phoneKeys(c.telefone)) contactPhones.add(k);
-    const site = normalizeSite(c.site);
+    const site = siteKey(c.site);
     if (site) contactSites.add(site);
     const nome = normalizeName(c.nome);
     if (nome) contactNames.add(nome);
@@ -79,20 +69,66 @@ async function loadKnownIdentities(userId) {
   return { contactPhones, contactSites, contactNames, chatPhones };
 }
 
+/** O que o coletor deve pular: contatos, conversas e tudo que já foi trazido em buscas anteriores. */
+export async function loadExclusions(userId) {
+  const known = await loadKnownIdentities(userId);
+  const [seenRows] = await pool.query('SELECT DISTINCT result_key FROM scraping_seen WHERE user_id = ?', [userId]);
+
+  const phones = new Set();
+  const sites = new Set(known.contactSites);
+  const names = new Set(known.contactNames);
+  const places = new Set();
+  const addPhone = (key) => {
+    const value = phoneKey(key.slice(4));
+    if (value) phones.add(value);
+  };
+  known.contactPhones.forEach(addPhone);
+  known.chatPhones.forEach(addPhone);
+  for (const { result_key: key } of seenRows) {
+    if (key.startsWith('tel:')) addPhone(key);
+    else if (key.startsWith('site:')) sites.add(key.slice(5));
+    else if (key.startsWith('place:')) places.add(key.slice(6));
+    else if (key.startsWith('nome:')) names.add(key.slice(5).split('|')[0]);
+  }
+  return { phones: [...phones], sites: [...sites], names: [...names], places: [...places] };
+}
+
+/** Termos já pesquisados e quantas empresas cada um trouxe. */
+export async function listSearchHistory(userId) {
+  const [rows] = await pool.query(
+    `SELECT term, COUNT(*) FILTER (WHERE result_key LIKE 'nome:%') AS total, MAX(created_at) AS last_at
+       FROM scraping_seen WHERE user_id = ? GROUP BY term ORDER BY last_at DESC LIMIT 30`,
+    [userId]
+  );
+  return rows.map((r) => ({ term: r.term, total: Number(r.total) || 0, lastAt: r.last_at }));
+}
+
+/** Esquece o histórico (de um termo ou inteiro): as empresas podem voltar a aparecer nas próximas buscas. */
+export async function clearSearchHistory(userId, term) {
+  const normalized = normalizeTerm(term);
+  if (normalized) {
+    await pool.query('DELETE FROM scraping_seen WHERE user_id = ? AND term = ?', [userId, normalized]);
+  } else {
+    await pool.query('DELETE FROM scraping_seen WHERE user_id = ?', [userId]);
+  }
+}
+
 /**
  * Remove dos resultados o que o usuário já tem: já trazido em qualquer busca anterior (qualquer termo),
  * já salvo como contato ou já com conversa no WhatsApp. Retorna até `limit` resultados realmente novos
  * e os marca como vistos, para que nenhuma busca futura os devolva de novo.
  */
-export async function filterNewResults(userId, query, results, limit) {
+export async function filterNewResults(userId, query, results, limit, filters) {
   const term = normalizeTerm(query);
   const list = Array.isArray(results) ? results : [];
   const skipped = { seen: 0, contact: 0, whatsapp: 0, batch: 0 };
+  const rules = sanitizeFilters(filters);
   if (!term || !list.length) {
     return { term, results: list, newAvailable: 0, totalFetched: list.length, skipped };
   }
 
-  const entries = list.map((item) => ({ item, keys: resultKeys(item) }));
+  // O que não passa nos filtros nem é marcado como visto: pode aparecer numa busca sem eles.
+  const entries = list.filter((item) => matchesFilters(item, rules)).map((item) => ({ item, keys: resultKeys(item) }));
   const allKeys = [...new Set(entries.flatMap((e) => e.keys))];
 
   const seen = new Set();
@@ -110,7 +146,7 @@ export async function filterNewResults(userId, query, results, limit) {
   for (const entry of entries) {
     const { item, keys } = entry;
     const phones = phoneKeys(item.telefoneRaw || item.telefone);
-    const site = normalizeSite(item.site);
+    const site = siteKey(item.site);
     const nome = normalizeName(item.nome);
 
     if (phones.some((k) => known.chatPhones.has(k))) {
@@ -149,5 +185,7 @@ export async function filterNewResults(userId, query, results, limit) {
     newAvailable: fresh.length,
     totalFetched: list.length,
     skipped,
+    // O serviço de busca antigo não envia nota: site e nota vindos dele não são confiáveis.
+    outdatedScraper: list.every((item) => item.rating === undefined),
   };
 }
