@@ -1,4 +1,5 @@
 """Scraper gratuito do Google Maps via Playwright (sem API paga)."""
+import json
 import re
 import time
 import unicodedata
@@ -12,6 +13,7 @@ REVIEWS_LABEL_RE = re.compile(r"([\d.]+)\s*(?:avalia|coment)", re.IGNORECASE)
 HOURS_RE = re.compile(r"^(aberto|fechado|fecha|abre|fechará|abrirá|24 horas|temporariamente|permanentemente)", re.IGNORECASE)
 CLOSED_RE = re.compile(r"(permanentemente fechado|fechado permanentemente)", re.IGNORECASE)
 ICONS_RE = re.compile("[\ue000-\uf8ff]")
+PLACE_ID_RE = re.compile(r"^0x[0-9a-f]+:0x[0-9a-f]+$")
 MAPS_ID_RE = re.compile(r"!1s(0x[0-9a-f]+:0x[0-9a-f]+)", re.IGNORECASE)
 
 WHATSAPP_HOSTS = ("wa.me", "api.whatsapp.com", "wa.link", "whats.link", "chat.whatsapp.com")
@@ -30,10 +32,22 @@ SOCIAL_HOSTS = (
 )
 
 MAX_RESULTS = 60
-MAX_TAB_VISITS = 8
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
+
+# O serviço roda em 512 MB: nada de desenhar o mapa (WebGL por software é o que mais pesa).
+LAUNCH_ARGS = (
+    "--disable-dev-shm-usage",
+    "--no-sandbox",
+    "--disable-gpu",
+    "--disable-webgl",
+    "--disable-3d-apis",
+    "--disable-software-rasterizer",
+    "--disable-extensions",
+    "--disable-background-networking",
+    "--renderer-process-limit=1",
 )
 
 # Lê de uma vez todos os cards a partir do índice pedido (muito menos idas e voltas ao navegador).
@@ -63,23 +77,20 @@ CARDS_JS = r"""(articles, start) => articles.slice(start).map((el) => {
   };
 })"""
 
-DETAIL_JS = r"""(panel) => {
-  const root = panel
-    ? [...document.querySelectorAll('div[role="main"]')].find((m) => m.getAttribute('aria-label') === panel)
-    : document;
+DETAIL_JS = r"""() => {
   let phone = '';
-  const tel = root.querySelector('a[href^="tel:"]');
+  const tel = document.querySelector('a[href^="tel:"]');
   if (tel) phone = (tel.getAttribute('href') || '').replace('tel:', '').trim();
   if (!phone) {
-    const btn = root.querySelector('button[data-item-id^="phone"]');
+    const btn = document.querySelector('button[data-item-id^="phone"]');
     if (btn) phone = btn.getAttribute('data-item-id').split('tel:')[1] || btn.getAttribute('aria-label') || '';
   }
-  const authority = root.querySelector('a[data-item-id="authority"]');
-  const address = root.querySelector('button[data-item-id="address"]');
-  const rating = root.querySelector('div.F7nice');
-  const category = root.querySelector('button[jsaction*="category"]');
+  const authority = document.querySelector('a[data-item-id="authority"]');
+  const address = document.querySelector('button[data-item-id="address"]');
+  const rating = document.querySelector('div.F7nice');
+  const category = document.querySelector('button[jsaction*="category"]');
   return {
-    name: (root.querySelector('h1.DUwDvf') || {}).innerText || '',
+    name: (document.querySelector('h1.DUwDvf') || {}).innerText || '',
     phone,
     site: authority ? authority.href : '',
     address: address ? (address.getAttribute('aria-label') || address.innerText || '').replace(/^Endere[cç]o:\s*/i, '') : '',
@@ -200,6 +211,44 @@ def _to_int(value: str):
     return int(d) if d else None
 
 
+def parse_places(body: str) -> dict:
+    """Dados completos que o Google envia junto com a lista (`/search?tbm=map`): {mapsId: {site, phone}}.
+
+    É um formato interno: cada empresa é uma lista com o identificador na posição 10, o nome na 11,
+    o site em [7][0] e o telefone em [178][0][0]. Se mudar, o resultado é um dicionário vazio.
+    """
+    text = (body or "").strip()
+    if text.startswith(")]}'"):
+        text = text[4:]
+    text = text.strip().removesuffix('/*""*/')
+    try:
+        data = json.loads(text)
+        if isinstance(data, dict):
+            data = json.loads(str(data.get("d") or "")[4:])
+    except ValueError:
+        return {}
+
+    def first_text(node, *path) -> str:
+        for index in path:
+            if not isinstance(node, list) or len(node) <= index:
+                return ""
+            node = node[index]
+        return node if isinstance(node, str) else ""
+
+    places: dict = {}
+    stack = [data]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            stack.extend(node.values())
+        if not isinstance(node, list):
+            continue
+        stack.extend(node)
+        if len(node) > 11 and isinstance(node[10], str) and isinstance(node[11], str) and PLACE_ID_RE.match(node[10]):
+            places[node[10]] = {"site": first_text(node, 7, 0), "phone": first_text(node, 178, 0, 0)}
+    return places
+
+
 def build_item(name, phone, site, address, category, rating, reviews, href) -> dict:
     match = MAPS_ID_RE.search(href or "")
     return {
@@ -291,7 +340,8 @@ def _dismiss_cookies(page) -> None:
 
 
 def _block_heavy(route) -> None:
-    if route.request.resource_type in ("image", "media", "font"):
+    url = route.request.url
+    if route.request.resource_type in ("image", "media", "font") or "/maps/vt" in url or "/log204" in url:
         route.abort()
     else:
         route.continue_()
@@ -301,25 +351,6 @@ def _read_place(page) -> dict:
     page.wait_for_selector("h1.DUwDvf", timeout=12000)
     page.wait_for_timeout(600)
     return page.evaluate(DETAIL_JS)
-
-
-def _read_panel(page, href: str, name: str, maps_id: str) -> dict:
-    """Abre a ficha no painel lateral (sem sair da lista), bem mais rápido que carregar outra página."""
-    link = page.locator(f'div[role="feed"] a[href^="{href}"]').first
-    link.evaluate("el => el.click()")
-    if maps_id:
-        try:
-            page.wait_for_function("(id) => location.href.includes(id)", arg=maps_id, timeout=1500)
-        except Exception:
-            # O clique se perde quando a página ainda está montando a lista.
-            link.evaluate("el => el.click()")
-    page.wait_for_function(
-        """([name, id]) => (!id || location.href.includes(id)) && [...document.querySelectorAll('div[role="main"]')]
-            .some((m) => m.getAttribute('aria-label') === name && m.querySelector('[data-item-id]'))""",
-        arg=[name, maps_id],
-        timeout=6000,
-    )
-    return page.evaluate(DETAIL_JS, name)
 
 
 def scrape_google_maps(
@@ -354,43 +385,36 @@ def scrape_google_maps(
     stopped = should_stop or (lambda: False)
     results: list[dict] = []
     seen: set[str] = set()
-    detail = {"page": None, "tabs": 0}
+    places: dict = {}
+    responses: list = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--disable-dev-shm-usage", "--no-sandbox", "--disable-gpu"])
+        browser = p.chromium.launch(headless=headless, args=list(LAUNCH_ARGS))
         context = browser.new_context(locale="pt-BR", viewport={"width": 1360, "height": 900}, user_agent=USER_AGENT)
         context.route("**/*", _block_heavy)
         page = context.new_page()
         page.set_default_timeout(35000)
+        page.on("response", lambda r: responses.append(r) if "tbm=map" in r.url else None)
 
-        def complete_from_place(item: dict) -> None:
-            """O card não trouxe telefone ou não informa o site: confere na ficha da empresa."""
-            if (item["telefoneRaw"] and not item.get("siteUnverified")) or not item["mapsUrl"]:
+        def read_responses() -> None:
+            while responses:
+                try:
+                    places.update(parse_places(responses.pop(0).text()))
+                except Exception:
+                    pass
+
+        def complete(item: dict) -> None:
+            """O card omite o site em várias categorias (e às vezes o telefone): usa os dados da lista."""
+            data = places.get(item["mapsId"])
+            if not data:
                 return
-            if time.monotonic() > deadline - 8:
-                return
-            info = None
-            try:
-                info = _read_panel(page, item["mapsUrl"], item["nome"], item["mapsId"])
-            except Exception:
-                if detail["tabs"] < MAX_TAB_VISITS and time.monotonic() < deadline - 12:
-                    detail["tabs"] += 1
-                    try:
-                        detail["page"] = detail["page"] or context.new_page()
-                        detail["page"].goto(item["mapsUrl"], wait_until="domcontentloaded", timeout=20000)
-                        info = _read_place(detail["page"])
-                    except Exception:
-                        info = None
-            if not info:
-                return
-            if not item["telefoneRaw"] and len(digits_only(info.get("phone"))) >= 10:
-                item["telefone"] = format_phone_br(info["phone"])
-                item["telefoneRaw"] = clean_phone(info["phone"])
-            if not item["site"] and info.get("site"):
-                item["site"] = info["site"].strip()
-                item["siteType"] = site_type(item["site"])
+            if not item["telefoneRaw"] and len(digits_only(data["phone"])) >= 10:
+                item["telefone"] = format_phone_br(data["phone"])
+                item["telefoneRaw"] = clean_phone(data["phone"])
+            if not item["site"] and data["site"].startswith("http"):
+                item["site"] = data["site"]
+                item["siteType"] = site_type(data["site"])
             item["siteUnverified"] = False
-            item["endereco"] = item["endereco"] or (info.get("address") or "").strip()
 
         def consider(item: dict) -> None:
             closed = item.pop("fechado", False)
@@ -402,17 +426,7 @@ def scrape_google_maps(
             if closed:
                 stats["filtered"] += 1
                 return
-            if is_known(item, exclude):
-                stats["known"] += 1
-                return
-            # Filtros que o card já responde: não vale abrir a ficha de quem vai ser descartado.
-            quick = {**filters, "website": "any", "onlyWithPhone": False, "onlyMobile": False}
-            if item["telefoneRaw"]:
-                quick.update(onlyWithPhone=filters.get("onlyWithPhone"), onlyMobile=filters.get("onlyMobile"))
-            if not matches_filters(item, quick):
-                stats["filtered"] += 1
-                return
-            complete_from_place(item)
+            complete(item)
             if is_known(item, exclude):
                 stats["known"] += 1
             elif not matches_filters(item, filters):
@@ -461,11 +475,11 @@ def scrape_google_maps(
             while len(results) < max_results and time.monotonic() < deadline and not stopped():
                 cards = articles.evaluate_all(CARDS_JS, read)
                 read += len(cards)
+                read_responses()
                 for card in cards:
                     if len(results) >= max_results or time.monotonic() >= deadline or stopped():
                         break
                     consider(parse_card(card))
-                    report()
                 report()
                 if len(results) >= max_results:
                     break
