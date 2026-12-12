@@ -28,6 +28,17 @@ subsetter = subset.Subsetter(options)
 subsetter.populate(unicodes=unicodes)
 subsetter.subset(font)
 
+# A fonte do Tabler guarda lsb=0 no hmtx, mas os glifos começam em xMin>0. O fontTools, ao gravar, vê essa
+# diferença, desliga o bit 1 de head.flags e os navegadores passam a deslocar cada glifo para a esquerda
+# (pelo xMin): ícones fora do centro. Gravar lsb = xMin em cada glifo deixa a fonte consistente.
+glyf, hmtx = font["glyf"], font["hmtx"]
+for name in font.getGlyphOrder():
+    glyph = glyf[name]
+    if glyph.numberOfContours == 0:
+        continue
+    glyph.recalcBounds(glyf)
+    hmtx[name] = (hmtx[name][0], glyph.xMin)
+
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 out = OUT_DIR / "tabler-subset.woff"
 font.flavor = "woff"
