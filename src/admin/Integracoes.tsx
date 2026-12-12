@@ -3,6 +3,8 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import CrmLayout from '../components/crm/CrmLayout';
 import ContactFormTab from '../components/integrations/ContactFormTab';
 import WhatsAppButtonTab from '../components/integrations/WhatsAppButtonTab';
+import WhatsAppOneClick from '../components/integrations/WhatsAppOneClick';
+import { useEmbeddedSignupConfig } from '../components/integrations/useEmbeddedSignup';
 import MessageTemplatesModal from '../components/integrations/MessageTemplatesModal';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
@@ -21,6 +23,8 @@ type WaSettings = {
   apiKeyPreview: string;
   webhookUrl?: string;
   verifyToken?: string;
+  connectionMethod?: 'manual' | 'embedded';
+  coexistence?: boolean;
 };
 
 const TABS: { id: IntegrationTab; label: string; icon: string }[] = [
@@ -49,6 +53,10 @@ const Integracoes = () => {
   const [error, setError] = useState('');
   const [copiedField, setCopiedField] = useState<'webhook' | 'token' | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [connectionMethod, setConnectionMethod] = useState<'manual' | 'embedded'>('manual');
+  const [coexistence, setCoexistence] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
+  const signup = useEmbeddedSignupConfig(allowed);
 
   const [phoneNumberId, setPhoneNumberId] = useState('');
   const [apiToken, setApiToken] = useState('');
@@ -74,6 +82,8 @@ const Integracoes = () => {
       setWebhookUrl(data.settings.webhookUrl || '');
       setVerifyToken(data.settings.verifyToken || '');
       setStatus((data.settings.status as typeof status) || 'disconnected');
+      setConnectionMethod(data.settings.connectionMethod || 'manual');
+      setCoexistence(Boolean(data.settings.coexistence));
     }
   }, []);
 
@@ -200,7 +210,10 @@ const Integracoes = () => {
   };
 
   const handleDisconnect = async () => {
-    if (!window.confirm('Desconectar WhatsApp? A configuração será removida, mas suas conversas serão mantidas.')) return;
+    const phoneHint = coexistence
+      ? '\n\nNo celular, desconecte também em Configurações > Conta > Plataforma comercial.'
+      : '';
+    if (!window.confirm(`Desconectar WhatsApp? A configuração será removida, mas suas conversas serão mantidas.${phoneHint}`)) return;
     try {
       await api.delete('/whatsapp/config');
       setConfigured(false);
@@ -211,12 +224,28 @@ const Integracoes = () => {
       setAppSecret('');
       setWebhookUrl('');
       setVerifyToken('');
+      setConnectionMethod('manual');
+      setCoexistence(false);
+      setPhoneNumberId('');
+      setMetaAppId('');
+      setWabaId('');
+      setPhone('');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erro ao desconectar');
     }
   };
 
   const isLocked = status === 'connected';
+
+  // Quem configurou manualmente continua vendo a mesma tela; o botão é para conexão nova ou feita por ele.
+  const embedded = configured && connectionMethod === 'embedded';
+  const oneClick = signup?.available && (!configured || (embedded && status !== 'connected')) ? signup : null;
+  const showManual = !loading && signup !== null && !embedded && (!oneClick || manualOpen);
+
+  const reloadAfterSignup = useCallback(() => {
+    setError('');
+    void loadConfig().then(loadStatus);
+  }, [loadConfig, loadStatus]);
 
   if (!allowed) {
     return <Navigate to="/admin" replace />;
@@ -284,6 +313,42 @@ const Integracoes = () => {
 
             {loading ? <div className="kanban-empty">Carregando…</div> : null}
 
+            {!loading && oneClick ? <WhatsAppOneClick config={oneClick} onConnected={reloadAfterSignup} /> : null}
+
+            {!loading && embedded ? (
+              <div className="wa-connected">
+                {status === 'connected' ? (
+                  <p>
+                    Número <strong>+{phone}</strong> conectado
+                    {coexistence ? ' e funcionando também no app do celular' : ''}.
+                  </p>
+                ) : null}
+                <div className="wa-connected-actions">
+                  {status === 'connected' ? (
+                    <button type="button" className="crm-btn-secondary" onClick={() => setTemplatesOpen(true)}>
+                      <i className="ti ti-template" aria-hidden="true" />
+                      Modelos de mensagem
+                    </button>
+                  ) : null}
+                  <button type="button" className="crm-btn-secondary crm-btn-danger" onClick={() => void handleDisconnect()}>
+                    Desconectar
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            {!loading && oneClick && !embedded ? (
+              <button
+                type="button"
+                className="wa-manual-toggle"
+                aria-expanded={manualOpen}
+                onClick={() => setManualOpen((open) => !open)}
+              >
+                {manualOpen ? 'Ocultar configuração manual' : 'Configurar manualmente'}
+              </button>
+            ) : null}
+
+            {showManual ? (
             <form className="crm-form integration-form" onSubmit={saveConfig} autoComplete="off">
               <div className="crm-field">
                 <label htmlFor="wa_phone_id">Phone Number ID</label>
@@ -455,6 +520,7 @@ const Integracoes = () => {
                 )}
               </div>
             </form>
+            ) : null}
 
             <div className="integration-features">
               <div className="integration-feature">

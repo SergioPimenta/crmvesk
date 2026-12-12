@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-const GRAPH_API_VERSION = process.env.META_GRAPH_API_VERSION || 'v21.0';
+export const GRAPH_API_VERSION = process.env.META_GRAPH_API_VERSION || 'v21.0';
 const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_API_VERSION}`;
 
 export function digitsOnly(phone) {
@@ -578,4 +578,50 @@ export async function listMessageTemplates(phoneNumberId, accessToken, cachedWab
     groups: { approved, rejected, pending, other },
     templates,
   };
+}
+
+// ---------- Cadastro Incorporado (conexão em um clique) ----------
+
+/** Troca o código devolvido pela janela da Meta (vale 5 minutos) pelo token da empresa do cliente. */
+export async function exchangeSignupCode(code, appId, appSecret) {
+  const qs = new URLSearchParams({ client_id: appId, client_secret: appSecret, code });
+  const res = await fetch(`${GRAPH_BASE}/oauth/access_token?${qs.toString()}`);
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.access_token) {
+    throw new Error(metaErrorMessage(data, 'A Meta não aceitou o código de autorização. Tente conectar de novo.'));
+  }
+  return data.access_token;
+}
+
+export async function listPhoneNumbers(wabaId, accessToken) {
+  const data = await metaRequest(
+    accessToken,
+    'GET',
+    `/${wabaId}/phone_numbers?fields=id,display_phone_number,verified_name,is_on_biz_app,platform_type&limit=100`
+  );
+  return data?.data || [];
+}
+
+/** Inscreve o app na conta do cliente já apontando as mensagens dela para a URL desta conta do CRM. */
+export function subscribeWithOverride(wabaId, accessToken, callbackUrl, verifyToken) {
+  return metaRequest(accessToken, 'POST', `/${wabaId}/subscribed_apps`, {
+    override_callback_uri: callbackUrl,
+    verify_token: verifyToken,
+  });
+}
+
+export function unsubscribeApp(wabaId, accessToken) {
+  return metaRequest(accessToken, 'DELETE', `/${wabaId}/subscribed_apps`);
+}
+
+export function registerPhoneNumber(phoneNumberId, accessToken, pin) {
+  return metaRequest(accessToken, 'POST', `/${phoneNumberId}/register`, { messaging_product: 'whatsapp', pin });
+}
+
+/** syncType: 'smb_app_state_sync' (contatos) ou 'history' (conversas). */
+export function requestBusinessAppSync(phoneNumberId, accessToken, syncType) {
+  return metaRequest(accessToken, 'POST', `/${phoneNumberId}/smb_app_data`, {
+    messaging_product: 'whatsapp',
+    sync_type: syncType,
+  });
 }

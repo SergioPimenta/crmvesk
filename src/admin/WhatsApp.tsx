@@ -36,6 +36,8 @@ import {
 } from './whatsapp/types';
 import { useAudioRecorder } from './whatsapp/useAudioRecorder';
 import { usePendingAttachments } from './whatsapp/usePendingAttachments';
+import WhatsAppOneClick from '../components/integrations/WhatsAppOneClick';
+import { useEmbeddedSignupConfig } from '../components/integrations/useEmbeddedSignup';
 import { useWaitingAlert } from './whatsapp/useWaitingAlert';
 
 const WhatsApp = () => {
@@ -94,6 +96,9 @@ const WhatsApp = () => {
       setError(err instanceof Error ? err.message : 'Erro ao carregar conversas');
     }
   }, []);
+
+  const signup = useEmbeddedSignupConfig(can('whatsapp.manage') && !configured && !loading);
+  const oneClick = !configured && signup?.available ? signup : null;
 
   const loadMessages = useCallback(async (chatId: string, { showLoading = false } = {}) => {
     if (showLoading) setMessagesLoading(true);
@@ -607,12 +612,23 @@ const WhatsApp = () => {
       ) : !configured || waStatus !== 'connected' ? (
         <div className="crm-card" style={{ padding: 24, textAlign: 'center' }}>
           <i className="ti ti-brand-whatsapp" style={{ fontSize: 40, color: 'var(--vesk-sub)' }} aria-hidden="true" />
-          <p style={{ color: 'var(--vesk-muted)', fontSize: 14, marginTop: 12 }}>
-            Conecte o WhatsApp em Integrações (API oficial Meta) para ver e enviar mensagens.
-          </p>
-          <Link to="/admin/integracoes?tab=whatsapp" className="crm-btn-primary" style={{ display: 'inline-flex', marginTop: 12 }}>
-            Ir para Integrações
-          </Link>
+          {oneClick ? (
+            <>
+              <WhatsAppOneClick config={oneClick} onConnected={() => void loadChats()} />
+              <Link to="/admin/integracoes?tab=whatsapp" className="wa-manual-toggle">
+                Configurar manualmente
+              </Link>
+            </>
+          ) : (
+            <>
+              <p style={{ color: 'var(--vesk-muted)', fontSize: 14, marginTop: 12 }}>
+                Conecte o WhatsApp em Integrações (API oficial Meta) para ver e enviar mensagens.
+              </p>
+              <Link to="/admin/integracoes?tab=whatsapp" className="crm-btn-primary" style={{ display: 'inline-flex', marginTop: 12 }}>
+                Ir para Integrações
+              </Link>
+            </>
+          )}
         </div>
       ) : (
         <div className={`wa-layout inbox${activeId ? ' has-active' : ''}`} aria-label="Chat WhatsApp">
