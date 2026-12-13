@@ -130,6 +130,13 @@ export async function connectEmbeddedSignup(userId, { code, wabaId, phoneNumberI
         warnings.push(`Não foi possível pedir ${label} à Meta: ${err.message}`);
       }
     }
+  } else if (number.is_on_biz_app !== false) {
+    // Registrar tira o número do aplicativo, e as conversas do celular se perdem com ele. Só registramos quando a
+    // Meta afirma que o número não está no app; na dúvida, fica sem registrar.
+    warnings.push(
+      'A Meta não confirmou que este número está fora do aplicativo WhatsApp Business, então ele não foi registrado ' +
+        'para envio, para não correr o risco de tirá-lo do celular. Desconecte e conecte de novo; se repetir, fale com o suporte.'
+    );
   } else {
     // Número só na API: precisa ser registrado, com um PIN de duas etapas.
     const newPin = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');

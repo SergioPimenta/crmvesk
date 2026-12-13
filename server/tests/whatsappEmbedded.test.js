@@ -121,6 +121,25 @@ test('número só na API é registrado com PIN, sem pedir histórico', async (t)
   assert.ok(!graph.some((g) => g.path.endsWith('/smb_app_data')));
 });
 
+test('sem a Meta afirmar que o número está fora do app, ele não é registrado', async (t) => {
+  withPlatformEnv(t);
+  const base = graphForSignup();
+  const graph = mockGraph(t, (req) =>
+    req.path.startsWith('/900/phone_numbers')
+      ? { data: [{ id: '555', display_phone_number: '+55 41 99000-0000' }] }
+      : base(req)
+  );
+  const res = await request('POST', '/embedded/connect', {
+    body: JSON.stringify({ code: 'abc', wabaId: '900', phoneNumberId: '555', event: 'FINISH' }),
+  });
+
+  assert.equal(res.status, 200);
+  assert.equal(res.body.pin, undefined);
+  assert.equal(res.body.warnings.length, 1);
+  assert.match(res.body.warnings[0], /não foi registrado/);
+  assert.ok(!graph.some((g) => g.path.endsWith('/register')));
+});
+
 test('quem tem configuração manual não é sobrescrito pelo botão', async (t) => {
   withPlatformEnv(t);
   const graph = mockGraph(t, graphForSignup());

@@ -34,7 +34,7 @@ type Props = {
   onConnected: () => void;
 };
 
-/** Conexão em um clique: abre a janela da Meta, onde a pessoa escolhe o número e lê o QR code. */
+/** Conexão em um clique: abre a janela da Meta, onde a pessoa informa o número e confirma no celular. */
 const WhatsAppOneClick = ({ config, onConnected }: Props) => {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -176,9 +176,25 @@ const WhatsAppOneClick = ({ config, onConnected }: Props) => {
     <div className="wa-oneclick">
       <h4>Conecte em poucos cliques</h4>
       <p>
-        Entre com o Facebook, escolha o número e leia o QR code com o WhatsApp Business do celular. Você continua usando o
-        aplicativo normalmente.
+        Entre com o Facebook, informe o número e confirme no WhatsApp Business do celular. O aplicativo continua
+        funcionando no aparelho.
       </p>
+      <div className="wa-oneclick-changes">
+        <strong>Se o número já usa o WhatsApp Business, isto muda nele:</strong>
+        <ul>
+          <li>Listas de transmissão ficam só para leitura, e não dá para criar novas.</li>
+          <li>
+            Nas conversas individuais, deixam de funcionar as mensagens temporárias, a visualização única e a localização
+            em tempo real.
+          </li>
+          <li>WhatsApp Web e computador são desconectados. Dá para conectar de novo, menos o programa para Windows.</li>
+          <li>Os grupos continuam no celular e não aparecem no CRM.</li>
+        </ul>
+        <p>
+          Faça um backup das conversas antes. Para desfazer, no celular: Configurações → Conta → Plataforma comercial →
+          Desconectar.
+        </p>
+      </div>
       {error ? (
         <p className="wa-oneclick-error" role="alert">
           {error}

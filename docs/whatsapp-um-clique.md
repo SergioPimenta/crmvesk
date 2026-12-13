@@ -70,8 +70,10 @@ Peça **acesso avançado** a `whatsapp_business_messaging` e `whatsapp_business_
 2. **Criar modelo.** Grave a criação de um modelo de mensagem. O CRM hoje só lista os modelos, então grave no
    Gerenciador do WhatsApp da Meta.
 
-Para gravar antes da aprovação, conecte um número de teste seu com uma conta que tenha função no app
-(administrador, desenvolvedor ou testador).
+**Antes da aprovação não dá para conectar um número que está no aplicativo WhatsApp Business:** a Meta recusa com o
+erro `#3441107`. Para gravar os vídeos, conecte pelo botão um número que não esteja em nenhum WhatsApp (chip novo ou
+telefone fixo), com uma conta que tenha função no app (administrador, desenvolvedor ou testador). Não apague a conta
+do aplicativo para contornar o erro: as conversas do celular podem se perder.
 
 Depois de aprovado, confirme no painel que a sua empresa aparece como **Tech Provider**.
 
@@ -79,7 +81,8 @@ Depois de aprovado, confirme no painel que a sua empresa aparece como **Tech Pro
 
 Use um número de teste, **nunca o número principal de atendimento**.
 
-- [ ] A janela da Meta oferece conectar o número que já está no WhatsApp Business (QR code).
+- [ ] Faça um backup das conversas no celular.
+- [ ] Depois de informar o número, a Meta pede a confirmação dentro do WhatsApp Business (não um código por SMS).
 - [ ] Mensagem recebida aparece no CRM.
 - [ ] Mensagem enviada pelo celular aparece no CRM.
 - [ ] Mensagem enviada pelo CRM chega no cliente.
@@ -90,6 +93,11 @@ Use um número de teste, **nunca o número principal de atendimento**.
 
 - O número continua no app do celular. Abra o app pelo menos a cada duas semanas, ou a Meta desliga a ligação.
 - Conversas de grupo não vêm para o CRM.
+- No celular, as listas de transmissão ficam só para leitura; mensagens temporárias, visualização única e
+  localização em tempo real deixam de funcionar nas conversas individuais; WhatsApp Web e computador são
+  desconectados (o programa para Windows não volta). A tela do botão avisa disso.
+- O CRM só registra um número na API quando a Meta afirma que ele não está no aplicativo. Na dúvida, avisa e não
+  registra, para não tirar o número do celular.
 - Os contatos da agenda do celular servem só para dar nome às conversas. Nenhum contato é criado no CRM.
 - O histórico traz até 6 meses e **aumenta o uso do banco de dados**. Confira o plano do Neon antes de conectar
   números com muitas conversas.
