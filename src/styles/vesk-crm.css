@@ -10492,6 +10492,34 @@ input[type='checkbox']:disabled {
   font-size: 12px;
 }
 
+.wa-oneclick-changes {
+  padding: 12px 14px;
+  border: 1px solid var(--vesk-border);
+  border-radius: var(--vesk-radius-sm);
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vesk-muted);
+}
+
+.wa-oneclick-changes strong {
+  color: var(--vesk-text);
+}
+
+.wa-oneclick-changes ul {
+  margin: 8px 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.wa-oneclick-changes li {
+  margin-bottom: 4px;
+}
+
+.wa-oneclick .wa-oneclick-changes p {
+  font-size: 13px;
+}
+
 .wa-oneclick .wa-oneclick-error {
   color: #e05252;
 }
