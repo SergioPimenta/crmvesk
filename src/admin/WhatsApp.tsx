@@ -42,7 +42,7 @@ import { useEmbeddedSignupConfig } from '../components/integrations/useEmbeddedS
 import { useWaitingAlert } from './whatsapp/useWaitingAlert';
 
 const WhatsApp = () => {
-  const { contacts, deals, stages, activePipelineId, updateContact, setWhatsappUnread } =
+  const { contacts, deals, stages, activePipelineId, updateContact, setWhatsappUnread, refreshDeals } =
     useCrmData();
   const { user: authUser, can } = useAuth();
   const navigate = useNavigate();
@@ -173,6 +173,14 @@ const WhatsApp = () => {
   usePolling(() => {
     if (activeChatIdRef.current) void loadMessages(activeChatIdRef.current);
   }, { visibleMs: 8000, enabled: Boolean(activeId) });
+
+  // As etapas mostradas na lista vêm dos negócios, que o servidor também move (mensagem entregue, outro usuário).
+  const syncStages = () => void refreshDeals().catch(() => undefined);
+  useEffect(() => {
+    syncStages();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  usePolling(syncStages, { visibleMs: 60000, enabled: waStatus === 'connected' });
 
   const [windowTick, setWindowTick] = useState(0);
   useEffect(() => {

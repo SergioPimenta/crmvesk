@@ -20,19 +20,28 @@ type Props = {
  * Contato sem negócio no funil: não mostra nada.
  */
 const ChatFunnelStepper = ({ contactId }: Props) => {
-  const { refreshCrmData } = useCrmData();
+  const { deals, refreshCrmData, refreshDeals } = useCrmData();
   const [info, setInfo] = useState<StageInfo | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState('');
+  // Etapa que a lista de conversas está mostrando (mesma regra do servidor: o negócio mais recente vem primeiro).
+  const listedStage = deals.find((d) => d.contatoId === contactId)?.stageKey;
 
   useEffect(() => {
-    let cancelled = false;
     setInfo(null);
     setError('');
+  }, [contactId]);
+
+  // Busca de novo quando a lista muda de etapa, para a régua e a lista não discordarem.
+  useEffect(() => {
+    let cancelled = false;
     api
       .get<StageInfo>(`/crm/contacts/${contactId}/stage`)
       .then((data) => {
-        if (!cancelled) setInfo(data);
+        if (cancelled) return;
+        setInfo(data);
+        // O servidor está à frente da lista (ex.: mensagem entregue depois que a página abriu).
+        if (data.stageKey !== listedStage) refreshDeals().catch(() => undefined);
       })
       .catch(() => {
         if (!cancelled) setInfo(null);
@@ -40,7 +49,7 @@ const ChatFunnelStepper = ({ contactId }: Props) => {
     return () => {
       cancelled = true;
     };
-  }, [contactId]);
+  }, [contactId, listedStage, refreshDeals]);
 
   if (!info || info.stages.length === 0) return null;
 

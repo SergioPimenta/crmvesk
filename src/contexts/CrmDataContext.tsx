@@ -195,6 +195,12 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setActivities(activitiesData.map(normalizeActivity));
   }, []);
 
+  // Só os negócios: a etapa também muda no servidor (mensagem entregue, outro usuário) com a tela aberta.
+  const refreshDeals = useCallback(async () => {
+    const dealsData = await api.get<Record<string, unknown>[]>('/crm/deals');
+    setDeals(dealsData.map(mapDealRow).map((deal) => enrichDealWithContact(deal, contacts)));
+  }, [contacts]);
+
   const mutations = useCrmMutations({
     activities,
     activePipelineId,
@@ -226,6 +232,7 @@ export const CrmDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     ...mutations,
     refreshEmails,
     refreshCrmData,
+    refreshDeals,
     getContactName,
     getDealTitle,
   };
