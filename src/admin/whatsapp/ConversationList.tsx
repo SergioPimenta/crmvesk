@@ -37,6 +37,18 @@ type Props = {
   /** Conversas fixadas por quem está logado (aparecem no topo de cada fila). */
   pinnedIds: Set<string>;
   onTogglePin: (id: string) => void;
+  /** Ids marcados para finalizar em massa; null = fora do modo de seleção. */
+  selectedIds: Set<string> | null;
+  /** Marcadas que ainda estão nesta fila (inclui as escondidas pela busca ou pelo filtro). */
+  selectedCount: number;
+  onStartSelection: () => void;
+  onCancelSelection: () => void;
+  onToggleSelected: (id: string) => void;
+  onToggleSelectAll: (on: boolean) => void;
+  onFinishSelected: () => void;
+  /** Resultado da última finalização em massa. */
+  notice: string;
+  onDismissNotice: () => void;
 };
 
 const QUEUE_EMPTY: Record<ListTab, string> = {
@@ -75,7 +87,21 @@ const ConversationList = ({
   onOpenQuickReplies,
   pinnedIds,
   onTogglePin,
+  selectedIds,
+  selectedCount,
+  onStartSelection,
+  onCancelSelection,
+  onToggleSelected,
+  onToggleSelectAll,
+  onFinishSelected,
+  notice,
+  onDismissNotice,
 }: Props) => {
+  const canSelect = listTab !== 'finalizados';
+  const selecting = canSelect && selectedIds !== null;
+  const visibleSelected = selecting ? tabChats.filter((c) => selectedIds.has(c.id)).length : 0;
+  const allSelected = tabChats.length > 0 && visibleSelected === tabChats.length;
+  const hiddenSelected = selecting ? selectedCount - visibleSelected : 0;
   const queues: { key: ListTab; label: string; count: number }[] = [
     { key: 'aguardando', label: 'Aguardando', count: waitingChats.length },
     { key: 'andamento', label: 'Em andamento', count: ongoingChats.length },
@@ -157,6 +183,51 @@ const ConversationList = ({
         </label>
       ) : null}
 
+      {canSelect && !selecting && tabChats.length > 0 ? (
+        <button type="button" className="wa-select-start" onClick={onStartSelection}>
+          <i className="ti ti-list-check" aria-hidden="true" />
+          Selecionar conversas
+        </button>
+      ) : null}
+
+      {selecting ? (
+        <div className="wa-bulk-bar" role="region" aria-label="Finalizar em massa">
+          <div className="wa-bulk-bar-row">
+            <label className="wa-bulk-all">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                disabled={tabChats.length === 0}
+                ref={(el) => {
+                  if (el) el.indeterminate = visibleSelected > 0 && !allSelected;
+                }}
+                onChange={() => onToggleSelectAll(!allSelected)}
+              />
+              <span>Selecionar todas ({tabChats.length})</span>
+            </label>
+            <button type="button" className="wa-bulk-cancel" onClick={onCancelSelection}>
+              Cancelar
+            </button>
+          </div>
+          <button type="button" className="crm-btn-primary wa-bulk-finish" disabled={selectedCount === 0} onClick={onFinishSelected}>
+            <i className="ti ti-check" aria-hidden="true" />
+            {selectedCount === 0 ? 'Marque as conversas' : `Finalizar ${selectedCount === 1 ? '1 conversa' : `${selectedCount} conversas`}`}
+          </button>
+          {hiddenSelected > 0 ? (
+            <p className="wa-bulk-hint">{hiddenSelected} das marcadas estão fora da busca ou do filtro.</p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {notice ? (
+        <div className="wa-bulk-notice" role="status">
+          <span>{notice}</span>
+          <button type="button" aria-label="Fechar aviso" onClick={onDismissNotice}>
+            <i className="ti ti-x" aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+
       {loading ? <div className="kanban-empty">Carregando…</div> : null}
 
       <div className="inbox-items" role="list">
@@ -164,21 +235,33 @@ const ConversationList = ({
           const stage = stageOf(c.contatoId);
           const pinned = pinnedIds.has(c.id);
           const outroResponsavel = listTab !== 'aguardando' && c.assignedTo && c.assignedTo !== String(authUserId);
+          const checked = selecting && selectedIds.has(c.id);
+          const activate = () => (selecting ? onToggleSelected(c.id) : onSelect(c.id));
           return (
             <div
               key={c.id}
-              className={`inbox-item wa-conv-item${activeId === c.id ? ' active' : ''}${c.unread > 0 ? ' unread' : ''}${pinned ? ' pinned' : ''}`}
-              onClick={() => onSelect(c.id)}
+              className={`inbox-item wa-conv-item${activeId === c.id && !selecting ? ' active' : ''}${c.unread > 0 ? ' unread' : ''}${pinned ? ' pinned' : ''}${checked ? ' checked' : ''}`}
+              onClick={activate}
               onKeyDown={(e) => {
                 if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                   e.preventDefault();
-                  onSelect(c.id);
+                  activate();
                 }
               }}
               role="listitem"
               tabIndex={0}
             >
               <div className="wa-conv-row">
+                {selecting ? (
+                  <input
+                    type="checkbox"
+                    className="wa-conv-check"
+                    checked={checked}
+                    aria-label={`Selecionar conversa com ${c.nome}`}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={() => onToggleSelected(c.id)}
+                  />
+                ) : null}
                 <div className="wa-avatar">{initials(c.nome)}</div>
                 <div className="wa-conv-body">
                   <div className="inbox-row">
@@ -212,7 +295,7 @@ const ConversationList = ({
                       {outroResponsavel ? <span className="wa-assignee-tag">{c.assignedToName || 'Outro usuário'}</span> : null}
                     </div>
                   ) : null}
-                  {listTab === 'aguardando' ? (
+                  {listTab === 'aguardando' && !selecting ? (
                     <button
                       type="button"
                       className="wa-claim-btn"

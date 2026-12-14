@@ -8264,6 +8264,150 @@ input[type='checkbox']:disabled {
   pointer-events: none;
 }
 
+/* Seleção e finalização em massa */
+.wa-select-start {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 4px 6px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vesk-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.wa-select-start:hover {
+  background: var(--vesk-surface2);
+  color: var(--vesk-text);
+}
+
+.wa-bulk-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 4px 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--vesk-border);
+  background: var(--vesk-surface2);
+  font-size: 14px;
+}
+
+/* No celular quem rola é a página: a barra fica presa embaixo, para o botão não sumir no meio de centenas. */
+@media (max-width: 768px) {
+  .wa-bulk-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 40;
+    margin: 0;
+    box-shadow: 0 8px 24px rgba(3, 8, 16, 0.45);
+  }
+
+  .wa-layout .wa-bulk-bar ~ .inbox-items {
+    padding-bottom: 140px;
+  }
+}
+
+.wa-bulk-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wa-bulk-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.wa-bulk-all input,
+.wa-conv-check {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--vesk-accent);
+  cursor: pointer;
+}
+
+.wa-conv-check {
+  align-self: center;
+}
+
+.wa-bulk-cancel {
+  border: none;
+  background: transparent;
+  color: var(--vesk-muted);
+  font: inherit;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.wa-bulk-cancel:hover {
+  color: var(--vesk-text);
+}
+
+.wa-bulk-finish {
+  justify-content: center;
+}
+
+.wa-bulk-hint {
+  margin: 0;
+  color: var(--vesk-muted);
+  font-size: 12.5px;
+}
+
+.wa-bulk-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 4px 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--vesk-accent);
+  font-size: 13.5px;
+}
+
+.wa-bulk-notice button {
+  border: none;
+  background: transparent;
+  color: var(--vesk-muted);
+  cursor: pointer;
+  padding: 0;
+}
+
+.wa-bulk-confirm-text {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--vesk-muted);
+}
+
+.wa-bulk-confirm-warn {
+  color: var(--vesk-ember);
+}
+
+.wa-bulk-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.wa-conv-item.inbox-item.checked {
+  background: var(--vesk-surface3);
+}
+
 /* Lista de conversas: linhas, não cartões */
 .wa-layout .inbox-items {
   display: flex;

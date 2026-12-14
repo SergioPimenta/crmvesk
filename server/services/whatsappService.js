@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import pool from '../db.js';
 import { normalizeRow } from '../utils/rows.js';
-import { addChatEvent, getUserName } from './chatEventService.js';
+import { addChatEvent, addChatEvents, getUserName } from './chatEventService.js';
 import { advanceContactOnFirstMessage } from './contactProgressService.js';
 import {
   connectInstance,
@@ -679,6 +679,34 @@ export async function setChatAttendance(userId, chatId, status, actorId = null) 
     );
   }
   return { attendanceStatus: next };
+}
+
+/**
+ * Finaliza várias conversas de uma vez. Só altera o status e registra o evento no histórico: nada é apagado e
+ * nada é enviado ao contato. Quem não vê todas as conversas só finaliza as sem responsável ou as próprias
+ * (mesma regra de assertChatAccess). Duas consultas no total, qualquer que seja a quantidade.
+ */
+export async function finishChats(userId, chatIds, { viewerId, viewerRole, actorId = null } = {}) {
+  const ids = [...new Set(chatIds)];
+  if (!ids.length) return { finished: [] };
+
+  const params = [userId, ...ids];
+  let visibilityClause = '';
+  if (viewerRole !== 'admin') {
+    visibilityClause = ' AND (assigned_to IS NULL OR assigned_to = ?)';
+    params.push(viewerId);
+  }
+  const [, rows] = await pool.query(
+    `UPDATE whatsapp_chats SET attendance_status = 'closed', updated_at = NOW()
+     WHERE user_id = ? AND id IN (${ids.map(() => '?').join(', ')})
+       AND COALESCE(attendance_status, 'open') <> 'closed'${visibilityClause}`,
+    params
+  );
+  const finished = (rows || []).map((row) => Number(row.id));
+
+  const who = (await getUserName(actorId)) || 'Alguém da equipe';
+  await addChatEvents(userId, finished, `${who} finalizou o atendimento`, actorId);
+  return { finished: finished.map(String) };
 }
 
 export async function verifyMetaWebhook(userId, webhookSecret, query) {

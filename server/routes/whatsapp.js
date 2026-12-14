@@ -20,6 +20,7 @@ import {
   sendChatMessage,
   sendChatMedia,
   setChatAttendance,
+  finishChats,
   startConnection,
   syncChatsFromProvider,
   verifyMetaWebhook,
@@ -391,6 +392,28 @@ router.get('/chats', async (req, res) => {
     throttleDedupe: true,
   });
   res.json({ configured: true, status: status.status, provider: status.provider, chats });
+});
+
+// Finalização em massa. O serviço aplica a mesma regra de visibilidade das rotas por conversa.
+const MAX_BULK_FINISH = 2000;
+router.post('/bulk-finish', async (req, res) => {
+  const list = Array.isArray(req.body?.chatIds) ? req.body.chatIds.map(Number) : [];
+  if (!list.length || !list.every((id) => Number.isInteger(id) && id > 0 && id <= 2147483647)) {
+    return res.status(400).json({ message: 'Selecione ao menos uma conversa' });
+  }
+  if (list.length > MAX_BULK_FINISH) {
+    return res.status(400).json({ message: `Finalize no máximo ${MAX_BULK_FINISH} conversas por vez` });
+  }
+  try {
+    const result = await finishChats(req.userId, list, {
+      viewerId: req.authUserId,
+      viewerRole: chatViewerRole(req),
+      actorId: req.authUserId,
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
 });
 
 router.get('/unread-count', async (req, res) => {
