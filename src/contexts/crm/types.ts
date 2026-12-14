@@ -189,6 +189,7 @@ export type CrmDataContextType = {
   deleteEmail: (id: string) => Promise<void>;
   refreshEmails: () => Promise<void>;
   refreshCrmData: () => Promise<void>;
+  refreshDeals: () => Promise<void>;
   addProposal: (proposal: Omit<Proposal, 'id'> & { id?: string }) => string;
 
   addPipeline: (pipeline: Omit<Pipeline, 'id'> & { id?: string }) => string;
