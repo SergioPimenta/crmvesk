@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { formatMessageTime, type WaChatItem } from '../../utils/waChatFormat';
+import LinkedText from './LinkedText';
 import MessageChecks from './MessageChecks';
 import MessageContent from './MessageContent';
 import { initials, type WaMessage } from './types';
@@ -47,7 +48,9 @@ const MessageList = ({ containerRef, endRef, timeline, authUserName, contactName
                 <i className="ti ti-lock" aria-hidden="true" />
                 Nota interna{message.authorName ? ` · ${message.authorName}` : ''} · só a equipe vê
               </div>
-              <p>{message.text}</p>
+              <p>
+                <LinkedText text={message.text} />
+              </p>
               <div className="wa-bubble-meta">
                 <time dateTime={message.messageAt}>{formatMessageTime(message.messageAt)}</time>
               </div>

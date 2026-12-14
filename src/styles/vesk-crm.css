@@ -8751,6 +8751,13 @@ input[type='checkbox']:disabled {
   line-height: 1.5;
 }
 
+.wa-bubble .wa-link {
+  color: var(--vesk-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
 .wa-bubble.in {
   background: var(--vesk-surface2);
   border-color: transparent;
