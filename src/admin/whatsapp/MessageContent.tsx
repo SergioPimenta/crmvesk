@@ -1,3 +1,4 @@
+import LinkedText from './LinkedText';
 import WaAudioDownloadButton from './WaAudioDownloadButton';
 import WaAudioPlayer from './WaAudioPlayer';
 import type { WaMessage } from './types';
@@ -10,7 +11,7 @@ function downloadHref(url: string): string {
 
 const MessageContent = ({ message, avatarLabel }: { message: WaMessage; avatarLabel: string }) => {
   const media = message.media;
-  if (!media) return <p>{message.text}</p>;
+  if (!media) return <p><LinkedText text={message.text} /></p>;
 
   if (media.kind === 'image' && media.url) {
     return (
@@ -18,7 +19,7 @@ const MessageContent = ({ message, avatarLabel }: { message: WaMessage; avatarLa
         <a href={media.url} target="_blank" rel="noreferrer">
           <img src={media.url} alt={media.name || 'Imagem'} className="wa-media-image" />
         </a>
-        {media.caption ? <p>{media.caption}</p> : null}
+        {media.caption ? <p><LinkedText text={media.caption} /></p> : null}
       </div>
     );
   }
@@ -37,7 +38,7 @@ const MessageContent = ({ message, avatarLabel }: { message: WaMessage; avatarLa
           <i className="ti ti-download" aria-hidden="true" />
           <span>Baixar vídeo</span>
         </a>
-        {media.caption ? <p>{media.caption}</p> : null}
+        {media.caption ? <p><LinkedText text={media.caption} /></p> : null}
       </div>
     );
   }
@@ -47,7 +48,7 @@ const MessageContent = ({ message, avatarLabel }: { message: WaMessage; avatarLa
       <div className="wa-media-block">
         <WaAudioPlayer src={media.url} avatarLabel={avatarLabel} />
         <WaAudioDownloadButton url={media.url} name={media.name} />
-        {media.caption ? <p>{media.caption}</p> : null}
+        {media.caption ? <p><LinkedText text={media.caption} /></p> : null}
       </div>
     );
   }
@@ -65,7 +66,7 @@ const MessageContent = ({ message, avatarLabel }: { message: WaMessage; avatarLa
           <span>{media.name || message.text}</span>
         </div>
       )}
-      {media.caption ? <p>{media.caption}</p> : null}
+      {media.caption ? <p><LinkedText text={media.caption} /></p> : null}
     </div>
   );
 };
