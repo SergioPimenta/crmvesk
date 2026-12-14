@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { put } from '@vercel/blob/client';
 import CrmLayout from '../components/crm/CrmLayout';
 import BulkMessagingModal from '../components/crm/BulkMessagingModal';
+import BulkFinishModal from './whatsapp/BulkFinishModal';
 import WaAttachPreview from '../components/crm/WaAttachPreview';
 import { useCrmData, type Contact } from '../contexts/CrmDataContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -64,7 +65,7 @@ const WhatsApp = () => {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [finishing, setFinishing] = useState(false);
-  const [listTab, setListTab] = useState<ListTab>('aguardando');
+  const [listTab, setListTab] = useState<ListTab>('andamento');
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [transferOpen, setTransferOpen] = useState(false);
   const [transferring, setTransferring] = useState(false);
@@ -284,6 +285,73 @@ const WhatsApp = () => {
     [pinnedIds]
   );
 
+  // Seleção em massa: guarda os ids marcados; vale só o que ainda está na fila aberta (o polling pode mudar a fila).
+  const [selection, setSelection] = useState<Set<string> | null>(null);
+  const [confirmFinishOpen, setConfirmFinishOpen] = useState(false);
+  const [bulkFinishing, setBulkFinishing] = useState(false);
+  const [bulkNotice, setBulkNotice] = useState('');
+  const selectedChats = useMemo(() => {
+    if (!selection || listTab === 'finalizados') return [];
+    return conversations.filter(
+      (c) =>
+        selection.has(c.id) &&
+        c.attendanceStatus !== 'closed' &&
+        Boolean(c.assignedTo) === (listTab === 'andamento')
+    );
+  }, [conversations, selection, listTab]);
+
+  const changeListTab = (tab: ListTab) => {
+    setListTab(tab);
+    setSelection(null);
+    setBulkNotice('');
+  };
+
+  const toggleSelected = (id: string) =>
+    setSelection((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  // Marca ou desmarca tudo o que a busca e o filtro mostram agora, sem mexer no que ficou fora deles.
+  const toggleSelectAll = (on: boolean) =>
+    setSelection((prev) => {
+      const next = new Set(prev);
+      for (const c of tabChats) {
+        if (on) next.add(c.id);
+        else next.delete(c.id);
+      }
+      return next;
+    });
+
+  const finishSelected = async () => {
+    const ids = selectedChats.map((c) => c.id);
+    if (!ids.length || bulkFinishing) return;
+    setBulkFinishing(true);
+    try {
+      const { finished } = await api.post<{ finished: string[] }>('/whatsapp/bulk-finish', { chatIds: ids.map(Number) });
+      const done = new Set(finished);
+      setConversations((prev) => prev.map((c) => (done.has(c.id) ? { ...c, attendanceStatus: 'closed' } : c)));
+      const skipped = ids.length - done.size;
+      setBulkNotice(
+        `${done.size === 1 ? '1 conversa finalizada' : `${done.size} conversas finalizadas`}.${
+          skipped > 0 ? ` ${skipped} ficaram de fora: já estavam finalizadas ou agora são de outro usuário.` : ''
+        }`
+      );
+      setSelection(null);
+      setConfirmFinishOpen(false);
+      await loadChats();
+      if (activeChatIdRef.current && done.has(activeChatIdRef.current)) await loadMessages(activeChatIdRef.current);
+    } catch (err: unknown) {
+      setConfirmFinishOpen(false);
+      alert(err instanceof Error ? err.message : 'Não foi possível finalizar as conversas');
+      await loadChats();
+    } finally {
+      setBulkFinishing(false);
+    }
+  };
+
   const onContactLinked = useCallback((chatId: string, contatoId: string, nome: string) => {
     setConversations((prev) => prev.map((c) => (c.id === chatId ? { ...c, contatoId, nome } : c)));
     setRegisterChat(null);
@@ -462,7 +530,6 @@ const WhatsApp = () => {
     setConversations((prev) =>
       prev.map((c) => (c.id === closedId ? { ...c, attendanceStatus: 'closed' } : c))
     );
-    setListTab('finalizados');
 
     setFinishing(true);
     try {
@@ -584,6 +651,7 @@ const WhatsApp = () => {
     if (!contatoParam || loading || waStatus !== 'connected') return;
     const chat = conversations.find((c) => String(c.contatoId ?? '') === contatoParam);
     if (chat) {
+      setSelection(null);
       setListTab(chat.attendanceStatus === 'closed' ? 'finalizados' : chat.assignedTo ? 'andamento' : 'aguardando');
       setStageFilter(null);
       setQuery('');
@@ -638,7 +706,19 @@ const WhatsApp = () => {
             onRefresh={() => void loadChats()}
             stageOf={stageOfContact}
             listTab={listTab}
-            onListTabChange={setListTab}
+            onListTabChange={changeListTab}
+            selectedIds={selection}
+            selectedCount={selectedChats.length}
+            onStartSelection={() => {
+              setSelection(new Set());
+              setBulkNotice('');
+            }}
+            onCancelSelection={() => setSelection(null)}
+            onToggleSelected={toggleSelected}
+            onToggleSelectAll={toggleSelectAll}
+            onFinishSelected={() => setConfirmFinishOpen(true)}
+            notice={bulkNotice}
+            onDismissNotice={() => setBulkNotice('')}
             waitingChats={waitingChats}
             ongoingChats={ongoingChats}
             closedChats={closedChats}
@@ -773,6 +853,14 @@ const WhatsApp = () => {
         authUserId={authUser?.id}
         onClose={() => setTransferOpen(false)}
         onTransfer={(target) => void transferChat(target)}
+      />
+
+      <BulkFinishModal
+        open={confirmFinishOpen}
+        chats={selectedChats}
+        finishing={bulkFinishing}
+        onClose={() => setConfirmFinishOpen(false)}
+        onConfirm={() => void finishSelected()}
       />
 
       <ActivityModal

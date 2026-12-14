@@ -189,3 +189,37 @@ test('falha ao gravar o evento não impede assumir a conversa', async () => {
   });
   assert.equal(status, 200);
 });
+
+// ---------- finalização em massa ----------
+const bulkRows = (sql) => (/^UPDATE whatsapp_chats SET attendance_status = 'closed'/.test(sql) ? [{ id: 4 }, { id: 5 }] : undefined);
+
+test('POST /bulk-finish: usuário comum só alcança conversas sem dono ou as suas; um evento por conversa, nada enviado', async () => {
+  const { status, body } = await call(USER, 'POST', '/bulk-finish', { chatIds: [4, 5, 5, 9] }, { extra: bulkRows });
+  assert.equal(status, 200);
+  assert.deepEqual(body.finished, ['4', '5']);
+
+  const update = findCall(/^UPDATE whatsapp_chats SET attendance_status = 'closed'/);
+  assert.match(update.sql, /AND \(assigned_to IS NULL OR assigned_to = \?\)/);
+  assert.deepEqual(update.params, [1, 4, 5, 9, 7]);
+
+  const inserts = findCalls(/^INSERT INTO whatsapp_messages/);
+  assert.equal(inserts.length, 1);
+  assert.match(inserts[0].sql, /'event'/);
+  assert.deepEqual(inserts[0].params, [1, 4, 'Maria finalizou o atendimento', 7, 1, 5, 'Maria finalizou o atendimento', 7]);
+  assert.equal(findCalls(/^DELETE/).length, 0);
+});
+
+test('POST /bulk-finish: quem vê todas não tem restrição de responsável', async () => {
+  await call(ADMIN, 'POST', '/bulk-finish', { chatIds: [4] }, { extra: bulkRows });
+  const update = findCall(/^UPDATE whatsapp_chats SET attendance_status = 'closed'/);
+  assert.doesNotMatch(update.sql, /assigned_to/);
+  assert.deepEqual(update.params, [1, 4]);
+});
+
+test('POST /bulk-finish: lista vazia, inválida ou grande demais é recusada sem gravar', async () => {
+  for (const chatIds of [undefined, [], ['x'], [0], [1.5], Array.from({ length: 2001 }, (_, i) => i + 1)]) {
+    const { status } = await call(ADMIN, 'POST', '/bulk-finish', { chatIds });
+    assert.equal(status, 400);
+    assert.equal(findCalls(/^UPDATE whatsapp_chats/).length, 0);
+  }
+});
