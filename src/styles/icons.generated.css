@@ -70,7 +70,6 @@
 .ti-click:before { content: "\ebbc"; }
 .ti-clock:before { content: "\ea70"; }
 .ti-clock-exclamation:before { content: "\f847"; }
-.ti-cloud:before { content: "\ea76"; }
 .ti-cloud-upload:before { content: "\ea75"; }
 .ti-code:before { content: "\ea77"; }
 .ti-columns-3:before { content: "\f6d6"; }
@@ -123,6 +122,7 @@
 .ti-message:before { content: "\eaef"; }
 .ti-message-circle:before { content: "\eaed"; }
 .ti-message-plus:before { content: "\ec9a"; }
+.ti-messages:before { content: "\eb6c"; }
 .ti-microphone:before { content: "\eaf0"; }
 .ti-minus:before { content: "\eaf2"; }
 .ti-mood-angry:before { content: "\f2de"; }
@@ -136,6 +136,7 @@
 .ti-pinned:before { content: "\ed60"; }
 .ti-player-stop:before { content: "\ed4a"; }
 .ti-plug-connected:before { content: "\f00a"; }
+.ti-plug-connected-x:before { content: "\f0a0"; }
 .ti-plus:before { content: "\eb0b"; }
 .ti-refresh:before { content: "\eb13"; }
 .ti-robot:before { content: "\f00b"; }

@@ -4416,43 +4416,6 @@ body.vesk-app {
   border-radius: 8px;
 }
 
-.wa-provider-toggle {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.wa-provider-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 1px solid var(--vesk-border);
-  border-radius: 10px;
-  background: var(--vesk-surface2);
-  color: var(--vesk-muted);
-  font-size: 14px;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
-}
-
-.wa-provider-btn:hover:not(:disabled) {
-  border-color: var(--vesk-accent);
-  color: var(--vesk-text);
-}
-
-.wa-provider-btn.active {
-  border-color: var(--vesk-accent);
-  background: color-mix(in srgb, var(--vesk-accent) 8%, transparent);
-  color: var(--vesk-accent);
-}
-
-.wa-provider-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .crm-btn-link {
   background: none;
   border: none;
@@ -4472,42 +4435,6 @@ body.vesk-app {
   background: var(--vesk-bg);
   padding: 1px 4px;
   border-radius: 4px;
-}
-
-.integration-features {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-  padding-top: 8px;
-  border-top: 1px solid var(--vesk-border);
-}
-
-.integration-feature {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid var(--vesk-border);
-  background: var(--vesk-surface2, rgba(255, 255, 255, 0.02));
-}
-
-.integration-feature i {
-  font-size: 20px;
-  color: var(--vesk-accent);
-  margin-top: 2px;
-}
-
-.integration-feature strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 2px;
-}
-
-.integration-feature span {
-  font-size: 12.5px;
-  color: var(--vesk-muted);
 }
 
 .wa-templates-modal {
@@ -10689,22 +10616,217 @@ input[type='checkbox']:disabled {
   cursor: pointer;
 }
 
-.wa-connected {
+/* Integrações → WhatsApp: conexão à esquerda, explicação do canal à direita */
+.wa-int-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  align-items: start;
+}
+
+.wa-int-main {
+  min-width: 0;
+}
+
+.wa-int-card {
+  border: 1px solid var(--vesk-border);
+  border-radius: var(--vesk-radius);
+  background: var(--vesk-surface2);
+  overflow: hidden;
+}
+
+.wa-int-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+}
+
+.wa-int-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  color: var(--vesk-muted);
+}
+
+.wa-int-phone {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.wa-int-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wa-int-actions > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.wa-int-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 16px 20px;
+  border-top: 1px solid var(--vesk-border);
+}
+
+.wa-int-details dt {
+  font-size: 12.5px;
+  color: var(--vesk-muted);
+}
+
+.wa-int-details dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wa-int-card-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
-  font-size: 14px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--vesk-border);
+  font-size: 12.5px;
+  color: var(--vesk-muted);
 }
 
-.wa-connected p {
-  margin: 0;
+.wa-int-card-foot button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.wa-connected-actions {
+.wa-int-reset {
   display: flex;
-  gap: 8px;
-  margin-left: auto;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.wa-int-setup summary {
+  margin-top: 16px;
+  padding: 8px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--vesk-muted);
+  cursor: pointer;
+}
+
+.wa-int-setup[open] summary {
+  margin-bottom: 8px;
+}
+
+.wa-int-setup summary.wa-int-setup-hidden {
+  display: none;
+}
+
+.wa-int-setup .integration-form {
+  max-width: none;
+  margin-bottom: 0;
+}
+
+.wa-int-aside {
+  padding-left: 24px;
+  border-left: 1px solid var(--vesk-border);
+}
+
+.wa-int-aside h4 {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wa-int-aside ul {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wa-int-aside li {
+  display: flex;
+  gap: 10px;
+}
+
+.wa-int-aside li i {
+  margin-top: 1px;
+  font-size: 18px;
+  color: var(--vesk-accent);
+}
+
+.wa-int-aside strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wa-int-aside span {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--vesk-muted);
+}
+
+@media (max-width: 900px) {
+  .wa-int-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wa-int-aside {
+    padding: 20px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--vesk-border);
+  }
+}
+
+@media (max-width: 560px) {
+  /* No celular as abas rolam de lado em vez de quebrar, e o conteúdo usa a largura toda. */
+  .crm-card.integration-card {
+    padding: 0;
+  }
+
+  .integration-card .crm-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .vesk-app .integration-card .crm-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .integration-card .crm-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .integration-card .integration-panel {
+    padding: 16px;
+  }
+
+  .wa-int-actions,
+  .wa-int-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .wa-int-phone {
+    font-size: 24px;
+  }
 }

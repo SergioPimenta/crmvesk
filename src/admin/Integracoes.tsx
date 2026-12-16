@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import CrmLayout from '../components/crm/CrmLayout';
 import ContactFormTab from '../components/integrations/ContactFormTab';
 import WhatsAppButtonTab from '../components/integrations/WhatsAppButtonTab';
+import WhatsAppConnectionCard from '../components/integrations/WhatsAppConnectionCard';
 import WhatsAppOneClick from '../components/integrations/WhatsAppOneClick';
 import { useEmbeddedSignupConfig } from '../components/integrations/useEmbeddedSignup';
 import MessageTemplatesModal from '../components/integrations/MessageTemplatesModal';
@@ -289,7 +290,7 @@ const Integracoes = () => {
               <div>
                 <h3 className="integration-panel-title">WhatsApp Business</h3>
                 <p className="integration-panel-desc">
-                  Use a API oficial da Meta
+                  Atenda seus clientes pelo CRM usando a API oficial da Meta.
                 </p>
               </div>
               <span className={`pill-status ${status === 'connected' ? 'ok' : status === 'connecting' ? 'wait' : 'warn'}`}>
@@ -297,13 +298,8 @@ const Integracoes = () => {
               </span>
             </div>
 
-            <div className="wa-provider-toggle" role="radiogroup" aria-label="Provedor WhatsApp">
-              <button type="button" className="wa-provider-btn active" disabled>
-                <i className="ti ti-cloud" aria-hidden="true" />
-                API Oficial Meta
-              </button>
-            </div>
-
+            <div className="wa-int-layout">
+              <div className="wa-int-main">
             {error ? (
               <div className="integration-hint" style={{ marginBottom: 12, borderColor: '#e0525240', color: '#e05252' }}>
                 <i className="ti ti-alert-circle" aria-hidden="true" />
@@ -315,25 +311,21 @@ const Integracoes = () => {
 
             {!loading && oneClick ? <WhatsAppOneClick config={oneClick} onConnected={reloadAfterSignup} /> : null}
 
-            {!loading && embedded ? (
-              <div className="wa-connected">
-                {status === 'connected' ? (
-                  <p>
-                    Número <strong>+{phone}</strong> conectado
-                    {coexistence ? ' e funcionando também no app do celular' : ''}.
-                  </p>
-                ) : null}
-                <div className="wa-connected-actions">
-                  {status === 'connected' ? (
-                    <button type="button" className="crm-btn-secondary" onClick={() => setTemplatesOpen(true)}>
-                      <i className="ti ti-template" aria-hidden="true" />
-                      Modelos de mensagem
-                    </button>
-                  ) : null}
-                  <button type="button" className="crm-btn-secondary crm-btn-danger" onClick={() => void handleDisconnect()}>
-                    Desconectar
-                  </button>
-                </div>
+            {!loading && isLocked ? (
+              <WhatsAppConnectionCard
+                phone={phone}
+                method={connectionMethod}
+                coexistence={coexistence}
+                onTemplates={() => setTemplatesOpen(true)}
+                onDisconnect={() => void handleDisconnect()}
+              />
+            ) : null}
+
+            {!loading && embedded && !isLocked ? (
+              <div className="wa-int-reset">
+                <button type="button" className="crm-btn-secondary crm-btn-danger" onClick={() => void handleDisconnect()}>
+                  Desconectar
+                </button>
               </div>
             ) : null}
 
@@ -349,6 +341,8 @@ const Integracoes = () => {
             ) : null}
 
             {showManual ? (
+            <details className="wa-int-setup" open={!isLocked || undefined} key={isLocked ? 'locked' : 'editing'}>
+              <summary className={isLocked ? '' : 'wa-int-setup-hidden'}>Dados da configuração e webhook</summary>
             <form className="crm-form integration-form" onSubmit={saveConfig} autoComplete="off">
               <div className="crm-field">
                 <label htmlFor="wa_phone_id">Phone Number ID</label>
@@ -490,23 +484,11 @@ const Integracoes = () => {
                 </div>
               ) : null}
 
-              <div className="crm-form-actions" style={{ gridColumn: '1 / -1' }}>
-                {!isLocked ? (
+              {!isLocked ? (
+                <div className="crm-form-actions" style={{ gridColumn: '1 / -1' }}>
                   <button type="submit" className="crm-btn-secondary" disabled={saving}>
                     Salvar configuração
                   </button>
-                ) : null}
-                {isLocked ? (
-                  <>
-                    <button type="button" className="crm-btn-secondary" onClick={() => setTemplatesOpen(true)}>
-                      <i className="ti ti-template" aria-hidden="true" />
-                      Modelos de mensagem
-                    </button>
-                    <button type="button" className="crm-btn-secondary crm-btn-danger" onClick={() => void handleDisconnect()}>
-                      Desconectar
-                    </button>
-                  </>
-                ) : (
                   <button
                     type="button"
                     className="crm-btn-primary integration-connect-btn"
@@ -517,33 +499,39 @@ const Integracoes = () => {
                     <i className="ti ti-plug-connected" aria-hidden="true" />
                     {connecting ? 'Conectando…' : 'Validar e conectar'}
                   </button>
-                )}
-              </div>
+                </div>
+              ) : null}
             </form>
+            </details>
             ) : null}
+              </div>
 
-            <div className="integration-features">
-              <div className="integration-feature">
-                <i className="ti ti-message-circle" aria-hidden="true" />
-                <div>
-                  <strong>Mensagens no CRM</strong>
-                  <span>Histórico em Gestão → WhatsApp</span>
-                </div>
-              </div>
-              <div className="integration-feature">
-                <i className="ti ti-user-plus" aria-hidden="true" />
-                <div>
-                  <strong>Vínculo com contatos</strong>
-                  <span>Match automático por telefone</span>
-                </div>
-              </div>
-              <div className="integration-feature">
-                <i className="ti ti-webhook" aria-hidden="true" />
-                <div>
-                  <strong>Webhook em tempo real</strong>
-                  <span>Mensagens recebidas atualizam o chat</span>
-                </div>
-              </div>
+              <aside className="wa-int-aside" aria-labelledby="wa-int-aside-title">
+                <h4 id="wa-int-aside-title">O que este canal faz</h4>
+                <ul>
+                  <li>
+                    <i className="ti ti-message-circle" aria-hidden="true" />
+                    <div>
+                      <strong>Mensagens no CRM</strong>
+                      <span>Envie, receba e consulte o histórico na tela Conversas.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <i className="ti ti-user-plus" aria-hidden="true" />
+                    <div>
+                      <strong>Ligado aos contatos</strong>
+                      <span>A conversa é associada ao contato pelo número de telefone.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <i className="ti ti-bolt" aria-hidden="true" />
+                    <div>
+                      <strong>Em tempo real</strong>
+                      <span>Mensagens recebidas aparecem no chat assim que chegam.</span>
+                    </div>
+                  </li>
+                </ul>
+              </aside>
             </div>
           </div>
         ) : activeTab === 'formulario' ? (
