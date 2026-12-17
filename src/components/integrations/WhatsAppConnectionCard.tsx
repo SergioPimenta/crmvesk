@@ -45,7 +45,7 @@ const WhatsAppConnectionCard = ({ phone, method, coexistence, onTemplates, onDis
         </div>
         <div>
           <dt>Configuração</dt>
-          <dd>{method === 'embedded' ? 'Em um clique' : 'Manual'}</dd>
+          <dd>{method === 'embedded' ? 'Conexão rápida' : 'Manual'}</dd>
         </div>
         {method === 'embedded' ? (
           <div>
