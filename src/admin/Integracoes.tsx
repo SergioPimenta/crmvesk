@@ -298,7 +298,7 @@ const Integracoes = () => {
               </span>
             </div>
 
-            <div className="wa-int-layout">
+            <div className={`wa-int-layout${oneClick && !isLocked ? ' solo' : ''}`}>
               <div className="wa-int-main">
             {error ? (
               <div className="integration-hint" style={{ marginBottom: 12, borderColor: '#e0525240', color: '#e05252' }}>
@@ -332,121 +332,156 @@ const Integracoes = () => {
             {!loading && oneClick && !embedded ? (
               <button
                 type="button"
-                className="wa-manual-toggle"
+                className="wa-manual-switch"
                 aria-expanded={manualOpen}
                 onClick={() => setManualOpen((open) => !open)}
               >
-                {manualOpen ? 'Ocultar configuração manual' : 'Configurar manualmente'}
+                <i className="ti ti-settings" aria-hidden="true" />
+                <span>
+                  <strong>Configuração manual</strong>
+                  <small>Para quem já tem um app próprio na Meta</small>
+                </span>
+                <i className={`ti ${manualOpen ? 'ti-chevron-up' : 'ti-chevron-down'}`} aria-hidden="true" />
               </button>
             ) : null}
 
             {showManual ? (
             <details className="wa-int-setup" open={!isLocked || undefined} key={isLocked ? 'locked' : 'editing'}>
               <summary className={isLocked ? '' : 'wa-int-setup-hidden'}>Dados da configuração e webhook</summary>
-            <form className="crm-form integration-form" onSubmit={saveConfig} autoComplete="off">
-              <div className="crm-field">
-                <label htmlFor="wa_phone_id">Phone Number ID</label>
-                <input
-                  id="wa_phone_id"
-                  name="meta_phone_number_id"
-                  value={phoneNumberId}
-                  onChange={(e) => setPhoneNumberId(e.target.value)}
-                  placeholder="Ex: 123456789012345"
-                  disabled={isLocked}
-                  required
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  data-lpignore="true"
-                  data-1p-ignore
-                />
-              </div>
-              <div className="crm-field">
-                <label htmlFor="wa_token">Access Token (permanente)</label>
-                <input
-                  id="wa_token"
-                  name="meta_access_token"
-                  type="password"
-                  value={apiToken}
-                  onChange={(e) => setApiToken(e.target.value)}
-                  placeholder={configured ? 'Deixe em branco para manter o atual' : 'Token da Meta Graph API'}
-                  disabled={isLocked}
-                  autoComplete="new-password"
-                  data-lpignore="true"
-                  data-1p-ignore
-                  required={!configured}
-                />
-              </div>
-              <div className="crm-field">
-                <label htmlFor="wa_app_secret">App Secret</label>
-                <input
-                  id="wa_app_secret"
-                  name="meta_app_secret"
-                  type="password"
-                  value={appSecret}
-                  onChange={(e) => setAppSecret(e.target.value)}
-                  placeholder={configured ? 'Deixe em branco para manter o atual' : 'Segredo do app Meta'}
-                  disabled={isLocked}
-                  autoComplete="new-password"
-                  data-lpignore="true"
-                  data-1p-ignore
-                  required={!configured || !hasStoredAppSecret}
-                />
-              </div>
-              <div className="crm-field">
-                <label htmlFor="wa_app_id">App ID (Meta)</label>
-                <input
-                  id="wa_app_id"
-                  name="meta_app_id"
-                  value={metaAppId}
-                  onChange={(e) => setMetaAppId(e.target.value)}
-                  placeholder="Ex: 1234567890123456"
-                  disabled={isLocked}
-                  required
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  data-lpignore="true"
-                  data-1p-ignore
-                />
-              </div>
-              <div className="crm-field">
-                <label htmlFor="wa_waba_id">WABA ID (WhatsApp Business Account)</label>
-                <input
-                  id="wa_waba_id"
-                  name="meta_waba_id"
-                  value={wabaId}
-                  onChange={(e) => setWabaId(e.target.value)}
-                  placeholder="Ex: 102289599326934"
-                  disabled={isLocked}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  data-lpignore="true"
-                  data-1p-ignore
-                />
-              </div>
-              <div className="crm-field">
-                <label htmlFor="wa_phone">Número exibido (opcional)</label>
-                <input
-                  id="wa_phone"
-                  name="meta_display_phone"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Ex: 5511999998888"
-                  disabled={isLocked}
-                  autoComplete="off"
-                  inputMode="tel"
-                  data-lpignore="true"
-                  data-1p-ignore
-                />
-              </div>
+            <form className="wa-manual" onSubmit={saveConfig} autoComplete="off">
+              <fieldset className="wa-manual-group">
+                <legend>Aplicativo na Meta</legend>
+                <div className="wa-manual-grid">
+                  <div className="crm-field">
+                    <label htmlFor="wa_app_id">App ID (Meta)</label>
+                    <input
+                      id="wa_app_id"
+                      aria-describedby="wa_app_id_hint"
+                      name="meta_app_id"
+                      value={metaAppId}
+                      onChange={(e) => setMetaAppId(e.target.value)}
+                      placeholder="Ex: 1234567890123456"
+                      disabled={isLocked}
+                      required
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      data-lpignore="true"
+                      data-1p-ignore
+                    />
+                    <small id="wa_app_id_hint">Em Configurações do app → Básico.</small>
+                  </div>
+                  <div className="crm-field">
+                    <label htmlFor="wa_app_secret">App Secret</label>
+                    <input
+                      id="wa_app_secret"
+                      aria-describedby="wa_app_secret_hint"
+                      name="meta_app_secret"
+                      type="password"
+                      value={appSecret}
+                      onChange={(e) => setAppSecret(e.target.value)}
+                      placeholder={configured ? 'Deixe em branco para manter o atual' : 'Segredo do app Meta'}
+                      disabled={isLocked}
+                      required={!configured || !hasStoredAppSecret}
+                      autoComplete="new-password"
+                      data-lpignore="true"
+                      data-1p-ignore
+                    />
+                    <small id="wa_app_secret_hint">Na mesma página, em “Chave secreta”.</small>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset className="wa-manual-group">
+                <legend>Número do WhatsApp</legend>
+                <div className="wa-manual-grid">
+                  <div className="crm-field">
+                    <label htmlFor="wa_phone_id">Phone Number ID</label>
+                    <input
+                      id="wa_phone_id"
+                      aria-describedby="wa_phone_id_hint"
+                      name="meta_phone_number_id"
+                      value={phoneNumberId}
+                      onChange={(e) => setPhoneNumberId(e.target.value)}
+                      placeholder="Ex: 123456789012345"
+                      disabled={isLocked}
+                      required
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      data-lpignore="true"
+                      data-1p-ignore
+                    />
+                    <small id="wa_phone_id_hint">Em WhatsApp → Configuração da API.</small>
+                  </div>
+                  <div className="crm-field">
+                    <label htmlFor="wa_waba_id">WABA ID (conta do WhatsApp Business)</label>
+                    <input
+                      id="wa_waba_id"
+                      aria-describedby="wa_waba_id_hint"
+                      name="meta_waba_id"
+                      value={wabaId}
+                      onChange={(e) => setWabaId(e.target.value)}
+                      placeholder="Ex: 102289599326934"
+                      disabled={isLocked}
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      data-lpignore="true"
+                      data-1p-ignore
+                    />
+                    <small id="wa_waba_id_hint">Aparece junto do Phone Number ID.</small>
+                  </div>
+                  <div className="crm-field">
+                    <label htmlFor="wa_phone">Número exibido (opcional)</label>
+                    <input
+                      id="wa_phone"
+                      name="meta_display_phone"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="Ex: 5511999998888"
+                      disabled={isLocked}
+                      inputMode="tel"
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      data-lpignore="true"
+                      data-1p-ignore
+                    />
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset className="wa-manual-group">
+                <legend>Acesso</legend>
+                <div className="wa-manual-grid">
+                  <div className="crm-field wa-manual-wide">
+                    <label htmlFor="wa_token">Access Token (permanente)</label>
+                    <input
+                      id="wa_token"
+                      aria-describedby="wa_token_hint"
+                      name="meta_access_token"
+                      type="password"
+                      value={apiToken}
+                      onChange={(e) => setApiToken(e.target.value)}
+                      placeholder={configured ? 'Deixe em branco para manter o atual' : 'Token da Meta Graph API'}
+                      disabled={isLocked}
+                      required={!configured}
+                      autoComplete="new-password"
+                      data-lpignore="true"
+                      data-1p-ignore
+                    />
+                    <small id="wa_token_hint">Token de um usuário do sistema, sem data para expirar.</small>
+                  </div>
+                </div>
+              </fieldset>
 
               {webhookUrl ? (
-                <div className="integration-hint" style={{ gridColumn: '1 / -1' }}>
+                <div className="integration-hint">
                   <i className="ti ti-webhook" aria-hidden="true" />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <strong>Webhook (configure no Meta for Developers)</strong>
@@ -485,7 +520,7 @@ const Integracoes = () => {
               ) : null}
 
               {!isLocked ? (
-                <div className="crm-form-actions" style={{ gridColumn: '1 / -1' }}>
+                <div className="crm-form-actions">
                   <button type="submit" className="crm-btn-secondary" disabled={saving}>
                     Salvar configuração
                   </button>

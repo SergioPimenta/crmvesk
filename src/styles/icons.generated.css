@@ -65,6 +65,7 @@
 .ti-chevron-down:before { content: "\ea5f"; }
 .ti-chevron-left:before { content: "\ea60"; }
 .ti-chevron-right:before { content: "\ea61"; }
+.ti-chevron-up:before { content: "\ea62"; }
 .ti-circle-check:before { content: "\ea67"; }
 .ti-circle-x:before { content: "\ea6a"; }
 .ti-click:before { content: "\ebbc"; }
