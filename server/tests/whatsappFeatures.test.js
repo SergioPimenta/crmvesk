@@ -223,3 +223,22 @@ test('POST /bulk-finish: lista vazia, inválida ou grande demais é recusada sem
     assert.equal(findCalls(/^UPDATE whatsapp_chats/).length, 0);
   }
 });
+
+// ---------- mensagem para o próprio número conectado ----------
+const ownNumberDb = (remoteJid) => (sql) => {
+  if (/FROM whatsapp_settings WHERE user_id = \?/.test(sql)) {
+    // Como a Meta informa: sem o nono dígito.
+    return [{ userId: 1, provider: 'meta', instanceName: '555', apiKey: 't', phone: '554187249594', status: 'connected' }];
+  }
+  if (/SELECT remote_jid AS remoteJid FROM whatsapp_chats/.test(sql)) return [{ remoteJid }];
+  return undefined;
+};
+
+test('enviar para o próprio número conectado explica o motivo e não grava nada', async () => {
+  const { status, body } = await call(ADMIN, 'POST', '/chats/3/messages', { text: 'oi' }, {
+    extra: ownNumberDb('5541987249594@s.whatsapp.net'),
+  });
+  assert.equal(status, 400);
+  assert.match(body.message, /próprio número conectado/);
+  assert.equal(findCalls(/^INSERT INTO whatsapp_messages/).length, 0);
+});
