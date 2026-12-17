@@ -686,26 +686,24 @@ const WhatsApp = () => {
           <div className="crm-card wa-chat-skeleton" />
         </div>
       ) : !configured || waStatus !== 'connected' ? (
-        <div className="crm-card" style={{ padding: 24, textAlign: 'center' }}>
-          <i className="ti ti-brand-whatsapp" style={{ fontSize: 40, color: 'var(--vesk-sub)' }} aria-hidden="true" />
-          {oneClick ? (
-            <>
-              <WhatsAppOneClick config={oneClick} onConnected={() => void loadChats()} />
-              <Link to="/admin/integracoes?tab=whatsapp" className="wa-manual-toggle">
-                Configurar manualmente
-              </Link>
-            </>
-          ) : (
-            <>
-              <p style={{ color: 'var(--vesk-muted)', fontSize: 14, marginTop: 12 }}>
-                Conecte o WhatsApp em Integrações (API oficial Meta) para ver e enviar mensagens.
-              </p>
-              <Link to="/admin/integracoes?tab=whatsapp" className="crm-btn-primary" style={{ display: 'inline-flex', marginTop: 12 }}>
-                Ir para Integrações
-              </Link>
-            </>
-          )}
-        </div>
+        oneClick ? (
+          <div className="wa-connect-page">
+            <WhatsAppOneClick config={oneClick} onConnected={() => void loadChats()} />
+            <p className="wa-connect-alt">
+              Já tem um app próprio na Meta? <Link to="/admin/integracoes?tab=whatsapp">Configurar manualmente</Link>
+            </p>
+          </div>
+        ) : (
+          <div className="crm-card" style={{ padding: 24, textAlign: 'center' }}>
+            <i className="ti ti-brand-whatsapp" style={{ fontSize: 40, color: 'var(--vesk-sub)' }} aria-hidden="true" />
+            <p style={{ color: 'var(--vesk-muted)', fontSize: 14, marginTop: 12 }}>
+              Conecte o WhatsApp em Integrações (API oficial Meta) para ver e enviar mensagens.
+            </p>
+            <Link to="/admin/integracoes?tab=whatsapp" className="crm-btn-primary" style={{ display: 'inline-flex', marginTop: 12 }}>
+              Ir para Integrações
+            </Link>
+          </div>
+        )
       ) : (
         <div className={`wa-layout inbox${activeId ? ' has-active' : ''}`} aria-label="Chat WhatsApp">
           <ConversationList

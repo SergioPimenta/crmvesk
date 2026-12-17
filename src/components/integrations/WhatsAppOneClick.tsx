@@ -173,41 +173,68 @@ const WhatsAppOneClick = ({ config, onConnected }: Props) => {
   }
 
   return (
-    <div className="wa-oneclick">
-      <h4>Conecte em poucos cliques</h4>
-      <p>
-        Entre com o Facebook, informe o número e confirme no WhatsApp Business do celular. O aplicativo continua
-        funcionando no aparelho.
-      </p>
-      <div className="wa-oneclick-changes">
-        <strong>Se o número já usa o WhatsApp Business, isto muda nele:</strong>
-        <ul>
-          <li>Listas de transmissão ficam só para leitura, e não dá para criar novas.</li>
-          <li>
-            Nas conversas individuais, deixam de funcionar as mensagens temporárias, a visualização única e a localização
-            em tempo real.
-          </li>
-          <li>WhatsApp Web e computador são desconectados. Dá para conectar de novo, menos o programa para Windows.</li>
-          <li>Os grupos continuam no celular e não aparecem no CRM.</li>
-        </ul>
-        <p>
-          Faça um backup das conversas antes. Para desfazer, no celular: Configurações → Conta → Plataforma comercial →
-          Desconectar.
-        </p>
+    <div className="wa-oneclick wa-connect">
+      <div className="wa-connect-grid">
+        <div className="wa-connect-main">
+          <h4>Conecte em poucos cliques</h4>
+          <p>Atenda pelo CRM com a API oficial da Meta.</p>
+          <ol className="wa-connect-steps">
+            <li>
+              <strong>Entre com o Facebook</strong>
+              <span>Use a conta que administra a sua empresa.</span>
+            </li>
+            <li>
+              <strong>Informe o número</strong>
+              <span>A janela da Meta guia o cadastro.</span>
+            </li>
+            <li>
+              <strong>Confirme que o número é seu</strong>
+              <span>No WhatsApp Business do celular ou pelo código que a Meta enviar.</span>
+            </li>
+          </ol>
+          {error ? (
+            <p className="wa-oneclick-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button type="button" className="crm-btn-primary" onClick={start} disabled={!ready || busy}>
+            <i className="ti ti-brand-whatsapp" aria-hidden="true" />
+            {busy ? 'Conectando…' : 'Conectar WhatsApp'}
+          </button>
+          <p className="wa-oneclick-note">
+            A Meta cobra as mensagens enviadas pelo CRM direto de você: cadastre um cartão na sua conta do WhatsApp
+            quando ela pedir. As mensagens enviadas pelo celular continuam grátis.
+          </p>
+        </div>
+
+        <div className="wa-connect-changes">
+          <strong>Se o número já usa o WhatsApp Business</strong>
+          <p>O aplicativo continua funcionando no aparelho, mas isto muda nele:</p>
+          <ul>
+            <li>
+              <i className="ti ti-speakerphone" aria-hidden="true" />
+              Listas de transmissão ficam só para leitura, e não dá para criar novas.
+            </li>
+            <li>
+              <i className="ti ti-clock" aria-hidden="true" />
+              Nas conversas individuais, deixam de funcionar as mensagens temporárias, a visualização única e a
+              localização em tempo real.
+            </li>
+            <li>
+              <i className="ti ti-device-desktop" aria-hidden="true" />
+              WhatsApp Web e computador são desconectados. Dá para conectar de novo, menos o programa para Windows.
+            </li>
+            <li>
+              <i className="ti ti-users" aria-hidden="true" />
+              Os grupos continuam no celular e não aparecem no CRM.
+            </li>
+          </ul>
+          <p className="wa-connect-backup">
+            <strong>Faça um backup das conversas antes.</strong> Para desfazer, no celular: Configurações → Conta →
+            Plataforma comercial → Desconectar.
+          </p>
+        </div>
       </div>
-      {error ? (
-        <p className="wa-oneclick-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <button type="button" className="crm-btn-primary" onClick={start} disabled={!ready || busy}>
-        <i className="ti ti-brand-whatsapp" aria-hidden="true" />
-        {busy ? 'Conectando…' : 'Conectar WhatsApp'}
-      </button>
-      <p className="wa-oneclick-note">
-        A Meta cobra as mensagens enviadas pelo CRM direto de você: cadastre um cartão na sua conta do WhatsApp quando ela
-        pedir. As mensagens enviadas pelo celular continuam grátis.
-      </p>
     </div>
   );
 };
