@@ -1108,6 +1108,16 @@ export async function getWindowForPhone(userId, phone) {
   return { chatId: String(match.id), chatName: match.name || '', withinWindow: window.withinWindow };
 }
 
+/** A Meta recusa mensagem do número para ele mesmo com um "Invalid parameter" que não explica nada. */
+function assertNotOwnNumber(settings, number) {
+  if (number && number === canonicalWhatsAppPhone(settings.phone)) {
+    throw new Error(
+      'Este é o próprio número conectado ao CRM, e o WhatsApp não envia mensagem de um número para ele mesmo. ' +
+        'Para testar, use a conversa de outro número.'
+    );
+  }
+}
+
 export async function sendTemplateMessage(userId, chatId, { templateName, templateLanguage, bodyPreview, actorId }) {
   const settings = await getSettings(userId);
   if (!settings) throw new Error('WhatsApp não configurado');
@@ -1130,6 +1140,7 @@ export async function sendTemplateMessage(userId, chatId, { templateName, templa
   if (!chat) throw new Error('Conversa não encontrada');
 
   const number = canonicalWhatsAppPhone(jidToPhone(chat.remoteJid));
+  assertNotOwnNumber(settings, number);
   const result = await metaSendTemplate(settings.instanceName, settings.apiKey, number, name, language);
   const waMessageId = result?.messages?.[0]?.id || null;
   const displayBody = String(bodyPreview || `[Modelo: ${name}]`).trim();
@@ -1502,6 +1513,7 @@ export async function sendChatMedia(userId, chatId, { buffer, mimeType, filename
   if (!chat) throw new Error('Conversa não encontrada');
 
   const number = canonicalWhatsAppPhone(jidToPhone(chat.remoteJid));
+  assertNotOwnNumber(settings, number);
   const fileBuffer = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
   if (!fileBuffer.length) throw new Error('Arquivo vazio');
   const normalizedMime = normalizeMetaMime(filename, mimeType, fileBuffer);
@@ -1592,6 +1604,7 @@ export async function sendChatMessage(userId, chatId, text, actorId) {
   if (!chat) throw new Error('Conversa não encontrada');
 
   const number = canonicalWhatsAppPhone(jidToPhone(chat.remoteJid));
+  assertNotOwnNumber(settings, number);
   let result;
   let waMessageId = null;
 
