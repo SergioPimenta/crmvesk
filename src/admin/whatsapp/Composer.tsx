@@ -7,6 +7,9 @@ type Props = {
   isClosed: boolean;
   messagesReady: boolean;
   outsideWindow: boolean;
+  /** Fora da janela: enviar o texto como mensagem de utilidade (sem modelo). */
+  utilityMode: boolean;
+  onUtilityModeChange: (on: boolean) => void;
   sendError: string;
   onDismissError: () => void;
   sending: boolean;
@@ -29,6 +32,8 @@ const Composer = ({
   isClosed,
   messagesReady,
   outsideWindow,
+  utilityMode,
+  onUtilityModeChange,
   sendError,
   onDismissError,
   sending,
@@ -135,6 +140,21 @@ const Composer = ({
                   Passaram mais de 24 horas desde a última mensagem do cliente. Mensagens de texto livre podem ser
                   recusadas pela Meta — se isso acontecer, finalize o atendimento e reinicie com um modelo aprovado.
                 </p>
+                <label className="wa-utility-toggle">
+                  <input
+                    type="checkbox"
+                    checked={utilityMode}
+                    disabled={sending || noteMode}
+                    onChange={(e) => onUtilityModeChange(e.target.checked)}
+                  />
+                  Enviar como mensagem de utilidade, sem modelo
+                </label>
+                {utilityMode ? (
+                  <p>
+                    Só para confirmação, pedido, agendamento ou cobrança. Promoção ou prospecção pode bloquear a conta
+                    na Meta. Vale apenas para texto, não para anexos e áudio.
+                  </p>
+                ) : null}
               </div>
             </div>
           ) : null}
@@ -327,9 +347,16 @@ const Composer = ({
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder={
-                    noteMode ? 'Nota interna — o cliente não vê…' : recording ? 'Gravando áudio…' : 'Digite uma mensagem…'
+                    noteMode
+                      ? 'Nota interna — o cliente não vê…'
+                      : recording
+                        ? 'Gravando áudio…'
+                        : utilityMode
+                          ? 'Mensagem de utilidade…'
+                          : 'Digite uma mensagem…'
                   }
                   rows={1}
+                  maxLength={utilityMode && !noteMode ? 1024 : undefined}
                   aria-label={noteMode ? 'Nota interna' : 'Mensagem'}
                   onPaste={onComposerPaste}
                   disabled={sending || recording}

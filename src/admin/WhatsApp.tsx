@@ -381,6 +381,10 @@ const WhatsApp = () => {
   const outsideWindow =
     messagesReady && !isClosed && waStatus === 'connected' && !messagingWindow.withinWindow;
 
+  // Envio como utilidade (Direct Send): escolha explícita a cada mensagem, porque o mau uso bloqueia a conta.
+  const [utilityChatId, setUtilityChatId] = useState<string | null>(null);
+  const utilityMode = outsideWindow && utilityChatId === active?.id;
+
   // Ao abrir uma conversa (ou trocar de conversa), sempre pula direto para a
   // mensagem mais recente — só uma vez por conversa, sem animação de rolagem.
   useEffect(() => {
@@ -488,10 +492,14 @@ const WhatsApp = () => {
     setSending(true);
     setSendError('');
     try {
-      const data = await api.post<{ messages: WaMessage[] }>(`/whatsapp/chats/${active.id}/messages`, { text });
+      const data = await api.post<{ messages: WaMessage[] }>(`/whatsapp/chats/${active.id}/messages`, {
+        text,
+        utility: utilityMode,
+      });
       scrollOnNextMessagesRef.current = true;
       setMessages(data.messages || []);
       setDraft('');
+      setUtilityChatId(null);
       await loadChats();
     } catch (err: unknown) {
       setSendError(err instanceof Error ? err.message : 'Não foi possível enviar a mensagem.');
@@ -810,6 +818,8 @@ const WhatsApp = () => {
                   isClosed={isClosed}
                   messagesReady={messagesReady}
                   outsideWindow={outsideWindow}
+                  utilityMode={utilityMode}
+                  onUtilityModeChange={(on) => setUtilityChatId(on ? active.id : null)}
                   sendError={sendError}
                   onDismissError={() => setSendError('')}
                   sending={sending}

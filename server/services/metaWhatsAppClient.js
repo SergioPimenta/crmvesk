@@ -70,6 +70,47 @@ export async function sendText(phoneNumberId, accessToken, to, text) {
   return metaRequest(accessToken, 'POST', `/${phoneNumberId}/messages`, payload);
 }
 
+export const UTILITY_TEXT_MAX = 1024;
+
+/**
+ * Direct Send: texto de utilidade fora da janela de 24 h, sem modelo criado antes. A Meta só libera para
+ * contas elegíveis e pune a conta que usar isso para conteúdo promocional.
+ */
+export async function sendUtilityText(phoneNumberId, accessToken, to, text) {
+  const payload = {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to: digitsOnly(to),
+    type: 'text',
+    category: 'utility',
+    text: { body: text },
+  };
+  try {
+    return await metaRequest(accessToken, 'POST', `/${phoneNumberId}/messages`, payload);
+  } catch (err) {
+    const error = err.data?.error;
+    const notEnabled = error?.code === 100 && /direct send/i.test(`${error.message} ${error.error_data?.details}`);
+    const friendly = notEnabled
+      ? 'A Meta ainda não liberou o Direct Send para esta conta do WhatsApp. Use um modelo aprovado.'
+      : directSendErrorMessage(error?.code);
+    if (friendly) err.message = friendly;
+    throw err;
+  }
+}
+
+function directSendErrorMessage(code) {
+  if (code === 131064) {
+    return 'A Meta limitou as mensagens de utilidade desta conta porque entendeu que parte delas era marketing.';
+  }
+  if (code === 139200) {
+    return 'A Meta bloqueou o envio de utilidade sem modelo nesta conta (mensagens entendidas como marketing).';
+  }
+  if (code === 135000) {
+    return 'A Meta reteve ou descartou esta mensagem pelo controle de ritmo de envio.';
+  }
+  return '';
+}
+
 /** Envia modelo aprovado (obrigatório fora da janela de 24 h). */
 export async function sendTemplate(phoneNumberId, accessToken, to, templateName, languageCode) {
   const name = String(templateName || '').trim();
@@ -325,6 +366,8 @@ function friendlyStatusErrorMessage(err) {
   if (code === 133010) {
     return 'Número de telefone da empresa não está registrado na Meta.';
   }
+  const directSend = directSendErrorMessage(code);
+  if (directSend) return directSend;
   return `${raw || 'A Meta recusou o envio desta mensagem.'}${code ? ` (código ${code})` : ''}`;
 }
 
