@@ -612,12 +612,14 @@ router.post('/chats/:id/attendance', async (req, res) => {
 
 router.post('/chats/:id/messages', async (req, res) => {
   const chatId = Number(req.params.id);
-  const { text } = req.body ?? {};
+  const { text, utility } = req.body ?? {};
   if (!Number.isFinite(chatId)) return res.status(400).json({ message: 'ID inválido' });
   if (!text?.trim()) return res.status(400).json({ message: 'Mensagem é obrigatória' });
 
   try {
-    const messages = await sendChatMessage(req.userId, chatId, text.trim(), req.authUserId);
+    const messages = await sendChatMessage(req.userId, chatId, text.trim(), req.authUserId, {
+      utility: utility === true,
+    });
     res.json({ messages });
   } catch (err) {
     res.status(400).json({ message: err.message });

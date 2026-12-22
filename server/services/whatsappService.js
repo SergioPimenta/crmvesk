@@ -22,6 +22,8 @@ import {
   parseWebhookStatuses,
   sendText as metaSendText,
   sendTemplate as metaSendTemplate,
+  sendUtilityText as metaSendUtilityText,
+  UTILITY_TEXT_MAX,
   uploadMetaMedia,
   sendMetaMedia,
   downloadMetaMedia,
@@ -814,6 +816,8 @@ export async function processWebhook(
     });
     console.log(`WhatsApp webhook Meta: ${items.length} mensagem(ns) para user ${userId}`);
 
+    await notifyMarketingWarning(userId, payload);
+
     const statuses = parseWebhookStatuses(payload);
     for (const st of statuses) {
       await updateMessageStatus(userId, st.waMessageId, st.status, st.errorMessage);
@@ -960,6 +964,26 @@ export async function processWebhook(
   return { ok: true };
 }
 
+const CATEGORY_WARNING_FIELD = 'template_correct_category_detection';
+
+/** A Meta avisa quando entende que um envio de utilidade era marketing; ignorar leva a limite e bloqueio. */
+async function notifyMarketingWarning(userId, payload) {
+  const warned = (payload?.entry || []).some((entry) =>
+    (entry.changes || []).some((change) => change.field === CATEGORY_WARNING_FIELD)
+  );
+  if (!warned) return;
+  try {
+    await sendPushToUser(userId, {
+      title: 'WhatsApp: a Meta viu marketing em mensagem de utilidade',
+      body: 'Pare de enviar conteúdo promocional como utilidade, ou a conta pode ser limitada e bloqueada.',
+      url: '/admin/whatsapp',
+      tag: 'wa-category-warning',
+    });
+  } catch (err) {
+    console.warn('Push WhatsApp (categoria):', err.message);
+  }
+}
+
 /** Webhook geral do app do CRM: descobre a conta pela conta do WhatsApp (WABA) e pelo número. */
 export async function processPlatformWebhook(payload, { rawBody, signature } = {}) {
   const appSecret = String(process.env.META_APP_SECRET || '').trim();
@@ -976,11 +1000,13 @@ export async function processPlatformWebhook(payload, { rawBody, signature } = {
         if (await handleAccountUpdate(change.value, entry.id)) invalidateConnectionStatus();
         continue;
       }
-      const phoneNumberId = String(change.value?.metadata?.phone_number_id || '');
+      // O aviso de categoria é da conta inteira (WABA), sem número: a conta do CRM sai do id da WABA.
+      const byWaba = change.field === CATEGORY_WARNING_FIELD;
+      const phoneNumberId = String((byWaba ? entry.id : change.value?.metadata?.phone_number_id) || '');
       if (!phoneNumberId) continue;
       const [rows] = await pool.query(
         `SELECT user_id AS userId, webhook_secret AS webhookSecret FROM whatsapp_settings
-         WHERE connection_method = 'embedded' AND instance_name = ?`,
+         WHERE connection_method = 'embedded' AND ${byWaba ? 'waba_id' : 'instance_name'} = ?`,
         [phoneNumberId]
       );
       const account = normalizeRow(rows[0]);
@@ -1591,10 +1617,16 @@ export async function loadMessagesFromProvider(userId, chatId) {
   return listMessages(userId, chatId);
 }
 
-export async function sendChatMessage(userId, chatId, text, actorId) {
+export async function sendChatMessage(userId, chatId, text, actorId, { utility = false } = {}) {
   const settings = await getSettings(userId);
   if (!settings) throw new Error('WhatsApp não configurado');
   if (settings.status !== 'connected') throw new Error('WhatsApp não está conectado');
+  if (utility && settings.provider !== 'meta') {
+    throw new Error('Mensagem de utilidade disponível apenas com a API oficial Meta');
+  }
+  if (utility && text.length > UTILITY_TEXT_MAX) {
+    throw new Error(`Mensagem de utilidade aceita no máximo ${UTILITY_TEXT_MAX} caracteres`);
+  }
 
   const [chatRows] = await pool.query(
     'SELECT remote_jid AS remoteJid FROM whatsapp_chats WHERE id = ? AND user_id = ?',
@@ -1609,7 +1641,8 @@ export async function sendChatMessage(userId, chatId, text, actorId) {
   let waMessageId = null;
 
   if (settings.provider === 'meta') {
-    result = await metaSendText(settings.instanceName, settings.apiKey, number, text);
+    const send = utility ? metaSendUtilityText : metaSendText;
+    result = await send(settings.instanceName, settings.apiKey, number, text);
     waMessageId = result?.messages?.[0]?.id || null;
   } else {
     result = await evolutionSendText(settings.baseUrl, settings.apiKey, settings.instanceName, number, text);
